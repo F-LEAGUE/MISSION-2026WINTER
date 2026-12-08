@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>F-LEAGUE MISSION</title>
+  <!-- Google Fonts: Noto Sans JP（太ゴシック体）＆ Noto Serif JP（麻雀牌の明朝体用） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    /* リセット＆全体レイアウト */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #0d0d0d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    }
+
+    /* スマートフォン縦置きフレーム（細い線、濃いグレー色） */
+    #phone-frame {
+      position: relative;
+      width: min(100vw, 412px);
+      height: min(100vh, 844px);
+      max-width: 100%;
+      max-height: 100%;
+      background-color: #000000;
+      border: 1px solid #333333;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+
+    @media (max-width: 430px) {
+      #phone-frame {
+        width: 100vw;
+        height: 100vh;
+        border-radius: 0;
+      }
+    }
+
+    /* 各ページの共通コンテナ */
+    .page {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    /* ================= トップページ ================= */
+    #top-page {
+      background-color: #000000;
+      z-index: 10;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+      touch-action: none;
+    }
+
+    #top-page.swiping {
+      transition: none;
+    }
+
+    #top-page.hidden-slide {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-40px);
+      pointer-events: none;
+    }
+
+    /* 画面上部右側：リプレイボタン・スピーカーボタン */
+    #top-controls {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      z-index: 30;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      padding: 6px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      opacity: 0.9;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .icon-btn:hover {
+      opacity: 1;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* 仕様：記号は白色、16px × 16px */
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* タイトルロゴコンテナ（0.01秒毎に0.01%ずつ拡大、5秒後に105%で静止） */
+    #title-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transform: scale(1);
+      transform-origin: center center;
+      will-change: transform;
+      padding: 0 16px;
+    }
+
+    /* メインタイトル：「F-LEAGUE」（赤色・太ゴシック体） */
+    #main-title {
+      color: #e60012;
+      font-weight: 900;
+      font-size: clamp(2.1rem, 9.2vw, 2.75rem);
+      letter-spacing: 0.08em;
+      line-height: 1.05;
+      text-shadow: 0 0 18px rgba(230, 0, 18, 0.35);
+      white-space: nowrap;
+    }
+
+    /* サブタイトル：「MISSION」（タイトル文字の25%のフォントサイズ） */
+    #sub-title {
+      color: #e60012;
+      font-weight: 900;
+      font-size: clamp(0.525rem, 2.3vw, 0.6875rem);
+      letter-spacing: 0.38em;
+      margin-top: 6px;
+      padding-left: 0.38em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    /* 静止から60秒経過後に画面下部中央へ表示するスワイプヒント記号（赤色で太ゴシック体） */
+    #swipe-hint {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #e60012;
+      font-weight: 900;
+      font-size: 24px;
+      line-height: 1;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    #swipe-hint.visible {
+      opacity: 1;
+      visibility: visible;
+      animation: hintPulse 1.6s infinite ease-in-out;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% {
+        transform: translate(-50%, 0);
+        opacity: 0.65;
+      }
+      50% {
+        transform: translate(-50%, -8px);
+        opacity: 1;
+      }
+    }
+
+    /* ================= 隠しページ ================= */
+    #secret-page {
+      background-color: #000000;
+      z-index: 5;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(30px);
+      overflow: hidden;
+    }
+
+    #secret-page.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+      z-index: 20;
+    }
+
+    /* 青白く光る炎アニメーション用Canvas */
+    #flame-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 隠しページ上部左側：トップページに戻るボタン（白色、16px × 16px） */
+    #back-to-top-btn {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 30;
+    }
+
+    /* 隠しページ中央コンテンツ */
+    #secret-content {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px 32px;
+    }
+
+    /* 3Dサイコロエリア */
+    #dice-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 44px;
+      padding: 28px 36px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .dice-scene {
+      width: 68px;
+      height: 68px;
+      min-width: 68px;
+      max-width: 68px;
+      flex: 0 0 68px;
+      perspective: 600px;
+    }
+
+    .dice-cube {
+      width: 68px;
+      height: 68px;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(-22deg) rotateY(32deg);
+      will-change: transform;
+    }
+
+    .dice-face {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 68px;
+      height: 68px;
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #eaf0f8 65%, #c4cedb 100%);
+      border: 1px solid rgba(160, 215, 255, 0.7);
+      border-radius: 10px;
+      box-shadow: inset 0 0 10px rgba(0, 25, 55, 0.25), 0 0 16px rgba(100, 195, 255, 0.35);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 9px;
+      backface-visibility: visible;
+    }
+
+    /* 各面の3D空間配置 (half-size = 34px) */
+    .face-1 { transform: rotateY(0deg) translateZ(34px); }
+    .face-6 { transform: rotateY(180deg) translateZ(34px); }
+    .face-3 { transform: rotateY(90deg) translateZ(34px); }
+    .face-4 { transform: rotateY(-90deg) translateZ(34px); }
+    .face-2 { transform: rotateX(90deg) translateZ(34px); }
+    .face-5 { transform: rotateX(-90deg) translateZ(34px); }
+
+    /* サイコロの目（ピップ） */
+    .pip {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background-color: #111827;
+      align-self: center;
+      justify-self: center;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+
+    .pip.red {
+      background-color: #d90429;
+      width: 13px;
+      height: 13px;
+    }
+
+    /* 麻雀牌＆メッセージコンテナ */
+    #mahjong-container {
+      margin-top: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(14px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    #mahjong-container.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    /* 麻雀牌の並び（東・南・西・北） */
+    #mahjong-tiles {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .mahjong-tile {
+      width: 54px;
+      min-width: 54px;
+      max-width: 54px;
+      flex: 0 0 54px;
+      height: 74px;
+      background: linear-gradient(180deg, #ffffff 0%, #f3efe6 82%, #d8d0c1 100%);
+      border-radius: 7px;
+      border: 1px solid #e2ddd2;
+      border-bottom: 5px solid #2b6cb0;
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.75),
+        0 0 14px rgba(110, 200, 255, 0.35),
+        inset 0 1px 1px #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-family: 'Noto Serif JP', "Hiragino Mincho ProN", "Yu Mincho", serif;
+      font-weight: 900;
+      font-size: 30px;
+      color: #111111;
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mahjong-tile:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        0 10px 18px rgba(0, 0, 0, 0.85),
+        0 0 20px rgba(140, 220, 255, 0.65);
+    }
+
+    .mahjong-tile:active {
+      transform: translateY(1px) scale(0.96);
+    }
+
+    /* 案内メッセージボックス（閉じるボタン付き） */
+    #tile-message-box {
+      position: relative;
+      width: 88%;
+      max-width: 310px;
+      background: rgba(8, 18, 34, 0.88);
+      border: 1px solid rgba(110, 200, 255, 0.55);
+      border-radius: 10px;
+      padding: 14px 36px 14px 16px;
+      color: #e6f4ff;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.55;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 16px rgba(60, 165, 255, 0.25);
+      backdrop-filter: blur(4px);
+    }
+
+    #tile-message-box.closed {
+      display: none;
+    }
+
+    #close-msg-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(160, 215, 255, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-size: 14px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    /* 不正解時のフィードバック表示（1行表示・黒背景・明るい赤色文字） */
+    #secret-feedback {
+      margin-top: 12px;
+      max-width: 98%;
+      padding: 8px 10px;
+      background-color: #000000;
+      border-radius: 6px;
+      font-size: clamp(12px, 3.3vw, 13.5px);
+      font-weight: 700;
+      line-height: 1.4;
+      color: #ff4d5a;
+      letter-spacing: -0.01em;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease;
+    }
+
+    #secret-feedback.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* ================= MISSION一覧ページ（遷移確認用仮画面） ================= */
+    #mission-page {
+      background-color: #0a0c10;
+      color: #ffffff;
+      z-index: 4;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #mission-page.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 25;
+    }
+
+    #mission-back-btn {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 30;
+    }
+
+    .mission-placeholder-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #e60012;
+      letter-spacing: 0.12em;
+      margin-bottom: 10px;
+    }
+
+    .mission-placeholder-desc {
+      font-size: 13px;
+      color: #9ca3af;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <!-- スマートフォン縦置きフレーム -->
+  <main id="phone-frame">
+    <!-- トップページ -->
+    <section id="top-page" class="page" aria-label="トップページ">
+      <!-- 画面上部右側：リプレイボタン ＆ スピーカーオンオフ切り替えボタン -->
+      <div id="top-controls">
+        <!-- リプレイボタン（白色、16px × 16px） -->
+        <button id="replay-btn" class="icon-btn" type="button" aria-label="リプレイ" title="リプレイ">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+        <!-- スピーカーオンオフボタン（白色、16px × 16px、リプレイボタンの右側） -->
+        <button id="speaker-btn" class="icon-btn" type="button" aria-label="音声オンオフ" title="音声オンオフ">
+          <svg id="speaker-on-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg id="speaker-off-icon" viewBox="0 0 24 24" aria-hidden="true" style="display: none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- タイトルロゴ（赤色・太ゴシック体） -->
+      <div id="title-wrapper">
+        <h1 id="main-title">F-LEAGUE</h1>
+        <p id="sub-title">MISSION</p>
+      </div>
+
+      <!-- 静止から60秒経過後に画面下部中央に表示されるスワイプヒント記号 -->
+      <div id="swipe-hint" aria-hidden="true">⌃</div>
+    </section>
+
+    <!-- 隠しページ -->
+    <section id="secret-page" class="page" aria-label="隠しページ">
+      <!-- 青白く激しく燃え盛る炎のCanvas背景 -->
+      <canvas id="flame-canvas"></canvas>
+
+      <!-- 画面上部左側：トップページに戻るボタン（白色、16px × 16px） -->
+      <button id="back-to-top-btn" class="icon-btn" type="button" aria-label="トップページに戻る" title="トップページに戻る">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+      </button>
+
+      <!-- 隠しページ中央ギミックエリア -->
+      <div id="secret-content">
+        <!-- ゆっくり回転する2つの3Dサイコロ -->
+        <div id="dice-area" role="button" tabindex="0" aria-label="サイコロ">
+          <div class="dice-scene">
+            <div id="dice-1" class="dice-cube"></div>
+          </div>
+          <div class="dice-scene">
+            <div id="dice-2" class="dice-cube"></div>
+          </div>
+        </div>
+
+        <!-- サイコロ静止後に表示される麻雀牌「東」「南」「西」「北」と案内メッセージ -->
+        <div id="mahjong-container">
+          <div id="mahjong-tiles">
+            <button type="button" class="mahjong-tile" data-wind="東" aria-label="東">東</button>
+            <button type="button" class="mahjong-tile" data-wind="南" aria-label="南">南</button>
+            <button type="button" class="mahjong-tile" data-wind="西" aria-label="西">西</button>
+            <button type="button" class="mahjong-tile" data-wind="北" aria-label="北">北</button>
+          </div>
+
+          <div id="tile-message-box" role="status">
+            <span>麻雀牌の「東」「南」「西」「北」からどれか1枚をタップしてください。</span>
+            <button type="button" id="close-msg-btn" aria-label="閉じる" title="閉じる">×</button>
+          </div>
+
+          <div id="secret-feedback" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSION一覧ページ（次のステップで詳細仕様を実装予定） -->
+    <section id="mission-page" class="page" aria-label="MISSION一覧ページ">
+      <button id="mission-back-btn" class="icon-btn" type="button" aria-label="トップページに戻る" title="トップページに戻る">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+      </button>
+      <h2 class="mission-placeholder-title">MISSION LIST</h2>
+      <p class="mission-placeholder-desc">認証完了。<br>次のステップでMISSION一覧ページの詳細を構築します。</p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ================= DOM要素の取得 =================
+      const topPage = document.getElementById('top-page');
+      const secretPage = document.getElementById('secret-page');
+      const missionPage = document.getElementById('mission-page');
+
+      const titleWrapper = document.getElementById('title-wrapper');
+      const replayBtn = document.getElementById('replay-btn');
+      const speakerBtn = document.getElementById('speaker-btn');
+      const speakerOnIcon = document.getElementById('speaker-on-icon');
+      const speakerOffIcon = document.getElementById('speaker-off-icon');
+      const swipeHint = document.getElementById('swipe-hint');
+      const backToTopBtn = document.getElementById('back-to-top-btn');
+      const missionBackBtn = document.getElementById('mission-back-btn');
+
+      // 隠しページ用DOM要素
+      const flameCanvas = document.getElementById('flame-canvas');
+      const diceArea = document.getElementById('dice-area');
+      const dice1El = document.getElementById('dice-1');
+      const dice2El = document.getElementById('dice-2');
+      const mahjongContainer = document.getElementById('mahjong-container');
+      const mahjongTiles = document.querySelectorAll('.mahjong-tile');
+      const tileMessageBox = document.getElementById('tile-message-box');
+      const closeMsgBtn = document.getElementById('close-msg-btn');
+      const secretFeedback = document.getElementById('secret-feedback');
+
+      // ================= アプリ状態管理 =================
+      let isMuted = false;
+      let isTitleStatic = false;
+      let isSecretOpen = false;
+      let isMissionOpen = false;
+
+      // タイマー・アニメーション管理用ID
+      let scaleIntervalId = null;
+      let hintTimeoutId = null;
+      let bgmTimeoutId = null;
+
+      // Web Audio API 用変数
+      let audioCtx = null;
+      let masterGain = null;
+      let activeNodes = [];
+      let isBgmPlaying = false;
+      let bgmStartTime = 0;
+
+      // ================= 音響エンジン（弦楽器の重厚な和音 10秒間） =================
+      function initAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioCtx = new AudioContextClass();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = isMuted ? 0 : 0.72;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function stopBGM() {
+        if (bgmTimeoutId) {
+          clearTimeout(bgmTimeoutId);
+          bgmTimeoutId = null;
+        }
+        activeNodes.forEach((node) => {
+          try {
+            if (typeof node.stop === 'function') node.stop();
+            if (typeof node.disconnect === 'function') node.disconnect();
+          } catch (e) {
+            // 既に停止済みのノードは無視
+          }
+        });
+        activeNodes = [];
+        isBgmPlaying = false;
+      }
+
+      /**
+       * 重厚な弦楽器アンサンブルの和音を10秒間演奏する
+       */
+      function playHeavyStringsBGM() {
+        initAudioContext();
+        stopBGM();
+        if (!audioCtx || !masterGain) return;
+
+        isBgmPlaying = true;
+        const now = audioCtx.currentTime;
+        bgmStartTime = now;
+        const duration = 10.0;
+
+        const chordProgression = [
+          { time: 0.0, dur: 3.6, freqs: [73.42, 110.0, 146.83, 174.61, 220.0, 293.66] },
+          { time: 3.4, dur: 3.4, freqs: [58.27, 87.31, 116.54, 174.61, 220.0, 261.63] },
+          { time: 6.6, dur: 3.4, freqs: [55.0, 82.41, 110.0, 164.81, 220.0, 277.18] }
+        ];
+
+        const lpFilter = audioCtx.createBiquadFilter();
+        lpFilter.type = 'lowpass';
+        lpFilter.frequency.setValueAtTime(920, now);
+        lpFilter.frequency.linearRampToValueAtTime(1450, now + 4.5);
+        lpFilter.frequency.linearRampToValueAtTime(680, now + duration);
+        lpFilter.Q.value = 1.2;
+        lpFilter.connect(masterGain);
+        activeNodes.push(lpFilter);
+
+        chordProgression.forEach((chord) => {
+          const start = now + chord.time;
+          const end = start + chord.dur;
+
+          chord.freqs.forEach((freq, idx) => {
+            [-7, 0, 7].forEach((detuneCents) => {
+              const osc = audioCtx.createOscillator();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(freq, start);
+              osc.detune.setValueAtTime(detuneCents + (idx % 2 === 0 ? 2 : -2), start);
+
+              const lfo = audioCtx.createOscillator();
+              const lfoGain = audioCtx.createGain();
+              lfo.type = 'sine';
+              lfo.frequency.setValueAtTime(4.6 + (idx * 0.25), start);
+              lfoGain.gain.setValueAtTime(3.5, start);
+              lfo.connect(lfoGain);
+              lfoGain.connect(osc.detune);
+
+              const voiceGain = audioCtx.createGain();
+              const baseLevel = (idx < 2 ? 0.11 : 0.065) / 3;
+              voiceGain.gain.setValueAtTime(0.0001, start);
+              voiceGain.gain.linearRampToValueAtTime(baseLevel, start + 0.65);
+              voiceGain.gain.setValueAtTime(baseLevel * 0.92, end - 0.85);
+              voiceGain.gain.exponentialRampToValueAtTime(0.0001, end);
+
+              osc.connect(voiceGain);
+              voiceGain.connect(lpFilter);
+
+              osc.start(start);
+              lfo.start(start);
+              osc.stop(end + 0.05);
+              lfo.stop(end + 0.05);
+
+              activeNodes.push(osc, lfo, lfoGain, voiceGain);
+            });
+          });
+        });
+
+        bgmTimeoutId = setTimeout(() => {
+          stopBGM();
+        }, duration * 1000);
+      }
+
+      /**
+       * 効果音（サイコロ回転音・牌選択音）
+       */
+      function playSFX(type) {
+        if (isMuted) return;
+        initAudioContext();
+        if (!audioCtx || !masterGain) return;
+
+        const now = audioCtx.currentTime;
+        if (type === 'roll') {
+          for (let i = 0; i < 8; i++) {
+            const t = now + i * 0.18;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(180 + Math.random() * 140, t);
+            osc.frequency.exponentialRampToValueAtTime(65, t + 0.08);
+            gain.gain.setValueAtTime(0.14, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+            osc.connect(gain);
+            gain.connect(masterGain);
+            osc.start(t);
+            osc.stop(t + 0.1);
+          }
+        } else if (type === 'error') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(110, now);
+          osc.frequency.linearRampToValueAtTime(75, now + 0.25);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'success') {
+          [440, 554.37, 659.25].forEach((freq, idx) => {
+            const t = now + idx * 0.08;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.15, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+            osc.connect(gain);
+            gain.connect(masterGain);
+            osc.start(t);
+            osc.stop(t + 0.48);
+          });
+        }
+      }
+
+      // ================= トップページアニメーション・タイマー制御 =================
+      function clearTopPageTimers() {
+        if (scaleIntervalId) {
+          clearInterval(scaleIntervalId);
+          scaleIntervalId = null;
+        }
+        if (hintTimeoutId) {
+          clearTimeout(hintTimeoutId);
+          hintTimeoutId = null;
+        }
+      }
+
+      /**
+       * トップページ演出開始：
+       * ・表示開始から0.01秒毎にタイトル文字を0.01%ずつ拡大し、5秒後に静止する
+       * ・表示開始から10秒間、BGMを再生する
+       * ・静止してから60秒経過後、スワイプヒントを画面下部中央に表示する
+       */
+      function startTopPageSequence() {
+        clearTopPageTimers();
+        isTitleStatic = false;
+        swipeHint.classList.remove('visible');
+
+        let currentScale = 1.0;
+        let stepCount = 0;
+        const maxSteps = 500; // 0.01秒 × 500回 = 5.00秒
+        titleWrapper.style.transform = 'scale(1)';
+
+        playHeavyStringsBGM();
+
+        scaleIntervalId = setInterval(() => {
+          stepCount++;
+          currentScale += 0.0001; // 0.01%ずつ拡大
+          titleWrapper.style.transform = 'scale(' + currentScale.toFixed(4) + ')';
+
+          if (stepCount >= maxSteps) {
+            clearInterval(scaleIntervalId);
+            scaleIntervalId = null;
+            isTitleStatic = true;
+
+            // 静止してから60秒経過後、スワイプヒントを画面下部中央に表示
+            hintTimeoutId = setTimeout(() => {
+              if (isTitleStatic && !isSecretOpen && !isMissionOpen) {
+                swipeHint.classList.add('visible');
+              }
+            }, 60000);
+          }
+        }, 10);
+      }
+
+      // ================= スワイプ＆画面遷移制御 =================
+      let touchStartY = null;
+      let touchStartX = null;
+      let isPointerDown = false;
+
+      function handlePointerStart(clientX, clientY) {
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        } else if (!isBgmPlaying && !isSecretOpen && !isMissionOpen && bgmStartTime === 0) {
+          playHeavyStringsBGM();
+        }
+        isPointerDown = true;
+        touchStartX = clientX;
+        touchStartY = clientY;
+        if (isTitleStatic && !isSecretOpen && !isMissionOpen) {
+          topPage.classList.add('swiping');
+        }
+      }
+
+      function handlePointerMove(clientX, clientY) {
+        if (!isPointerDown || touchStartY === null || touchStartX === null) return;
+        if (!isTitleStatic || isSecretOpen || isMissionOpen) return;
+
+        const deltaY = touchStartY - clientY;
+        if (deltaY > 0) {
+          const translateY = -Math.min(deltaY * 0.55, 140);
+          topPage.style.transform = 'translateY(' + translateY + 'px)';
+        } else {
+          topPage.style.transform = 'translateY(0)';
+        }
+      }
+
+      function handlePointerEnd(clientX, clientY) {
+        if (!isPointerDown || touchStartY === null || touchStartX === null) return;
+        const deltaY = touchStartY - clientY;
+        const deltaX = Math.abs(touchStartX - clientX);
+
+        isPointerDown = false;
+        touchStartY = null;
+        touchStartX = null;
+        topPage.classList.remove('swiping');
+        topPage.style.transform = '';
+
+        // 静止した状態から画面を上方向にスワイプされたら、隠しページを表示
+        if (!isSecretOpen && !isMissionOpen && isTitleStatic && deltaY > 30 && deltaY >= deltaX) {
+          openSecretPage();
+        }
+      }
+
+      topPage.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button')) return;
+        if (e.touches && e.touches.length > 0) {
+          handlePointerStart(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      topPage.addEventListener('touchmove', (e) => {
+        if (!isPointerDown) return;
+        if (e.touches && e.touches.length > 0) {
+          e.preventDefault();
+          handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      topPage.addEventListener('touchend', (e) => {
+        if (e.changedTouches && e.changedTouches.length > 0) {
+          handlePointerEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+        }
+      }, { passive: true });
+
+      topPage.addEventListener('touchcancel', () => {
+        isPointerDown = false;
+        touchStartY = null;
+        touchStartX = null;
+        topPage.classList.remove('swiping');
+        topPage.style.transform = '';
+      }, { passive: true });
+
+      topPage.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        handlePointerStart(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isPointerDown) return;
+        handlePointerMove(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('mouseup', (e) => {
+        if (!isPointerDown) return;
+        handlePointerEnd(e.clientX, e.clientY);
+      });
+
+      /**
+       * 隠しページを表示する
+       */
+      function openSecretPage() {
+        isSecretOpen = true;
+        isMissionOpen = false;
+        clearTopPageTimers();
+        stopBGM();
+
+        topPage.style.transform = '';
+        topPage.classList.add('hidden-slide');
+        missionPage.classList.remove('active');
+        secretPage.classList.add('active');
+
+        resetSecretPageState();
+        startFlameAnimation();
+        startIdleDiceSpin();
+      }
+
+      /**
+       * トップページに戻る
+       */
+      function returnToTopPage() {
+        isSecretOpen = false;
+        isMissionOpen = false;
+
+        stopFlameAnimation();
+        stopDiceAnimation();
+
+        secretPage.classList.remove('active');
+        missionPage.classList.remove('active');
+        topPage.classList.remove('hidden-slide');
+
+        startTopPageSequence();
+      }
+
+      /**
+       * MISSION一覧ページを表示する
+       */
+      function showMissionPage() {
+        isSecretOpen = false;
+        isMissionOpen = true;
+        stopFlameAnimation();
+        stopDiceAnimation();
+
+        secretPage.classList.remove('active');
+        missionPage.classList.add('active');
+      }
+
+      // ================= 隠しページ：青白く光る激しい炎のアニメーション =================
+      let flameAnimId = null;
+      let flameParticles = [];
+      let emberSparks = [];
+
+      function spawnFlameParticle(width, height, initialScatter) {
+        const spreadX = (Math.random() - 0.5) * width * 0.92;
+        const centerBias = 1 - Math.min(Math.abs(spreadX) / (width * 0.5), 1);
+        return {
+          x: width * 0.5 + spreadX,
+          y: initialScatter
+            ? height * (0.25 + Math.random() * 0.8)
+            : height + 20 + Math.random() * 40,
+          radius: (26 + Math.random() * 48) * (0.65 + centerBias * 0.55),
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: -(3.2 + Math.random() * 4.8) * (0.75 + centerBias * 0.45),
+          life: initialScatter ? Math.random() * 0.7 : 0,
+          maxLife: 0.75 + Math.random() * 0.65,
+          wobbleFreq: 4 + Math.random() * 6,
+          wobbleAmp: 1.2 + Math.random() * 2.4,
+          phase: Math.random() * Math.PI * 2,
+          isCore: Math.random() < (0.35 + centerBias * 0.35)
+        };
+      }
+
+      function spawnEmberSpark(width, height, initialScatter) {
+        return {
+          x: width * (0.1 + Math.random() * 0.8),
+          y: initialScatter ? Math.random() * height : height + 10,
+          size: 1.2 + Math.random() * 2.4,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: -(4.5 + Math.random() * 6.5),
+          alpha: 0.6 + Math.random() * 0.4,
+          phase: Math.random() * Math.PI * 2
+        };
+      }
+
+      function initFlameSystem(width, height) {
+        flameParticles = [];
+        emberSparks = [];
+        for (let i = 0; i < 115; i++) {
+          flameParticles.push(spawnFlameParticle(width, height, true));
+        }
+        for (let i = 0; i < 45; i++) {
+          emberSparks.push(spawnEmberSpark(width, height, true));
+        }
+      }
+
+      function startFlameAnimation() {
+        stopFlameAnimation();
+        const ctx = flameCanvas.getContext('2d');
+        if (!ctx) return;
+
+        const rect = secretPage.getBoundingClientRect();
+        let w = (flameCanvas.width = rect.width || 375);
+        let h = (flameCanvas.height = rect.height || 667);
+
+        initFlameSystem(w, h);
+        let lastTime = performance.now();
+
+        function renderFlames(now) {
+          if (!isSecretOpen) return;
+          const dt = Math.min((now - lastTime) / 1000, 0.05);
+          lastTime = now;
+
+          w = flameCanvas.width;
+          h = flameCanvas.height;
+
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(0, 0, w, h);
+
+          const flicker = 0.88 + 0.12 * Math.sin(now * 0.018) * Math.cos(now * 0.031);
+          const baseGlow = ctx.createRadialGradient(
+            w * 0.5,
+            h * 0.96,
+            10,
+            w * 0.5,
+            h * 0.72,
+            h * 0.82
+          );
+          baseGlow.addColorStop(0, 'rgba(170, 235, 255, ' + (0.42 * flicker).toFixed(3) + ')');
+          baseGlow.addColorStop(0.32, 'rgba(35, 145, 255, ' + (0.28 * flicker).toFixed(3) + ')');
+          baseGlow.addColorStop(0.68, 'rgba(8, 55, 145, ' + (0.14 * flicker).toFixed(3) + ')');
+          baseGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = baseGlow;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.globalCompositeOperation = 'lighter';
+
+          for (let i = 0; i < flameParticles.length; i++) {
+            const p = flameParticles[i];
+            p.life += dt;
+            if (p.life >= p.maxLife || p.y + p.radius < -20) {
+              flameParticles[i] = spawnFlameParticle(w, h, false);
+              continue;
+            }
+
+            const lifeRatio = p.life / p.maxLife;
+            const pullToCenter = (w * 0.5 - p.x) * 0.018;
+            p.x += p.vx + pullToCenter + Math.sin(now * 0.001 * p.wobbleFreq + p.phase) * p.wobbleAmp;
+            p.y += p.vy * (0.85 + lifeRatio * 0.45);
+
+            const currentRadius = p.radius * (1 - lifeRatio * 0.68);
+            if (currentRadius <= 1) continue;
+
+            const fadeIn = Math.min(lifeRatio * 5, 1);
+            const fadeOut = Math.pow(1 - lifeRatio, 1.35);
+            const alpha = fadeIn * fadeOut * (p.isCore ? 0.34 : 0.22);
+
+            const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, currentRadius);
+            if (p.isCore && lifeRatio < 0.55) {
+              grad.addColorStop(0, 'rgba(235, 250, 255, ' + alpha.toFixed(3) + ')');
+              grad.addColorStop(0.35, 'rgba(110, 205, 255, ' + (alpha * 0.85).toFixed(3) + ')');
+              grad.addColorStop(0.72, 'rgba(20, 110, 245, ' + (alpha * 0.45).toFixed(3) + ')');
+              grad.addColorStop(1, 'rgba(0, 25, 90, 0)');
+            } else {
+              grad.addColorStop(0, 'rgba(145, 220, 255, ' + alpha.toFixed(3) + ')');
+              grad.addColorStop(0.45, 'rgba(30, 135, 255, ' + (alpha * 0.72).toFixed(3) + ')');
+              grad.addColorStop(0.8, 'rgba(10, 55, 175, ' + (alpha * 0.3).toFixed(3) + ')');
+              grad.addColorStop(1, 'rgba(0, 10, 50, 0)');
+            }
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y, currentRadius * 0.72, currentRadius * 1.38, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          for (let i = 0; i < emberSparks.length; i++) {
+            const s = emberSparks[i];
+            s.x += s.vx + Math.sin(now * 0.008 + s.phase) * 0.9;
+            s.y += s.vy;
+            s.alpha -= dt * 0.55;
+
+            if (s.y < -10 || s.alpha <= 0) {
+              emberSparks[i] = spawnEmberSpark(w, h, false);
+              continue;
+            }
+
+            ctx.fillStyle = 'rgba(195, 240, 255, ' + s.alpha.toFixed(3) + ')';
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.globalCompositeOperation = 'source-over';
+          flameAnimId = requestAnimationFrame(renderFlames);
+        }
+
+        flameAnimId = requestAnimationFrame(renderFlames);
+      }
+
+      function stopFlameAnimation() {
+        if (flameAnimId) {
+          cancelAnimationFrame(flameAnimId);
+          flameAnimId = null;
+        }
+      }
+
+      // ================= 隠しページ：3Dサイコロ＆麻雀牌ロジック =================
+      const PIP_LAYOUTS = {
+        1: [4],
+        2: [2, 6],
+        3: [2, 4, 6],
+        4: [0, 2, 6, 8],
+        5: [0, 2, 4, 6, 8],
+        6: [0, 2, 3, 5, 6, 8]
+      };
+
+      const FACE_ROTATIONS = {
+        1: { x: 0, y: 0 },
+        6: { x: 0, y: 180 },
+        3: { x: 0, y: -90 },
+        4: { x: 0, y: 90 },
+        2: { x: -90, y: 0 },
+        5: { x: 90, y: 0 }
+      };
+
+      function buildDiceFaces(diceEl) {
+        diceEl.innerHTML = '';
+        for (let faceNum = 1; faceNum <= 6; faceNum++) {
+          const faceDiv = document.createElement('div');
+          faceDiv.className = 'dice-face face-' + faceNum;
+          const activeIndices = PIP_LAYOUTS[faceNum];
+
+          for (let cell = 0; cell < 9; cell++) {
+            const cellSpan = document.createElement('span');
+            if (activeIndices.includes(cell)) {
+              cellSpan.className = faceNum === 1 ? 'pip red' : 'pip';
+            }
+            faceDiv.appendChild(cellSpan);
+          }
+          diceEl.appendChild(faceDiv);
+        }
+      }
+
+      buildDiceFaces(dice1El);
+      buildDiceFaces(dice2El);
+
+      let diceAnimId = null;
+      let diceState = 'idle'; // 'idle' | 'rolling' | 'stopped'
+      let diceVal1 = 1;
+      let diceVal2 = 1;
+      let dice1Rot = { x: -24, y: 32, z: 0 };
+      let dice2Rot = { x: 18, y: -38, z: 0 };
+
+      function applyDiceTransform() {
+        dice1El.style.transform =
+          'rotateX(' + dice1Rot.x + 'deg) rotateY(' + dice1Rot.y + 'deg) rotateZ(' + dice1Rot.z + 'deg)';
+        dice2El.style.transform =
+          'rotateX(' + dice2Rot.x + 'deg) rotateY(' + dice2Rot.y + 'deg) rotateZ(' + dice2Rot.z + 'deg)';
+      }
+
+      function stopDiceAnimation() {
+        if (diceAnimId) {
+          cancelAnimationFrame(diceAnimId);
+          diceAnimId = null;
+        }
+      }
+
+      function startIdleDiceSpin() {
+        stopDiceAnimation();
+        diceState = 'idle';
+        let lastTime = performance.now();
+
+        function spinIdle(now) {
+          if (!isSecretOpen || diceState !== 'idle') return;
+          const dt = Math.min((now - lastTime) / 1000, 0.05);
+          lastTime = now;
+
+          dice1Rot.x = (dice1Rot.x + 28 * dt) % 360;
+          dice1Rot.y = (dice1Rot.y + 42 * dt) % 360;
+          dice1Rot.z = (dice1Rot.z + 14 * dt) % 360;
+
+          dice2Rot.x = (dice2Rot.x - 32 * dt) % 360;
+          dice2Rot.y = (dice2Rot.y + 36 * dt) % 360;
+          dice2Rot.z = (dice2Rot.z - 16 * dt) % 360;
+
+          applyDiceTransform();
+          diceAnimId = requestAnimationFrame(spinIdle);
+        }
+
+        diceAnimId = requestAnimationFrame(spinIdle);
+      }
+
+      function resetSecretPageState() {
+        stopDiceAnimation();
+        diceState = 'idle';
+        mahjongContainer.classList.remove('visible');
+        tileMessageBox.classList.remove('closed');
+        secretFeedback.textContent = '';
+        secretFeedback.classList.remove('show');
+      }
+
+      /**
+       * サイコロをタップしたとき：高速回転し、2秒後に静止して麻雀牌＆メッセージを表示
+       */
+      function rollDice() {
+        if (diceState === 'rolling') return;
+        stopDiceAnimation();
+        diceState = 'rolling';
+        playSFX('roll');
+
+        mahjongContainer.classList.remove('visible');
+        secretFeedback.classList.remove('show');
+        secretFeedback.textContent = '';
+
+        diceVal1 = Math.floor(Math.random() * 6) + 1;
+        diceVal2 = Math.floor(Math.random() * 6) + 1;
+
+        const target1 = FACE_ROTATIONS[diceVal1];
+        const target2 = FACE_ROTATIONS[diceVal2];
+
+        const start1 = { ...dice1Rot };
+        const start2 = { ...dice2Rot };
+
+        const end1 = {
+          x: Math.round(start1.x / 360) * 360 + 360 * 6 + target1.x,
+          y: Math.round(start1.y / 360) * 360 + 360 * 5 + target1.y,
+          z: 0
+        };
+        const end2 = {
+          x: Math.round(start2.x / 360) * 360 + 360 * 6 + target2.x,
+          y: Math.round(start2.y / 360) * 360 + 360 * 5 + target2.y,
+          z: 0
+        };
+
+        const duration = 2000;
+        const startTime = performance.now();
+
+        function easeOutQuart(t) {
+          return 1 - Math.pow(1 - t, 4);
+        }
+
+        function animateRoll(now) {
+          if (!isSecretOpen) return;
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          const eased = easeOutQuart(progress);
+
+          dice1Rot.x = start1.x + (end1.x - start1.x) * eased;
+          dice1Rot.y = start1.y + (end1.y - start1.y) * eased;
+          dice1Rot.z = start1.z * (1 - eased);
+
+          dice2Rot.x = start2.x + (end2.x - start2.x) * eased;
+          dice2Rot.y = start2.y + (end2.y - start2.y) * eased;
+          dice2Rot.z = start2.z * (1 - eased);
+
+          applyDiceTransform();
+
+          if (progress < 1) {
+            diceAnimId = requestAnimationFrame(animateRoll);
+          } else {
+            diceAnimId = null;
+            diceState = 'stopped';
+            dice1Rot = { x: target1.x, y: target1.y, z: 0 };
+            dice2Rot = { x: target2.x, y: target2.y, z: 0 };
+            applyDiceTransform(true);
+
+            tileMessageBox.classList.remove('closed');
+            mahjongContainer.classList.add('visible');
+          }
+        }
+
+        diceAnimId = requestAnimationFrame(animateRoll);
+      }
+
+      function applyDiceTransform(isStoppedState = false) {
+        dice1El.style.transform =
+          'rotateX(' + dice1Rot.x + 'deg) rotateY(' + dice1Rot.y + 'deg) rotateZ(' + dice1Rot.z + 'deg)';
+        dice2El.style.transform =
+          'rotateX(' + dice2Rot.x + 'deg) rotateY(' + dice2Rot.y + 'deg) rotateZ(' + dice2Rot.z + 'deg)';
+      }
+
+      /**
+       * 2つのサイコロの目の合計から正解の風牌を返す
+       */
+      function getCorrectWind(sum) {
+        if (sum === 2 || sum === 6 || sum === 10) return '南';
+        if (sum === 3 || sum === 7 || sum === 11) return '西';
+        if (sum === 4 || sum === 8 || sum === 12) return '北';
+        return '東'; // 5, 9
+      }
+
+      // ================= イベントリスナー登録 =================
+      replayBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startTopPageSequence();
+      });
+
+      speakerBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        isMuted = !isMuted;
+
+        if (isMuted) {
+          speakerOnIcon.style.display = 'none';
+          speakerOffIcon.style.display = 'block';
+          if (masterGain && audioCtx) {
+            masterGain.gain.setValueAtTime(0, audioCtx.currentTime);
+          }
+        } else {
+          speakerOnIcon.style.display = 'block';
+          speakerOffIcon.style.display = 'none';
+          initAudioContext();
+          if (masterGain && audioCtx) {
+            masterGain.gain.setValueAtTime(0.72, audioCtx.currentTime);
+          }
+          if (!isBgmPlaying && !isSecretOpen && !isMissionOpen) {
+            playHeavyStringsBGM();
+          }
+        }
+      });
+
+      backToTopBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        returnToTopPage();
+      });
+
+      missionBackBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        returnToTopPage();
+      });
+
+      diceArea.addEventListener('click', (e) => {
+        e.stopPropagation();
+        rollDice();
+      });
+
+      diceArea.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          rollDice();
+        }
+      });
+
+      closeMsgBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        tileMessageBox.classList.add('closed');
+      });
+
+      mahjongTiles.forEach((tile) => {
+        tile.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (diceState !== 'stopped') return;
+
+          const selectedWind = tile.getAttribute('data-wind');
+          const sum = diceVal1 + diceVal2;
+          const correctWind = getCorrectWind(sum);
+
+          if (selectedWind === correctWind) {
+            playSFX('success');
+            secretFeedback.classList.remove('show');
+            showMissionPage();
+          } else {
+            playSFX('error');
+            secretFeedback.textContent = '「' + selectedWind + '」ではないようだ。振り直すこともできるが･･･。';
+            secretFeedback.classList.add('show');
+          }
+        });
+      });
+
+      window.addEventListener('resize', () => {
+        if (isSecretOpen) {
+          const rect = secretPage.getBoundingClientRect();
+          flameCanvas.width = rect.width || 375;
+          flameCanvas.height = rect.height || 667;
+        }
+      });
+
+      // ================= 初期起動処理 =================
+      function initApp() {
+        isSecretOpen = false;
+        isMissionOpen = false;
+        secretPage.classList.remove('active');
+        missionPage.classList.remove('active');
+        topPage.classList.remove('hidden-slide');
+        startTopPageSequence();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>

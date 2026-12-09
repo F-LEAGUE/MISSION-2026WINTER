@@ -145,9 +145,23 @@
       font-size: 16px;
       font-weight: 700;
       color: #e60012;
-      letter-spacing: 0.38em;
+      letter-spacing: 0.19em;
       line-height: 1.2;
-      padding-left: 0.38em;
+      padding-left: 0.19em;
+      min-height: 1.2em;
+      display: inline-flex;
+      justify-content: center;
+    }
+
+    #sub-title .sub-char {
+      opacity: 0;
+      transform: translateY(3px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #sub-title .sub-char.visible {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     /* 60秒経過後に画面下部中央に表示するスワイプヒント記号 */
@@ -156,9 +170,9 @@
       bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 16px;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.55);
+      font-size: 32px;
+      font-weight: 900;
+      color: #e60012;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.8s ease;
@@ -1692,6 +1706,7 @@
       const missionDetailPage = document.getElementById('mission-detail-page');
 
       const titleWrapper = document.getElementById('title-wrapper');
+      const subTitleEl = document.getElementById('sub-title');
       const replayBtn = document.getElementById('replay-btn');
       const soundBtn = document.getElementById('sound-btn');
       const soundIconOn = document.getElementById('sound-icon-on');
@@ -2091,6 +2106,8 @@
       let currentScale = 1.0;
       let zoomTimerId = null;
       let hintTimerId = null;
+      let subTitleStartTimerId = null;
+      let subTitleCharTimerId = null;
 
       function clearTopTimers() {
         if (zoomTimerId) {
@@ -2101,6 +2118,37 @@
           clearTimeout(hintTimerId);
           hintTimerId = null;
         }
+        if (subTitleStartTimerId) {
+          clearTimeout(subTitleStartTimerId);
+          subTitleStartTimerId = null;
+        }
+        if (subTitleCharTimerId) {
+          clearInterval(subTitleCharTimerId);
+          subTitleCharTimerId = null;
+        }
+      }
+
+      function startSubTitleSequence() {
+        const word = 'MISSION';
+        subTitleEl.innerHTML = word
+          .split('')
+          .map((ch) => `<span class="sub-char">${ch}</span>`)
+          .join('');
+        const charSpans = subTitleEl.querySelectorAll('.sub-char');
+        let idx = 0;
+
+        subTitleStartTimerId = setTimeout(() => {
+          subTitleStartTimerId = null;
+          subTitleCharTimerId = setInterval(() => {
+            if (idx < charSpans.length) {
+              charSpans[idx].classList.add('visible');
+              idx++;
+            } else {
+              clearInterval(subTitleCharTimerId);
+              subTitleCharTimerId = null;
+            }
+          }, 150);
+        }, 500);
       }
 
       function startTopTitleAnimation() {
@@ -2108,6 +2156,7 @@
         currentScale = 1.0;
         titleWrapper.style.transform = 'scale(1)';
         swipeHint.classList.remove('visible');
+        startSubTitleSequence();
 
         zoomTimerId = setInterval(() => {
           currentScale = Math.round((currentScale + 0.0001) * 10000) / 10000;
@@ -2145,6 +2194,12 @@
       let touchStartX = 0;
       let touchStartY = 0;
       let isDraggingTop = false;
+      let topPageShownAt = 0;
+      const TOP_SWIPE_LOCK_MS = 5000;
+
+      function isTopSwipeUnlocked() {
+        return performance.now() - topPageShownAt >= TOP_SWIPE_LOCK_MS;
+      }
 
       function hideAllOverlayPages() {
         secretPage.classList.remove('active');
@@ -2190,6 +2245,7 @@
         hideAllOverlayPages();
         topPage.classList.remove('hidden-slide', 'swiping');
         topPage.style.transform = '';
+        topPageShownAt = performance.now();
         if (isSoundEnabled) {
           startBGM();
         }
@@ -2231,9 +2287,15 @@
         const deltaY = e.clientY - touchStartY;
 
         if (deltaY < -40 && Math.abs(deltaY) >= Math.abs(deltaX)) {
-          openSecretPage();
+          if (isTopSwipeUnlocked()) {
+            openSecretPage();
+          }
         } else {
           topPage.style.transform = '';
+          if (Math.abs(deltaX) < 12 && Math.abs(deltaY) < 12 && isSoundEnabled) {
+            initAudioContext();
+            startBGM();
+          }
         }
       }
 
@@ -2247,7 +2309,9 @@
         topPage.classList.remove('swiping');
 
         if (deltaY < -40 && Math.abs(deltaY) >= Math.abs(deltaX)) {
-          openSecretPage();
+          if (isTopSwipeUnlocked()) {
+            openSecretPage();
+          }
         } else {
           topPage.style.transform = '';
         }
@@ -3607,6 +3671,7 @@
       // 11. 初期起動処理（トップページを表示し、アニメーション＆BGMを開始）
       // =========================================================================
       window.addEventListener('load', () => {
+        topPageShownAt = performance.now();
         updateSoundButtonUI();
         startTopTitleAnimation();
         startBGM();

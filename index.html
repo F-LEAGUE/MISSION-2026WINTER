@@ -660,7 +660,7 @@
       width: 88%;
       max-width: 320px;
       min-height: 58px;
-      background: rgba(10, 10, 10, 0.94);
+      background: rgba(10, 10, 10, 0.96);
       border: 1px solid #ffffff;
       border-radius: 10px;
       padding: 14px 36px 14px 16px;
@@ -668,16 +668,17 @@
       font-size: 13.5px;
       font-weight: 700;
       line-height: 1.55;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 18px rgba(255, 255, 255, 0.2);
-      z-index: 35;
-      display: flex;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 18px rgba(255, 255, 255, 0.25);
+      z-index: 999;
+      display: none;
       align-items: center;
       justify-content: center;
       text-align: center;
+      pointer-events: auto;
     }
 
-    #m01-intro-box.closed {
-      display: none;
+    #m01-intro-box.active {
+      display: flex;
     }
 
     #m01-intro-next-btn {
@@ -1482,7 +1483,7 @@
 
           <div id="tile-message-box">
             <button type="button" id="close-msg-btn" aria-label="メッセージを閉じる">×</button>
-            <p id="tile-message-text">麻雀牌をどれか1枚タップしてください。</p>
+            <p id="tile-message-text">4つの麻雀牌のどれか1枚をタップせよ！</p>
           </div>
 
           <div id="secret-feedback" role="status" aria-live="polite"></div>
@@ -1563,19 +1564,19 @@
         <div id="m01-camera"></div>
       </div>
 
-      <!-- MISSION 01 導入メッセージボックス -->
-      <div id="m01-intro-box" role="dialog" aria-live="polite">
-        <p id="m01-intro-text">さあ、これから冒険がはじまる。</p>
-        <button type="button" id="m01-intro-next-btn" aria-label="次へ">▼</button>
-        <button type="button" id="m01-intro-close-btn" class="hidden" aria-label="メッセージを閉じる">×</button>
-      </div>
-
       <!-- 2つのタップ成功時のゲームクリアメッセージ -->
       <div id="m01-clear-box" role="status" aria-live="polite">
         <div id="m01-clear-title">MISSION 01 CLEAR</div>
         <div id="m01-clear-sub">MISSION 02 が解放されました。</div>
       </div>
     </section>
+
+    <!-- MISSION 01 導入メッセージボックス（3Dステージの影響を受けない最前面オーバーレイ） -->
+    <div id="m01-intro-box" role="dialog" aria-live="polite">
+      <p id="m01-intro-text">これから冒険がはじまる...</p>
+      <button type="button" id="m01-intro-next-btn" aria-label="次へ">▼</button>
+      <button type="button" id="m01-intro-close-btn" class="hidden" aria-label="メッセージを閉じる">×</button>
+    </div>
 
     <!-- ================= MISSION 02 ページ（麻雀牌54枚・4人神経衰弱） ================= -->
     <section id="mission02-page" class="page" aria-label="MISSION 02">
@@ -1775,17 +1776,36 @@
       let isBgmPlaying = false;
       let bgmStopTimerId = null;
       let activeBgmNodes = [];
+      let isAudioUnlocked = false;
 
-      function initAudioContext() {
+      function unlockIOSAudio() {
         if (!audioCtx) {
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           if (AudioContextClass) {
             audioCtx = new AudioContextClass();
           }
         }
-        if (audioCtx && audioCtx.state === 'suspended') {
+        if (!audioCtx) return;
+
+        if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
           audioCtx.resume().catch(() => {});
         }
+
+        if (!isAudioUnlocked && audioCtx.state === 'running') {
+          try {
+            // iOSのハードウェアオーディオ回路を即座に起動するための極短無音バッファ再生
+            const buffer = audioCtx.createBuffer(1, 1, 22050);
+            const source = audioCtx.createBufferSource();
+            source.buffer = buffer;
+            source.connect(audioCtx.destination);
+            source.start(0);
+            isAudioUnlocked = true;
+          } catch (_) {}
+        }
+      }
+
+      function initAudioContext() {
+        unlockIOSAudio();
       }
 
       function updateSoundButtonUI() {
@@ -1947,13 +1967,8 @@
         activeBgmNodes = [];
       }
 
-      function playSFX(type) {
-        initAudioContext();
-        if (!isSoundEnabled || !audioCtx) return;
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-        if (audioCtx.state !== 'running') return;
+      function renderSFXNodes(type) {
+        if (!isSoundEnabled || !audioCtx || audioCtx.state !== 'running') return;
         const now = audioCtx.currentTime;
 
         if (type === 'dice') {
@@ -2077,6 +2092,24 @@
         }
       }
 
+      function playSFX(type) {
+        initAudioContext();
+        if (!isSoundEnabled || !audioCtx) return;
+
+        // iOS Safari の 'suspended' / 'interrupted' 状態からの再開完了を待ってから現在時刻で即座に再生
+        if (audioCtx.state !== 'running') {
+          audioCtx.resume()
+            .then(() => {
+              unlockIOSAudio();
+              renderSFXNodes(type);
+            })
+            .catch(() => {});
+          return;
+        }
+
+        renderSFXNodes(type);
+      }
+
       soundBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         isSoundEnabled = !isSoundEnabled;
@@ -2088,6 +2121,22 @@
           }
         } else {
           stopBGM();
+        }
+      });
+
+      // iPhoneでのタッチ操作・スワイプ・復帰時に常にAudioContextをアンロック＆アクティブ維持
+      ['touchstart', 'touchend', 'pointerdown', 'click', 'keydown'].forEach((evt) => {
+        window.addEventListener(evt, () => {
+          unlockIOSAudio();
+          if (isSoundEnabled && !isBgmPlaying && !topPage.classList.contains('hidden-slide')) {
+            startBGM();
+          }
+        }, { passive: true });
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && isSoundEnabled) {
+          unlockIOSAudio();
         }
       });
 
@@ -2207,6 +2256,10 @@
         mission01Page.classList.remove('active');
         mission02Page.classList.remove('active');
         missionDetailPage.classList.remove('active');
+        stopM01IntroTimer();
+        if (m01IntroBox) {
+          m01IntroBox.classList.remove('active');
+        }
         stopM01Animation();
         stopM02Timers();
       }
@@ -2716,7 +2769,7 @@
             isDiceRevealed = true;
             tileMessageBox.classList.remove('closed');
             mahjongContainer.classList.add('visible');
-            runTypewriter(tileMessageText, '麻雀牌をどれか1枚タップしてください。', true, 147);
+            runTypewriter(tileMessageText, '4つの麻雀牌のどれか1枚をタップせよ！', true, 150);
           }
         }
 
@@ -2766,7 +2819,7 @@
               secretFeedback,
               `｢${chosenWind}｣は違うようだ。振り直すこともできるが･･･。`,
               false,
-              133
+              150
             );
           }
         });
@@ -3005,11 +3058,7 @@
       let m01Left3TopRevealed = false;
       let m01Left1TopMoved = false;
 
-      function stopM01Animation() {
-        if (m01AnimId) {
-          cancelAnimationFrame(m01AnimId);
-          m01AnimId = null;
-        }
+      function stopM01IntroTimer() {
         if (m01IntroTypewriterTimerId) {
           clearInterval(m01IntroTypewriterTimerId);
           m01IntroTypewriterTimerId = null;
@@ -3019,11 +3068,19 @@
         }
       }
 
+      function stopM01Animation() {
+        if (m01AnimId) {
+          cancelAnimationFrame(m01AnimId);
+          m01AnimId = null;
+        }
+      }
+
       function setupM01IntroBox() {
-        m01IntroBox.classList.remove('closed');
+        stopM01IntroTimer();
+        m01IntroBox.classList.add('active');
         m01IntroNextBtn.classList.add('hidden');
         m01IntroCloseBtn.classList.add('hidden');
-        runM01Typewriter(m01IntroText, 'さあ、これから冒険がはじまる。', 147, () => {
+        runM01Typewriter(m01IntroText, 'これから冒険がはじまる...', 147, () => {
           m01IntroNextBtn.classList.remove('hidden');
         });
       }
@@ -3033,7 +3090,7 @@
         playSFX('tile');
         m01IntroNextBtn.classList.add('hidden');
         m01IntroCloseBtn.classList.add('hidden');
-        runM01Typewriter(m01IntroText, 'いつもの手順で進めなさい。', 147, () => {
+        runM01Typewriter(m01IntroText, 'いつもの手順で進めてくれ！', 147, () => {
           m01IntroCloseBtn.classList.remove('hidden');
         });
       });
@@ -3046,7 +3103,7 @@
           m01IntroTypewriterTimerId = null;
         }
         m01IntroText.classList.remove('typewriter-cursor');
-        m01IntroBox.classList.add('closed');
+        m01IntroBox.classList.remove('active');
       });
 
       function checkM01ClearCondition() {
@@ -3061,13 +3118,23 @@
 
       function initMission01() {
         stopM01Animation();
+
+        // すでにMISSION 01をクリア済みの場合は、クリア後の盤面状態とメッセージをそのまま維持する
+        if (clearedMissions[1] && m01Tiles.length === 14 && m01Camera.children.length === 14) {
+          m01State = 'cleared';
+          m01IntroBox.classList.remove('active');
+          m01Camera.classList.add('wanpai-view');
+          m01ClearBox.classList.add('visible');
+          startM01Loop();
+          return;
+        }
+
         m01State = 'idle';
         m01Left3TopRevealed = false;
         m01Left1TopMoved = false;
         m01ClearBox.classList.remove('visible');
         m01Camera.classList.remove('wanpai-view');
         m01Camera.innerHTML = '';
-        setupM01IntroBox();
 
         // 34種類からランダムに14牌を抽出
         const pool = [...ALL_MAHJONG_TILES].sort(() => Math.random() - 0.5).slice(0, 14);
@@ -3133,15 +3200,30 @@
             goalRotY: 0,
             goalRotZ: 0,
             isFlippingOpen: false,
-            isMovingLeft: false
+            isMovingLeft: false,
+            isPeeking: false,
+            peekResetTimerId: null
           };
 
           slotEl.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (!m01IntroBox.classList.contains('closed')) return;
+            if (m01IntroBox.classList.contains('active')) return;
 
             if (m01State === 'idle') {
               startM01Shuffle();
+              return;
+            }
+
+            // クリア後：一段目の左端の牌（リンシャン牌として左端へ移動した牌）をタップしたときのめくり動作
+            if (m01State === 'cleared') {
+              if (tileObj.isMovingLeft && !tileObj.isPeeking) {
+                playSFX('tile');
+                tileObj.isPeeking = true;
+                tileObj.isFlippingOpen = true;
+                tileObj.goalRotX = 180;
+              } else {
+                playSFX('tile');
+              }
               return;
             }
 
@@ -3178,6 +3260,12 @@
           m01Tiles.push(tileObj);
         });
 
+        setupM01IntroBox();
+        startM01Loop();
+      }
+
+      function startM01Loop() {
+        stopM01Animation();
         let lastTime = performance.now();
 
         function loop(now) {
@@ -3249,9 +3337,23 @@
               t.y += (t.targetY - t.y) * 7.5 * dt;
               t.z += (t.targetZ - t.z) * 7.5 * dt;
 
-              // ゆっくり180度回転（約1.2秒かけて回転）
-              if (t.isFlippingOpen && t.curRotX < t.goalRotX) {
-                t.curRotX = Math.min(t.goalRotX, t.curRotX + 150 * dt);
+              // ゆっくり180度回転（ドラ表示牌と同じ約1.2秒かけて回転・復元）
+              if (t.isFlippingOpen) {
+                if (t.curRotX < t.goalRotX) {
+                  t.curRotX = Math.min(t.goalRotX, t.curRotX + 150 * dt);
+                  if (t.curRotX >= 180 && t.isPeeking && !t.peekResetTimerId) {
+                    t.peekResetTimerId = setTimeout(() => {
+                      t.peekResetTimerId = null;
+                      t.goalRotX = 0;
+                    }, 1000);
+                  }
+                } else if (t.curRotX > t.goalRotX) {
+                  t.curRotX = Math.max(t.goalRotX, t.curRotX - 150 * dt);
+                  if (t.curRotX <= 0 && t.isPeeking) {
+                    t.isPeeking = false;
+                    t.isFlippingOpen = false;
+                  }
+                }
               }
 
               t.slotEl.style.transform = `translate3d(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px, ${t.z.toFixed(1)}px)`;
@@ -3274,7 +3376,7 @@
 
       mission01Page.addEventListener('click', (e) => {
         if (e.target.closest('#m01-back-btn') || e.target.closest('#m01-intro-box')) return;
-        if (!m01IntroBox.classList.contains('closed')) return;
+        if (m01IntroBox.classList.contains('active')) return;
         if (m01State === 'idle') {
           startM01Shuffle();
         }

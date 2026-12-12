@@ -569,6 +569,107 @@
       pointer-events: none;
     }
 
+    /* MISSION LIST 下部：記憶した左のサイコロの出目表示エリア */
+    #mission-dice-memory-box {
+      margin-top: auto;
+      width: 100%;
+      max-width: 320px;
+      padding: 10px 6px;
+      background-color: #0a0a0a;
+      border: 1px solid #ffffff;
+      border-radius: 10px;
+      display: none;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 0;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.16);
+    }
+
+    #mission-dice-memory-box.visible {
+      display: flex;
+    }
+
+    .mission-memory-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 4px;
+    }
+
+    .mission-memory-col + .mission-memory-col {
+      border-left: 1px solid #ffffff;
+    }
+
+    .mission-memory-graphic-slot {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-dice-face {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #eaf0f8 70%, #cbd5e1 100%);
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      padding: 5px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .mini-dice-face .mini-pip {
+      width: 5.5px;
+      height: 5.5px;
+      border-radius: 50%;
+      background-color: #111827;
+      align-self: center;
+      justify-self: center;
+    }
+
+    .mini-dice-face .mini-pip.red {
+      background-color: #d90429;
+      width: 7.5px;
+      height: 7.5px;
+    }
+
+    .mini-dice-face .mini-dice-empty {
+      grid-column: 1 / -1;
+      grid-row: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #64748b;
+    }
+
+    .mission-dice-memory-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #a3a3a3;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .mission-dice-memory-value {
+      font-size: 16px;
+      font-weight: 400;
+      color: #ffffff;
+      letter-spacing: 0.08em;
+      line-height: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     /* ================= 各ミッション詳細ページ（次ステップ用ベース） ================= */
     #mission-detail-page {
       background-color: #000000;
@@ -1543,6 +1644,31 @@
           </button>
         </li>
       </ul>
+
+      <!-- 隠しページで記憶した「左のサイコロの出目」表示 -->
+      <div id="mission-dice-memory-box" aria-label="記憶したサイコロと字牌">
+        <div class="mission-memory-col">
+          <span class="mission-dice-memory-value" id="mission-left-dice-number">-</span>
+          <div class="mission-memory-graphic-slot">
+            <div class="mini-dice-face" id="mission-left-dice-visual"></div>
+          </div>
+          <span class="mission-dice-memory-label">左のサイコロ</span>
+        </div>
+        <div class="mission-memory-col">
+          <span class="mission-dice-memory-value" id="mission-right-dice-number">-</span>
+          <div class="mission-memory-graphic-slot">
+            <div class="mini-dice-face" id="mission-right-dice-visual"></div>
+          </div>
+          <span class="mission-dice-memory-label">右のサイコロ</span>
+        </div>
+        <div class="mission-memory-col" id="mission-wind-memory-group">
+          <span class="mission-dice-memory-value" id="mission-wind-memory-value">-</span>
+          <div class="mission-memory-graphic-slot">
+            <div id="mission-wind-memory-visual"></div>
+          </div>
+          <span class="mission-dice-memory-label">選択した字牌</span>
+        </div>
+      </div>
     </section>
 
     <!-- ================= MISSION 01 ページ ================= -->
@@ -1729,6 +1855,11 @@
       const missionBackBtn = document.getElementById('mission-back-btn');
       const missionButtons = document.querySelectorAll('.mission-btn');
       const finalMissionItem = document.getElementById('final-mission-item');
+      const missionDiceMemoryBox = document.getElementById('mission-dice-memory-box');
+      const missionLeftDiceVisual = document.getElementById('mission-left-dice-visual');
+      const missionLeftDiceNumber = document.getElementById('mission-left-dice-number');
+      const missionRightDiceVisual = document.getElementById('mission-right-dice-visual');
+      const missionRightDiceNumber = document.getElementById('mission-right-dice-number');
 
       const m01BackBtn = document.getElementById('m01-back-btn');
       const m01Stage = document.getElementById('m01-stage');
@@ -1766,6 +1897,8 @@
       };
 
       let selectedPlayerWind = null;
+      let rememberedLeftDice = null;
+      let rememberedRightDice = null;
       let previousPageBeforeMissionList = 'top';
 
       // =========================================================================
@@ -2288,9 +2421,35 @@
         topPage.classList.remove('swiping');
         topPage.style.transform = '';
         topPage.classList.add('hidden-slide');
+        missionPageTapCount = 0;
+        if (missionDiceMemoryBox) {
+          missionDiceMemoryBox.classList.remove('visible');
+        }
         renderMissionList();
         missionPage.classList.add('active');
       }
+
+      let lastMissionPageTapTime = 0;
+      let missionPageTapCount = 0;
+      missionPage.addEventListener('pointerup', (e) => {
+        if (e.target.closest('button')) return;
+        const now = performance.now();
+        if (now - lastMissionPageTapTime <= 400) {
+          missionPageTapCount += 1;
+        } else {
+          missionPageTapCount = 1;
+        }
+        lastMissionPageTapTime = now;
+
+        if (missionPageTapCount >= 3) {
+          missionPageTapCount = 0;
+          lastMissionPageTapTime = 0;
+          if (missionDiceMemoryBox) {
+            missionDiceMemoryBox.classList.toggle('visible');
+            playSFX('tile');
+          }
+        }
+      });
 
       function returnToTopPage() {
         stopFlameAnimation();
@@ -2389,7 +2548,55 @@
       // =========================================================================
       // 5. MISSION一覧ページの描画・ロック制御・遷移処理
       // =========================================================================
+      function renderSingleMiniDice(visualEl, numberEl, val) {
+        if (!visualEl || !numberEl) return;
+
+        if (val === null || val < 1 || val > 6) {
+          visualEl.innerHTML = '<span class="mini-dice-empty">?</span>';
+          numberEl.textContent = '未記録';
+          return;
+        }
+
+        const pipLayouts = {
+          1: [0, 0, 0, 0, 2, 0, 0, 0, 0],
+          2: [1, 0, 0, 0, 0, 0, 0, 0, 1],
+          3: [1, 0, 0, 0, 1, 0, 0, 0, 1],
+          4: [1, 0, 1, 0, 0, 0, 1, 0, 1],
+          5: [1, 0, 1, 0, 1, 0, 1, 0, 1],
+          6: [1, 0, 1, 1, 0, 1, 1, 0, 1]
+        };
+
+        const cells = pipLayouts[val] || [];
+        visualEl.innerHTML = cells
+          .map((cell) => {
+            if (cell === 2) return '<span class="mini-pip red"></span>';
+            if (cell === 1) return '<span class="mini-pip"></span>';
+            return '<span></span>';
+          })
+          .join('');
+        numberEl.textContent = `${val}`;
+      }
+
+      function renderMiniDiceVisual(leftVal, rightVal) {
+        renderSingleMiniDice(missionLeftDiceVisual, missionLeftDiceNumber, leftVal);
+        renderSingleMiniDice(missionRightDiceVisual, missionRightDiceNumber, rightVal);
+
+        const windValueEl = document.getElementById('mission-wind-memory-value');
+        const windVisualEl = document.getElementById('mission-wind-memory-visual');
+        if (!windValueEl || !windVisualEl) return;
+
+        const hasWind = Boolean(selectedPlayerWind);
+        windValueEl.textContent = hasWind ? selectedPlayerWind : '未記録';
+        windVisualEl.innerHTML = `
+          <div style="width:34px;height:44px;flex-shrink:0;background:linear-gradient(180deg,#ffffff 0%,#f3efe6 82%,#d8d0c1 100%);border:1px solid #e2ddd2;border-bottom:4px solid #2b6cb0;border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:'Noto Serif JP',serif;font-weight:900;font-size:${hasWind ? '20px' : '15px'};color:${hasWind ? '#111111' : '#64748b'};box-shadow:0 2px 6px rgba(0,0,0,0.65);">
+            ${hasWind ? selectedPlayerWind : '?'}
+          </div>
+        `;
+      }
+
       function renderMissionList() {
+        renderMiniDiceVisual(rememberedLeftDice, rememberedRightDice);
+
         missionButtons.forEach((btn) => {
           const mNum = Number(btn.dataset.mission);
           const badge = document.getElementById(`badge-${mNum}`);
@@ -2733,6 +2940,8 @@
 
         const val1 = Math.floor(Math.random() * 6) + 1;
         const val2 = Math.floor(Math.random() * 6) + 1;
+        rememberedLeftDice = val1;
+        rememberedRightDice = val2;
         const sum = val1 + val2;
         currentCorrectWind = windBySum[sum];
 
@@ -3136,8 +3345,14 @@
         m01Camera.classList.remove('wanpai-view');
         m01Camera.innerHTML = '';
 
-        // 34種類からランダムに14牌を抽出
-        const pool = [...ALL_MAHJONG_TILES].sort(() => Math.random() - 0.5).slice(0, 14);
+        // 嶺上牌（左から1列目の上段：idx === 0）には必ず字牌以外の数牌（萬子・筒子・索子）を配置
+        const numberTiles = ALL_MAHJONG_TILES.filter((t) => t.suit !== 'z');
+        const rinshanTile = numberTiles[Math.floor(Math.random() * numberTiles.length)];
+        const remainingPool = ALL_MAHJONG_TILES
+          .filter((t) => t.id !== rinshanTile.id)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 13);
+        const pool = [rinshanTile, ...remainingPool];
         m01Tiles = [];
 
         // ステージ内の王牌7列 × 2段のターゲット座標計算（牌幅36pxと同じ間隔で隙間なく配置）
@@ -3162,7 +3377,7 @@
 
           innerEl.innerHTML = `
             <div class="m01-face m01-back"></div>
-            <div class="m01-face m01-front">${getMahjongTileSVG(tileData)}</div>
+            <div class="m01-face m01-front">${getMahjongTileSVG(tileData, { blackManzuKanji: true })}</div>
             <div class="m01-face m01-side-top"></div>
             <div class="m01-face m01-side-bottom"></div>
             <div class="m01-face m01-side-right"></div>

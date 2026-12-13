@@ -718,7 +718,7 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      padding: 60px 12px 32px;
+      padding: 64px 12px 32px;
       justify-content: center;
     }
 
@@ -848,7 +848,8 @@
     #m01-stage {
       position: relative;
       width: 344px;
-      height: 190px;
+      height: 104px;
+      margin-top: -36px;
       perspective: 950px;
       transform-style: preserve-3d;
     }
@@ -864,7 +865,7 @@
     }
 
     #m01-camera.wanpai-view {
-      transform: rotateX(50deg) rotateY(0deg) translateY(16px);
+      transform: rotateX(50deg) rotateY(0deg) translateY(-16px);
     }
 
     .m01-tile-slot {
@@ -978,7 +979,9 @@
 
     /* クリア時メッセージボックス */
     #m01-clear-box {
-      margin-top: 28px;
+      margin-top: 218px;
+      margin-left: auto;
+      margin-right: auto;
       width: 88%;
       max-width: 310px;
       padding: 16px 18px;
@@ -1021,7 +1024,6 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transform: translateY(30px);
       padding: 64px 24px 32px;
       justify-content: center;
     }
@@ -1030,7 +1032,6 @@
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      transform: translateY(0);
       z-index: 29;
     }
 
@@ -1079,6 +1080,302 @@
       color: #e60012 !important;
       border-color: #e60012 !important;
       animation: m02ErrorBlink 0.45s ease-in-out 4;
+    }
+
+    /* ================= MISSION 03 ページ ================= */
+    #mission03-page {
+      background-color: #000000;
+      color: #e60012;
+      z-index: 3;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      padding: 64px 24px 32px;
+      justify-content: center;
+    }
+
+    #mission03-page.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 29;
+    }
+
+    #m03-back-btn {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 30;
+    }
+
+    .m03-header {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .m03-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #e60012;
+      letter-spacing: 0.16em;
+      white-space: nowrap;
+    }
+
+    #m03-puzzle-area {
+      width: 100%;
+      max-width: 364px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-top: -12px;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #m03-puzzle-area.visible {
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .m03-problem-box {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 10px;
+      padding: 13px 14px;
+      color: #f8fafc;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.65;
+      text-align: left;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+    }
+
+    .m03-formula-board {
+      width: 100%;
+      background: #0a0a0a;
+      border: 1.5px solid #38bdf8;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.2);
+    }
+
+    .m03-formula-row {
+      width: 100%;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 4px;
+    }
+
+    .m03-num-token {
+      color: #ffffff;
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1;
+      padding: 0 1px;
+    }
+
+    .m03-slot-btn {
+      min-width: 28px;
+      height: 32px;
+      padding: 0 5px;
+      background: #1e293b;
+      border: 1.5px dashed #64748b;
+      border-radius: 6px;
+      color: #38bdf8;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+      white-space: nowrap;
+    }
+
+    .m03-slot-btn.has-value {
+      background: #0f172a;
+      border-style: solid;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .m03-slot-btn.selected {
+      background: rgba(56, 189, 248, 0.25);
+      border-style: solid;
+      border-color: #facc15;
+      color: #facc15;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
+      transform: scale(1.06);
+    }
+
+    .m03-slot-btn.edge-slot {
+      min-width: 22px;
+      height: 28px;
+      font-size: 13px;
+      opacity: 0.78;
+    }
+
+    .m03-slot-btn.edge-slot.has-value,
+    .m03-slot-btn.edge-slot.selected {
+      opacity: 1;
+    }
+
+    .m03-palette-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .m03-op-btn {
+      height: 40px;
+      background: #111827;
+      border: 1px solid #38bdf8;
+      border-radius: 8px;
+      color: #ffffff;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .m03-op-btn:active {
+      transform: scale(0.95);
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    .m03-op-btn.action-clear {
+      border-color: #94a3b8;
+      color: #cbd5e1;
+      font-size: 13px;
+    }
+
+    .m03-submit-row {
+      width: 100%;
+      display: flex;
+      gap: 10px;
+    }
+
+    .m03-submit-btn {
+      flex: 1;
+      height: 42px;
+      background-color: #38bdf8;
+      border: 1px solid #7dd3fc;
+      border-radius: 8px;
+      color: #111111;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+
+    .m03-reset-btn {
+      width: 88px;
+      height: 42px;
+      background-color: #1e293b;
+      border: 1px solid #64748b;
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #m03-confirm-box {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid #facc15;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
+    }
+
+    #m03-confirm-box.visible {
+      display: flex;
+    }
+
+    .m03-confirm-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #facc15;
+      letter-spacing: 0.08em;
+    }
+
+    #m03-confirm-expr {
+      font-size: 17px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+      word-break: break-all;
+      text-align: center;
+    }
+
+    .m03-judge-btn {
+      width: 100%;
+      height: 40px;
+      background-color: #facc15;
+      border: 1px solid #fef08a;
+      border-radius: 8px;
+      color: #111111;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.4);
+    }
+
+    .m03-judge-btn:active {
+      transform: scale(0.98);
+    }
+
+    #m03-feedback {
+      min-height: 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #e60012;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    #m03-clear-box {
+      width: 92%;
+      max-width: 310px;
+      padding: 14px 16px;
+      background-color: #0a0a0a;
+      border: 1px solid #e60012;
+      border-radius: 10px;
+      color: #e60012;
+      text-align: center;
+      box-shadow: 0 0 22px rgba(230, 0, 18, 0.35);
+      display: none;
+    }
+
+    #m03-clear-box.visible {
+      display: block;
     }
   </style>
 </head>
@@ -1359,7 +1656,22 @@
       </div>
     </section>
 
-    <!-- ================= 各ミッション詳細ページ（MISSION 03〜FINAL用） ================= -->
+    <!-- ================= MISSION 03 ページ ================= -->
+    <section id="mission03-page" class="page" aria-label="MISSION 03">
+      <!-- 左上：MISSION一覧に戻るボタン -->
+      <button id="m03-back-btn" class="icon-btn" type="button" aria-label="MISSION一覧に戻る" title="MISSION一覧に戻る">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path d="M19 12H5" />
+          <path d="M12 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <div class="m03-header">
+        <h2 class="m03-title">MISSION 03</h2>
+      </div>
+    </section>
+
+    <!-- ================= 各ミッション詳細ページ（MISSION 04〜FINAL用） ================= -->
     <section id="mission-detail-page" class="page" aria-label="ミッション詳細ページ">
       <button id="detail-back-btn" class="icon-btn" type="button" aria-label="MISSION一覧に戻る" title="MISSION一覧に戻る">
         <svg viewBox="0 0 24 24" width="16" height="16">
@@ -1383,6 +1695,7 @@
       const missionPage = document.getElementById('mission-page');
       const mission01Page = document.getElementById('mission01-page');
       const mission02Page = document.getElementById('mission02-page');
+      const mission03Page = document.getElementById('mission03-page');
       const missionDetailPage = document.getElementById('mission-detail-page');
 
       const titleWrapper = document.getElementById('title-wrapper');
@@ -1424,6 +1737,7 @@
       const m01ClearBox = document.getElementById('m01-clear-box');
 
       const m02BackBtn = document.getElementById('m02-back-btn');
+      const m03BackBtn = document.getElementById('m03-back-btn');
 
       const detailBackBtn = document.getElementById('detail-back-btn');
       const detailMissionTitle = document.getElementById('detail-mission-title');
@@ -1930,6 +2244,7 @@
         missionPage.classList.remove('active');
         mission01Page.classList.remove('active');
         mission02Page.classList.remove('active');
+        mission03Page.classList.remove('active');
         missionDetailPage.classList.remove('active');
         stopM01IntroTimer();
         if (m01IntroBox) {
@@ -2250,6 +2565,12 @@
         if (mNum === 2) {
           mission02Page.classList.add('active');
           initMission02();
+          return;
+        }
+
+        if (mNum === 3) {
+          mission03Page.classList.add('active');
+          initMission03();
           return;
         }
 
@@ -3012,8 +3333,8 @@
         m01Tiles = [];
 
         // ステージ内の王牌7列 × 2段のターゲット座標計算（牌幅36pxと同じ間隔で隙間なく配置）
-        // 左から1列目下段の左側に1枚配置できるよう右寄りに配置
-        const startX = 72;
+        // 嶺上牌を下段に下ろした状態（8列分・幅288px）がステージ幅344pxの水平中央に揃うよう startX = 64 に設定
+        const startX = 64;
         const stepX = 36;
         const baseY = 74;
 
@@ -3674,7 +3995,418 @@
       });
 
       // =========================================================================
-      // 11. 初期起動処理（トップページを表示し、アニメーション＆BGMを開始）
+      // 11. MISSION 03 ページ
+      // =========================================================================
+      let m03ErrorTimerId = null;
+
+      function stopM03ErrorTimer() {
+        if (m03ErrorTimerId) {
+          clearInterval(m03ErrorTimerId);
+          m03ErrorTimerId = null;
+        }
+        const fbEl = document.getElementById('m03-feedback');
+        if (fbEl) fbEl.classList.remove('typewriter-cursor');
+      }
+
+      function runM03ErrorTypewriter(targetEl, fullText, speedMs = 85) {
+        stopM03ErrorTimer();
+        targetEl.textContent = '';
+        targetEl.classList.add('typewriter-cursor');
+        let idx = 0;
+        m03ErrorTimerId = setInterval(() => {
+          if (idx < fullText.length) {
+            targetEl.textContent += fullText.charAt(idx);
+            idx++;
+          } else {
+            clearInterval(m03ErrorTimerId);
+            m03ErrorTimerId = null;
+            targetEl.classList.remove('typewriter-cursor');
+          }
+        }, speedMs);
+      }
+
+      function evaluateKomachiSlots(slots) {
+        // slots[0]: 1の前の括弧用, slots[1..8]: 1〜9の間, slots[9]: 9の後の括弧用
+        const opMap = { '＋': '+', '－': '-', '×': '*', '÷': '/' };
+        let expr = '';
+
+        for (let i = 0; i <= 9; i++) {
+          const tokens = slots[i] || [];
+          if (i >= 1 && i <= 8 && tokens.length === 0) {
+            return { ok: false, reason: 'すべての□に記号または「連結」を選択してください。' };
+          }
+          tokens.forEach((tk) => {
+            if (tk === '連結') {
+              // 数字連結のため何も挟まない
+            } else if (opMap[tk]) {
+              expr += opMap[tk];
+            } else if (tk === '(' || tk === ')') {
+              expr += tk;
+            }
+          });
+          if (i < 9) {
+            expr += String(i + 1);
+          }
+        }
+
+        // 安全性検証：数字・四則演算子・括弧のみ許可
+        if (!/^[0-9+\-*/()]+$/.test(expr)) {
+          return { ok: false, reason: '数式の形式が正しくありません。' };
+        }
+        // 暗黙の乗算（例: 2(3) や (2)(3) や )2）を不正構文として弾く
+        if (/\d\(/.test(expr) || /\)\d/.test(expr) || /\)\(/.test(expr) || /\(\)/.test(expr)) {
+          return { ok: false, reason: '括弧と演算子の並びが正しくありません。' };
+        }
+
+        try {
+          const val = Function(`"use strict"; return (${expr});`)();
+          if (typeof val !== 'number' || !Number.isFinite(val)) {
+            return { ok: false, reason: '計算できない数式です。' };
+          }
+          if (Math.abs(val - 100) < 1e-9) {
+            return { ok: true, value: 100 };
+          }
+          return { ok: false, reason: `現在の計算結果は「${Number(val.toFixed(4))}」だ。100を目指せ！` };
+        } catch (_) {
+          return { ok: false, reason: '数式が完成していないようだ。記号や括弧を見直せ！' };
+        }
+      }
+
+      function buildKomachiPreviewText(slots) {
+        let displayExpr = '';
+        for (let i = 0; i <= 9; i++) {
+          const tokens = slots[i] || [];
+          tokens.forEach((tk) => {
+            if (tk === '連結') {
+              // 数字を連結
+            } else if (tk === '(' || tk === ')') {
+              displayExpr += tk;
+            } else {
+              displayExpr += ` ${tk} `;
+            }
+          });
+          if (i < 9) {
+            displayExpr += String(i + 1);
+          }
+        }
+        return `${displayExpr.trim()} = 100`;
+      }
+
+      function initMission03() {
+        stopM01IntroTimer();
+        stopM03ErrorTimer();
+
+        let puzzleArea = document.getElementById('m03-puzzle-area');
+        if (!puzzleArea) {
+          puzzleArea = document.createElement('div');
+          puzzleArea.id = 'm03-puzzle-area';
+
+          // 10個のスロット配列（0: 1の前, 1〜8: 数字1〜9の間, 9: 9の後ろ）
+          const slots = Array.from({ length: 10 }, () => []);
+          let selectedSlotIdx = 1;
+
+          const problemBox = document.createElement('div');
+          problemBox.className = 'm03-problem-box';
+          problemBox.innerHTML = '【問題】1から9までの数字を順番通りにならべ、数字の間に「四則演算記号・括弧・無記入（数字の連結）」を入れて、答えを「100」にしてください。';
+
+          const formulaBoard = document.createElement('div');
+          formulaBoard.className = 'm03-formula-board';
+
+          // 1段目（( ) 1 □ 2 □ 3 □ 4 □ 5）と2段目（□ 6 □ 7 □ 8 □ 9 ( ) = 100）
+          const formulaRow1 = document.createElement('div');
+          formulaRow1.className = 'm03-formula-row';
+          const formulaRow2 = document.createElement('div');
+          formulaRow2.className = 'm03-formula-row';
+          formulaBoard.appendChild(formulaRow1);
+          formulaBoard.appendChild(formulaRow2);
+
+          const slotButtons = [];
+
+          function hideConfirmBox() {
+            const cBox = document.getElementById('m03-confirm-box');
+            if (cBox) cBox.classList.remove('visible');
+          }
+
+          function renderFormulaBoard() {
+            slotButtons.forEach((btn, idx) => {
+              const arr = slots[idx];
+              if (arr.length === 0) {
+                btn.textContent = idx === 0 || idx === 9 ? '( )' : '□';
+                btn.classList.remove('has-value');
+              } else {
+                btn.textContent = arr.join('');
+                btn.classList.add('has-value');
+              }
+              btn.classList.toggle('selected', idx === selectedSlotIdx);
+            });
+          }
+
+          for (let i = 0; i <= 9; i++) {
+            // i <= 4 は1段目、i >= 5（「□6」以降）は2段目に配置
+            const targetRow = i <= 4 ? formulaRow1 : formulaRow2;
+
+            const sBtn = document.createElement('button');
+            sBtn.type = 'button';
+            sBtn.className = 'm03-slot-btn' + (i === 0 || i === 9 ? ' edge-slot' : '');
+            sBtn.setAttribute('aria-label', i === 0 ? '先頭の括弧スロット' : i === 9 ? '末尾の括弧スロット' : `${i}と${i + 1}の間のスロット`);
+            sBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (clearedMissions[3]) return;
+              playSFX('tile');
+              selectedSlotIdx = i;
+              renderFormulaBoard();
+            });
+            slotButtons.push(sBtn);
+            targetRow.appendChild(sBtn);
+
+            if (i < 9) {
+              const numSpan = document.createElement('span');
+              numSpan.className = 'm03-num-token';
+              numSpan.textContent = String(i + 1);
+              targetRow.appendChild(numSpan);
+            }
+          }
+
+          const equalsSpan = document.createElement('span');
+          equalsSpan.className = 'm03-num-token';
+          equalsSpan.style.color = '#38bdf8';
+          equalsSpan.textContent = '= 100';
+          formulaRow2.appendChild(equalsSpan);
+
+          const paletteGrid = document.createElement('div');
+          paletteGrid.className = 'm03-palette-grid';
+
+          const paletteItems = [
+            { label: '＋', val: '＋' },
+            { label: '－', val: '－' },
+            { label: '×', val: '×' },
+            { label: '÷', val: '÷' },
+            { label: '(', val: '(' },
+            { label: ')', val: ')' },
+            { label: '連結', val: '連結' },
+            { label: '1文字消', val: 'DEL', isClear: true }
+          ];
+
+          const arithmeticOps = ['＋', '－', '×', '÷'];
+          const parenOps = ['(', ')'];
+
+          paletteItems.forEach((item) => {
+            const opBtn = document.createElement('button');
+            opBtn.type = 'button';
+            opBtn.className = 'm03-op-btn' + (item.isClear ? ' action-clear' : '');
+            opBtn.textContent = item.label;
+            opBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (clearedMissions[3]) return;
+              playSFX('tile');
+              hideConfirmBox();
+              stopM03ErrorTimer();
+              feedbackEl.textContent = '';
+              const curArr = slots[selectedSlotIdx];
+
+              if (item.val === 'DEL') {
+                if (curArr.length > 0) {
+                  curArr.pop();
+                }
+                renderFormulaBoard();
+                return;
+              }
+
+              // 先頭(0)・末尾(9)スロットは括弧のみ挿入可能（最大1つ）
+              if (selectedSlotIdx === 0 || selectedSlotIdx === 9) {
+                if (parenOps.includes(item.val)) {
+                  slots[selectedSlotIdx] = [item.val];
+                  renderFormulaBoard();
+                }
+                return;
+              }
+
+              if (item.val === '連結') {
+                slots[selectedSlotIdx] = ['連結'];
+              } else if (arithmeticOps.includes(item.val)) {
+                // 四則演算記号は1つの□につき1つまで（すでにある場合は置き換え）
+                const base = curArr.filter((v) => v !== '連結');
+                const existingOpIdx = base.findIndex((v) => arithmeticOps.includes(v));
+                if (existingOpIdx !== -1) {
+                  base[existingOpIdx] = item.val;
+                } else {
+                  base.push(item.val);
+                }
+                slots[selectedSlotIdx] = base;
+              } else if (parenOps.includes(item.val)) {
+                // 括弧記号も1つの□につき1つまで（すでにある場合は置き換え）
+                const base = curArr.filter((v) => v !== '連結');
+                const existingParenIdx = base.findIndex((v) => parenOps.includes(v));
+                if (existingParenIdx !== -1) {
+                  base[existingParenIdx] = item.val;
+                } else {
+                  base.push(item.val);
+                }
+                slots[selectedSlotIdx] = base;
+              }
+              renderFormulaBoard();
+            });
+            paletteGrid.appendChild(opBtn);
+          });
+
+          const submitRow = document.createElement('div');
+          submitRow.className = 'm03-submit-row';
+
+          const submitBtn = document.createElement('button');
+          submitBtn.type = 'button';
+          submitBtn.className = 'm03-submit-btn';
+          submitBtn.textContent = 'セット';
+
+          const resetBtn = document.createElement('button');
+          resetBtn.type = 'button';
+          resetBtn.className = 'm03-reset-btn';
+          resetBtn.textContent = '全クリア';
+
+          const confirmBox = document.createElement('div');
+          confirmBox.id = 'm03-confirm-box';
+
+          const confirmLabel = document.createElement('div');
+          confirmLabel.className = 'm03-confirm-label';
+          confirmLabel.textContent = '【最終確認】入力された数式';
+
+          const confirmExprEl = document.createElement('div');
+          confirmExprEl.id = 'm03-confirm-expr';
+
+          const judgeBtn = document.createElement('button');
+          judgeBtn.type = 'button';
+          judgeBtn.className = 'm03-judge-btn';
+          judgeBtn.textContent = '判 定';
+
+          confirmBox.appendChild(confirmLabel);
+          confirmBox.appendChild(confirmExprEl);
+          confirmBox.appendChild(judgeBtn);
+
+          const feedbackEl = document.createElement('div');
+          feedbackEl.id = 'm03-feedback';
+
+          const clearBox = document.createElement('div');
+          clearBox.id = 'm03-clear-box';
+          clearBox.innerHTML = '<div style="font-size:18px;font-weight:900;letter-spacing:0.14em;margin-bottom:6px;">MISSION 03 CLEAR</div><div style="font-size:12px;color:#f3f4f6;line-height:1.5;">MISSION 04 が解放されました。</div>';
+
+          resetBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (clearedMissions[3]) return;
+            playSFX('tile');
+            stopM03ErrorTimer();
+            hideConfirmBox();
+            feedbackEl.textContent = '';
+            for (let i = 0; i < slots.length; i++) slots[i] = [];
+            selectedSlotIdx = 1;
+            renderFormulaBoard();
+          });
+
+          // 「セット」ボタン：未入力チェック後、最終確認数式と「判定」ボタンを表示
+          submitBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (clearedMissions[3]) return;
+
+            for (let i = 1; i <= 8; i++) {
+              if (!slots[i] || slots[i].length === 0) {
+                playSFX('error');
+                hideConfirmBox();
+                runM03ErrorTypewriter(feedbackEl, 'すべての□に記号または「連結」を選択してください。', 70);
+                return;
+              }
+            }
+
+            playSFX('tile');
+            stopM03ErrorTimer();
+            feedbackEl.textContent = '';
+            confirmExprEl.textContent = buildKomachiPreviewText(slots);
+            confirmBox.classList.add('visible');
+          });
+
+          // 「判定」ボタン：セットされた数式を計算・検証
+          judgeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (clearedMissions[3]) return;
+            const res = evaluateKomachiSlots(slots);
+            if (res.ok) {
+              clearedMissions[3] = true;
+              stopM03ErrorTimer();
+              feedbackEl.textContent = '';
+              playSFX('success');
+              submitBtn.disabled = true;
+              submitBtn.style.opacity = '0.5';
+              resetBtn.disabled = true;
+              resetBtn.style.opacity = '0.5';
+              judgeBtn.disabled = true;
+              judgeBtn.style.opacity = '0.5';
+              clearBox.classList.add('visible');
+            } else {
+              playSFX('error');
+              runM03ErrorTypewriter(feedbackEl, res.reason, 70);
+            }
+          });
+
+          submitRow.appendChild(submitBtn);
+          submitRow.appendChild(resetBtn);
+
+          puzzleArea.appendChild(problemBox);
+          puzzleArea.appendChild(formulaBoard);
+          puzzleArea.appendChild(paletteGrid);
+          puzzleArea.appendChild(submitRow);
+          puzzleArea.appendChild(confirmBox);
+          puzzleArea.appendChild(feedbackEl);
+          puzzleArea.appendChild(clearBox);
+          mission03Page.appendChild(puzzleArea);
+
+          puzzleArea._resetPuzzle = () => {
+            for (let i = 0; i < slots.length; i++) slots[i] = [];
+            selectedSlotIdx = 1;
+            feedbackEl.textContent = '';
+            hideConfirmBox();
+            clearBox.classList.remove('visible');
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = '1';
+            resetBtn.disabled = false;
+            resetBtn.style.opacity = '1';
+            judgeBtn.disabled = false;
+            judgeBtn.style.opacity = '1';
+            renderFormulaBoard();
+          };
+
+          renderFormulaBoard();
+
+          m01IntroCloseBtn.addEventListener('click', () => {
+            if (mission03Page.classList.contains('active')) {
+              puzzleArea.classList.add('visible');
+            }
+          });
+        }
+
+        if (clearedMissions[3]) {
+          m01IntroBox.classList.remove('active');
+          puzzleArea.classList.add('visible');
+          const clearBox = document.getElementById('m03-clear-box');
+          if (clearBox) clearBox.classList.add('visible');
+          return;
+        }
+
+        puzzleArea.classList.remove('visible');
+        if (typeof puzzleArea._resetPuzzle === 'function') {
+          puzzleArea._resetPuzzle();
+        }
+
+        setupIntroMessages([
+          'ここでは自由な発想力が必要だ。',
+          '数字を自在にあやつって...',
+          '表示された数式を完成せよ！'
+        ]);
+      }
+
+      m03BackBtn.addEventListener('click', () => {
+        stopM03ErrorTimer();
+        openMissionListPage(previousPageBeforeMissionList);
+      });
+
+      // =========================================================================
+      // 12. 初期起動処理（トップページを表示し、アニメーション＆BGMを開始）
       // =========================================================================
       window.addEventListener('load', () => {
         topPageShownAt = performance.now();

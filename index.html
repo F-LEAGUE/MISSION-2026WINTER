@@ -1013,7 +1013,7 @@
       line-height: 1.5;
     }
 
-    /* ================= MISSION 02 ページ（麻雀牌・4人神経衰弱） ================= */
+    /* ================= MISSION 02 ページ ================= */
     #mission02-page {
       background-color: #000000;
       color: #e60012;
@@ -1021,424 +1021,47 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      padding: 46px 10px 10px;
-      justify-content: space-between;
-      gap: 4px;
+      transform: translateY(30px);
+      padding: 64px 24px 32px;
+      justify-content: center;
     }
 
     #mission02-page.active {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
+      transform: translateY(0);
       z-index: 29;
     }
 
     #m02-back-btn {
       position: absolute;
-      top: 12px;
-      left: 14px;
-      z-index: 30;
-    }
-
-    #m02-restart-btn {
-      position: absolute;
-      top: 12px;
-      right: 14px;
-      z-index: 30;
-    }
-
-    #m02-pause-btn {
-      position: absolute;
-      top: 12px;
-      right: 46px;
+      top: 18px;
+      left: 18px;
       z-index: 30;
     }
 
     .m02-header {
       position: absolute;
-      top: 16px;
+      top: 22px;
       left: 50%;
       transform: translateX(-50%);
       pointer-events: none;
     }
 
     .m02-title {
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 900;
       color: #e60012;
       letter-spacing: 0.16em;
       white-space: nowrap;
     }
 
-    /* 4人プレイヤーのスコアバー（上部） */
-    #m02-players-bar {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .m02-player-box {
-      background: #0d0d0d;
-      border: 1px solid #2b2b2b;
-      border-radius: 6px;
-      padding: 4px 5px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
-    }
-
-    .m02-player-box.active-turn {
-      border-color: #e60012;
-      background: rgba(230, 0, 18, 0.15);
-      box-shadow: 0 0 10px rgba(230, 0, 18, 0.45);
-    }
-
-    .m02-player-head {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 900;
-      color: #d4d4d4;
-      padding: 0 2px;
-    }
-
-    .m02-player-box.active-turn .m02-player-head {
-      color: #ff4d5a;
-    }
-
-    .m02-player-count {
-      color: #ffffff;
-      font-size: 12px;
-    }
-
-    .m02-player-box.active-turn .m02-player-head {
-      color: #ff4d5a;
-    }
-
-    .m02-player-count {
-      color: #ffffff;
-      font-size: 11px;
-    }
-
-    /* ターン・状態ステータスバー */
-    #m02-status-bar {
-      width: 100%;
-      text-align: center;
-      font-size: 11.5px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      color: #f3f4f6;
-      padding: 1px 0;
-      min-height: 18px;
-      flex-shrink: 0;
-    }
-
-    /* 54枚（9列 × 6行）の麻雀牌グリッドボード（縦幅を短く調整して下に空きスペースを確保） */
-    #m02-board {
-      width: fit-content;
-      max-width: 100%;
-      margin: 0 auto;
-      flex: 0 0 auto;
-      height: 50%;
-      min-height: 245px;
-      max-height: 340px;
-      display: grid;
-      grid-template-columns: repeat(9, auto);
-      grid-template-rows: repeat(6, minmax(0, 1fr));
-      gap: 6px;
-      padding: 6px;
-      justify-content: center;
-      align-content: center;
-    }
-
-    .m02-card {
-      position: relative;
-      height: 100%;
-      aspect-ratio: 3 / 4;
-      width: auto;
-      perspective: 500px;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .m02-card.matched {
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .m02-card-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-      border-radius: 3px;
-    }
-
-    .m02-card.flipped .m02-card-inner {
-      transform: rotateY(180deg);
-    }
-
-    .m02-card-back,
-    .m02-card-front {
-      position: absolute;
-      inset: 0;
-      border-radius: 3px;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* 牌の裏面（ナチュラルな竹・琥珀色） */
-    .m02-card-back {
-      background: linear-gradient(160deg, #d89b48 0%, #b87728 65%, #945a16 100%);
-      border: 1px solid #e6b46c;
-      box-shadow: inset 0 0 3px rgba(255, 232, 195, 0.4), 0 1px 3px rgba(0, 0, 0, 0.65);
-    }
-
-    /* 牌の表面（象牙色＋SVG図柄） */
-    .m02-card-front {
-      background: linear-gradient(180deg, #ffffff 0%, #f5f1e8 85%, #dcd5c7 100%);
-      border: 1px solid #e5e0d5;
-      border-bottom: 2px solid #b87728;
-      padding: 1px;
-      transform: rotateY(180deg);
-      box-shadow: 0 2px 5px rgba(230, 0, 18, 0.35);
-    }
-
-    .m02-card-front svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* 空きスペース：2枚揃った牌を小さいサイズで表示する獲得エリア（4人分） */
-    #m02-matched-zone {
-      position: relative;
-      width: 100%;
-      flex: 1;
-      min-height: 125px;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      grid-template-rows: repeat(2, 1fr);
-      gap: 4px;
-      padding-top: 2px;
-    }
-
-    .m02-matched-lane {
-      background: #0b0b0b;
-      border: 1px solid #262626;
-      border-radius: 6px;
-      padding: 4px 6px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .m02-matched-lane.active-turn {
-      border-color: rgba(230, 0, 18, 0.7);
-    }
-
-    .m02-lane-label {
-      font-size: 11px;
-      font-weight: 900;
-      color: #a3a3a3;
-      margin-bottom: 3px;
-      display: flex;
-      justify-content: space-between;
-      flex-shrink: 0;
-    }
-
-    .m02-matched-lane.active-turn .m02-lane-label {
-      color: #ff4d5a;
-    }
-
-    .m02-exposed-list {
-      width: 100%;
-      flex: 1;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      align-content: flex-start;
-      overflow-y: auto;
-    }
-
-    .m02-exposed-pair {
-      display: inline-flex;
-      gap: 1.5px;
-      background: rgba(255, 255, 255, 0.08);
-      padding: 2px;
-      border-radius: 3px;
-    }
-
-    .m02-mini-tile {
-      width: 26px;
-      height: 36px;
-      background: linear-gradient(180deg, #ffffff 0%, #f3efe6 100%);
-      border: 0.5px solid #d6cfc2;
-      border-bottom: 2px solid #b87728;
-      border-radius: 3px;
-      padding: 1px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .m02-mini-tile svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* MISSION 02 結果オーバーレイ */
-    #m02-result-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.86);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 40;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.3s ease;
-      padding: 20px;
-    }
-
-    #m02-result-overlay.visible {
+    #m02-code-input::placeholder {
+      color: #9ca3af;
+      font-size: 18px;
+      font-weight: 400;
       opacity: 1;
-      visibility: visible;
-    }
-
-    #m02-result-box {
-      width: 100%;
-      max-width: 300px;
-      background: #0a0a0a;
-      border: 1px solid #e60012;
-      border-radius: 12px;
-      padding: 20px 18px;
-      text-align: center;
-      box-shadow: 0 0 24px rgba(230, 0, 18, 0.4);
-    }
-
-    #m02-result-title {
-      font-size: 20px;
-      font-weight: 900;
-      color: #e60012;
-      letter-spacing: 0.14em;
-      margin-bottom: 6px;
-    }
-
-    #m02-result-sub {
-      font-size: 12px;
-      color: #e5e7eb;
-      line-height: 1.5;
-      margin-bottom: 14px;
-    }
-
-    #m02-result-scores {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 16px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .m02-score-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 6px 10px;
-      background: #141414;
-      border-radius: 6px;
-      color: #d4d4d4;
-    }
-
-    .m02-score-row.highlight {
-      border: 1px solid #e60012;
-      color: #ffffff;
-    }
-
-    #m02-result-action-btn {
-      width: 100%;
-      padding: 12px;
-      background: #e60012;
-      border: none;
-      border-radius: 8px;
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 0.12em;
-      cursor: pointer;
-    }
-    /* MISSION 02 一時停止オーバーレイ（54枚の麻雀牌ボードと重ならない下部専用パネル） */
-    #m02-pause-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.94);
-      border: 1px solid #e60012;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 38;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.25s ease;
-      padding: 10px 14px;
-      box-shadow: 0 0 18px rgba(230, 0, 18, 0.35);
-    }
-
-    #m02-pause-overlay.visible {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    #m02-pause-box {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 6px;
-    }
-
-    #m02-pause-title {
-      font-size: 16px;
-      font-weight: 900;
-      color: #e60012;
-      letter-spacing: 0.16em;
-    }
-
-    #m02-pause-sub {
-      font-size: 11px;
-      color: #d4d4d4;
-    }
-
-    #m02-resume-btn {
-      width: 100%;
-      max-width: 220px;
-      padding: 9px 16px;
-      margin-top: 2px;
-      background: #e60012;
-      border: none;
-      border-radius: 7px;
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 0.14em;
-      cursor: pointer;
     }
   </style>
 </head>
@@ -1704,7 +1327,7 @@
       <button type="button" id="m01-intro-close-btn" class="hidden" aria-label="メッセージを閉じる">×</button>
     </div>
 
-    <!-- ================= MISSION 02 ページ（麻雀牌54枚・4人神経衰弱） ================= -->
+    <!-- ================= MISSION 02 ページ ================= -->
     <section id="mission02-page" class="page" aria-label="MISSION 02">
       <!-- 左上：MISSION一覧に戻るボタン -->
       <button id="m02-back-btn" class="icon-btn" type="button" aria-label="MISSION一覧に戻る" title="MISSION一覧に戻る">
@@ -1714,95 +1337,8 @@
         </svg>
       </button>
 
-      <!-- 右上：一時停止ボタン・やり直しボタン -->
-      <button id="m02-pause-btn" class="icon-btn" type="button" aria-label="一時停止" title="一時停止">
-        <svg viewBox="0 0 24 24" width="16" height="16">
-          <rect x="6" y="4" width="4" height="16" />
-          <rect x="14" y="4" width="4" height="16" />
-        </svg>
-      </button>
-      <button id="m02-restart-btn" class="icon-btn" type="button" aria-label="やり直し" title="やり直し">
-        <svg viewBox="0 0 24 24" width="16" height="16">
-          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-          <path d="M3 3v5h5" />
-        </svg>
-      </button>
-
       <div class="m02-header">
         <h2 class="m02-title">MISSION 02</h2>
-      </div>
-
-      <!-- 4人プレイヤーの獲得枚数バー -->
-      <div id="m02-players-bar">
-        <div class="m02-player-box active-turn" id="m02-pbox-0">
-          <div class="m02-player-head">
-            <span id="m02-pname-0">YOU</span>
-            <span class="m02-player-count" id="m02-pcount-0">0枚</span>
-          </div>
-        </div>
-        <div class="m02-player-box" id="m02-pbox-1">
-          <div class="m02-player-head">
-            <span id="m02-pname-1">CPU 1</span>
-            <span class="m02-player-count" id="m02-pcount-1">0枚</span>
-          </div>
-        </div>
-        <div class="m02-player-box" id="m02-pbox-2">
-          <div class="m02-player-head">
-            <span id="m02-pname-2">CPU 2</span>
-            <span class="m02-player-count" id="m02-pcount-2">0枚</span>
-          </div>
-        </div>
-        <div class="m02-player-box" id="m02-pbox-3">
-          <div class="m02-player-head">
-            <span id="m02-pname-3">CPU 3</span>
-            <span class="m02-player-count" id="m02-pcount-3">0枚</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 現在の手番ステータス表示 -->
-      <div id="m02-status-bar">あなたの番です（2枚オープン）</div>
-
-      <!-- 54枚（萬子18・筒子18・索子18）の神経衰弱グリッド -->
-      <div id="m02-board" aria-label="神経衰弱ボード"></div>
-
-      <!-- 空いたスペース：2枚揃った牌を小さいサイズで表示する獲得エリア -->
-      <div id="m02-matched-zone" aria-label="獲得した牌一覧">
-        <div class="m02-matched-lane active-turn" id="m02-lane-0">
-          <div class="m02-lane-label"><span id="m02-lanename-0">YOU 獲得牌</span></div>
-          <div class="m02-exposed-list" id="m02-pexposed-0"></div>
-        </div>
-        <div class="m02-matched-lane" id="m02-lane-1">
-          <div class="m02-lane-label"><span id="m02-lanename-1">CPU 1 獲得牌</span></div>
-          <div class="m02-exposed-list" id="m02-pexposed-1"></div>
-        </div>
-        <div class="m02-matched-lane" id="m02-lane-2">
-          <div class="m02-lane-label"><span id="m02-lanename-2">CPU 2 獲得牌</span></div>
-          <div class="m02-exposed-list" id="m02-pexposed-2"></div>
-        </div>
-        <div class="m02-matched-lane" id="m02-lane-3">
-          <div class="m02-lane-label"><span id="m02-lanename-3">CPU 3 獲得牌</span></div>
-          <div class="m02-exposed-list" id="m02-pexposed-3"></div>
-        </div>
-
-        <!-- 一時停止パネル（牌背・天面と重ならない下部獲得牌エリア内に表示） -->
-        <div id="m02-pause-overlay" role="dialog" aria-modal="true" aria-labelledby="m02-pause-title">
-          <div id="m02-pause-box">
-            <div id="m02-pause-title">PAUSED</div>
-            <div id="m02-pause-sub">ゲームを一時停止しています（再開ボタンで続行）</div>
-            <button type="button" id="m02-resume-btn">再開</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- ゲーム終了・クリアオーバーレイ -->
-      <div id="m02-result-overlay">
-        <div id="m02-result-box">
-          <div id="m02-result-title">MISSION 02 CLEAR</div>
-          <div id="m02-result-sub">最多枚数を獲得しました！MISSION 03 が解放されました。</div>
-          <div id="m02-result-scores"></div>
-          <button type="button" id="m02-result-action-btn">MISSION LIST へ</button>
-        </div>
       </div>
     </section>
 
@@ -1871,17 +1407,6 @@
       const m01ClearBox = document.getElementById('m01-clear-box');
 
       const m02BackBtn = document.getElementById('m02-back-btn');
-      const m02PauseBtn = document.getElementById('m02-pause-btn');
-      const m02RestartBtn = document.getElementById('m02-restart-btn');
-      const m02PauseOverlay = document.getElementById('m02-pause-overlay');
-      const m02ResumeBtn = document.getElementById('m02-resume-btn');
-      const m02StatusBar = document.getElementById('m02-status-bar');
-      const m02Board = document.getElementById('m02-board');
-      const m02ResultOverlay = document.getElementById('m02-result-overlay');
-      const m02ResultTitle = document.getElementById('m02-result-title');
-      const m02ResultSub = document.getElementById('m02-result-sub');
-      const m02ResultScores = document.getElementById('m02-result-scores');
-      const m02ResultActionBtn = document.getElementById('m02-result-action-btn');
 
       const detailBackBtn = document.getElementById('detail-back-btn');
       const detailMissionTitle = document.getElementById('detail-mission-title');
@@ -2592,6 +2117,60 @@
             ${hasWind ? selectedPlayerWind : '?'}
           </div>
         `;
+
+        if (!missionDiceMemoryBox) return;
+        missionDiceMemoryBox.style.flexWrap = 'wrap';
+        const topCols = missionDiceMemoryBox.querySelectorAll(':scope > .mission-memory-col');
+        topCols.forEach((col) => {
+          col.style.flex = '0 0 33.3333%';
+        });
+
+        let row2Container = document.getElementById('mission-m01-memory-row');
+        if (!row2Container) {
+          row2Container = document.createElement('div');
+          row2Container.id = 'mission-m01-memory-row';
+          row2Container.style.cssText = 'width:100%;display:flex;align-items:stretch;justify-content:space-between;border-top:1px solid #ffffff;margin-top:8px;padding-top:8px;';
+          missionDiceMemoryBox.appendChild(row2Container);
+        }
+
+        const m01MemoryItems = [
+          {
+            label: '嶺上牌',
+            tile: window.rememberedRinshanTile || null,
+            num: window.rememberedRinshanNum ?? null
+          },
+          {
+            label: 'ドラ表示牌',
+            tile: window.rememberedDoraIndicatorTile || null,
+            num: window.rememberedDoraIndicatorNum ?? null
+          },
+          {
+            label: 'ドラ牌',
+            tile: window.rememberedDoraTile || null,
+            num: window.rememberedDoraNum ?? null
+          }
+        ];
+
+        row2Container.innerHTML = m01MemoryItems
+          .map((item) => {
+            const hasTile = Boolean(item.tile);
+            const topText = hasTile && item.num !== null ? `${item.num}` : '未記録';
+            const tileInner = hasTile
+              ? getMahjongTileSVG(item.tile, { blackManzuKanji: true })
+              : '<span style="font-family:\'Noto Serif JP\',serif;font-weight:900;font-size:15px;color:#64748b;">?</span>';
+            return `
+              <div class="mission-memory-col" style="flex:0 0 33.3333%;">
+                <span class="mission-dice-memory-value">${topText}</span>
+                <div class="mission-memory-graphic-slot">
+                  <div style="width:34px;height:44px;flex-shrink:0;background:linear-gradient(180deg,#ffffff 0%,#f3efe6 82%,#d8d0c1 100%);border:1px solid #e2ddd2;border-bottom:4px solid #b87728;border-radius:5px;padding:2px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.65);">
+                    ${tileInner}
+                  </div>
+                </div>
+                <span class="mission-dice-memory-label">${item.label}</span>
+              </div>
+            `;
+          })
+          .join('');
       }
 
       function renderMissionList() {
@@ -3286,6 +2865,7 @@
 
       function setupM01IntroBox() {
         stopM01IntroTimer();
+        m01IntroStep = 0;
         m01IntroBox.classList.add('active');
         m01IntroNextBtn.classList.add('hidden');
         m01IntroCloseBtn.classList.add('hidden');
@@ -3294,13 +2874,51 @@
         });
       }
 
+      let m01IntroStep = 0;
+      let activeIntroMessages = [
+        'これから冒険がはじまる...',
+        'だが焦りは禁物だ。',
+        'いつもの手順で進めてくれ！'
+      ];
+
+      function setupIntroMessages(messages) {
+        activeIntroMessages = messages;
+        stopM01IntroTimer();
+        m01IntroStep = 0;
+        m01IntroBox.classList.add('active');
+        m01IntroNextBtn.classList.add('hidden');
+        m01IntroCloseBtn.classList.add('hidden');
+        runM01Typewriter(m01IntroText, activeIntroMessages[0], 147, () => {
+          if (activeIntroMessages.length > 1) {
+            m01IntroNextBtn.classList.remove('hidden');
+          } else {
+            m01IntroCloseBtn.classList.remove('hidden');
+          }
+        });
+      }
+
+      function setupM01IntroBox() {
+        setupIntroMessages([
+          'これから冒険がはじまる...',
+          'だが焦りは禁物だ。',
+          'いつもの手順で進めてくれ！'
+        ]);
+      }
+
       m01IntroNextBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         playSFX('tile');
         m01IntroNextBtn.classList.add('hidden');
         m01IntroCloseBtn.classList.add('hidden');
-        runM01Typewriter(m01IntroText, 'いつもの手順で進めてくれ！', 147, () => {
-          m01IntroCloseBtn.classList.remove('hidden');
+
+        m01IntroStep += 1;
+        const isLast = m01IntroStep >= activeIntroMessages.length - 1;
+        runM01Typewriter(m01IntroText, activeIntroMessages[m01IntroStep], 147, () => {
+          if (isLast) {
+            m01IntroCloseBtn.classList.remove('hidden');
+          } else {
+            m01IntroNextBtn.classList.remove('hidden');
+          }
         });
       });
 
@@ -3345,14 +2963,35 @@
         m01Camera.classList.remove('wanpai-view');
         m01Camera.innerHTML = '';
 
-        // 嶺上牌（左から1列目の上段：idx === 0）には必ず字牌以外の数牌（萬子・筒子・索子）を配置
-        const numberTiles = ALL_MAHJONG_TILES.filter((t) => t.suit !== 'z');
-        const rinshanTile = numberTiles[Math.floor(Math.random() * numberTiles.length)];
+        // 嶺上牌（idx === 0）とドラ表示牌（idx === 2）には必ず字牌以外の数牌（萬子・筒子・索子）を配置
+        const numberTiles = ALL_MAHJONG_TILES.filter((t) => t.suit !== 'z').sort(() => Math.random() - 0.5);
+        const rinshanTile = numberTiles[0];
+        const doraIndicatorTile = numberTiles[1];
         const remainingPool = ALL_MAHJONG_TILES
-          .filter((t) => t.id !== rinshanTile.id)
+          .filter((t) => t.id !== rinshanTile.id && t.id !== doraIndicatorTile.id)
           .sort(() => Math.random() - 0.5)
-          .slice(0, 13);
-        const pool = [rinshanTile, ...remainingPool];
+          .slice(0, 12);
+        const pool = [rinshanTile, remainingPool[0], doraIndicatorTile, ...remainingPool.slice(1)];
+
+        // 6項目の記憶処理（ドラ表示牌・ドラ牌・嶺上牌とそれぞれの数字）
+        let nextDoraNum = doraIndicatorTile.num + 1;
+        if (doraIndicatorTile.suit === 'z') {
+          if (doraIndicatorTile.num === 4) nextDoraNum = 1;
+          else if (doraIndicatorTile.num === 7) nextDoraNum = 5;
+        } else if (nextDoraNum > 9) {
+          nextDoraNum = 1;
+        }
+        const doraTile = ALL_MAHJONG_TILES.find(
+          (t) => t.suit === doraIndicatorTile.suit && t.num === nextDoraNum
+        ) || doraIndicatorTile;
+
+        window.rememberedDoraIndicatorTile = doraIndicatorTile;
+        window.rememberedDoraIndicatorNum = doraIndicatorTile.num;
+        window.rememberedDoraTile = doraTile;
+        window.rememberedDoraNum = doraTile.num;
+        window.rememberedRinshanTile = rinshanTile;
+        window.rememberedRinshanNum = rinshanTile.num;
+
         m01Tiles = [];
 
         // ステージ内の王牌7列 × 2段のターゲット座標計算（牌幅36pxと同じ間隔で隙間なく配置）
@@ -3602,386 +3241,346 @@
       });
 
       // =========================================================================
-      // 10. MISSION 02 ページ：麻雀牌54枚（萬子18・筒子18・索子18）・4人対戦神経衰弱
+      // 10. MISSION 02 ページ（初期ベース状態）
       // =========================================================================
-      let m02Deck = [];
-      let m02CurrentPlayer = 0; // 0: YOU, 1: CPU 1, 2: CPU 2, 3: CPU 3
-      let m02Players = [];
-      let m02SelectedIndices = [];
-      let m02IsLocked = false;
-      let m02IsPaused = false;
-      let m02Memory = new Map(); // CPU用の記憶マップ (index -> tileId)
-      let m02Timers = [];
-
-      function addM02Timer(fn, delay) {
-        const timerObj = {
-          id: null,
-          fn,
-          remaining: delay,
-          startTime: performance.now()
-        };
-        const schedule = () => {
-          timerObj.startTime = performance.now();
-          timerObj.id = setTimeout(() => {
-            m02Timers = m02Timers.filter((t) => t !== timerObj);
-            fn();
-          }, timerObj.remaining);
-        };
-        timerObj.schedule = schedule;
-        m02Timers.push(timerObj);
-        if (!m02IsPaused) {
-          schedule();
-        }
-        return timerObj;
-      }
-
-      function pauseM02Game() {
-        if (m02IsPaused || m02ResultOverlay.classList.contains('visible')) return;
-        m02IsPaused = true;
-        const now = performance.now();
-        m02Timers.forEach((t) => {
-          if (t.id !== null) {
-            clearTimeout(t.id);
-            t.id = null;
-            t.remaining = Math.max(0, t.remaining - (now - t.startTime));
-          }
-        });
-        // 一時停止中はオープン中の表向き牌を一時的に裏向き表示にしてカンニングを防止
-        m02SelectedIndices.forEach((idx) => {
-          const card = m02Deck[idx];
-          if (card && card.cardEl) {
-            card.cardEl.classList.remove('flipped');
-          }
-        });
-        m02PauseOverlay.classList.add('visible');
-      }
-
-      function resumeM02Game() {
-        if (!m02IsPaused) return;
-        m02IsPaused = false;
-        m02PauseOverlay.classList.remove('visible');
-        // 再開時に一時的に伏せていたオープン中の牌を元の表向きに戻す
-        m02SelectedIndices.forEach((idx) => {
-          const card = m02Deck[idx];
-          if (card && card.flipped && !card.matched && card.cardEl) {
-            card.cardEl.classList.add('flipped');
-          }
-        });
-        [...m02Timers].forEach((t) => {
-          if (t.id === null) {
-            t.schedule();
-          }
-        });
-      }
-
       function stopM02Timers() {
-        m02Timers.forEach((t) => {
-          if (t.id !== null) {
-            clearTimeout(t.id);
-          }
-        });
-        m02Timers = [];
-        m02IsPaused = false;
-        if (m02PauseOverlay) {
-          m02PauseOverlay.classList.remove('visible');
-        }
+        stopM01IntroTimer();
       }
 
       function initMission02() {
         stopM02Timers();
-        m02ResultOverlay.classList.remove('visible');
-        m02PauseOverlay.classList.remove('visible');
-        m02SelectedIndices = [];
-        m02IsLocked = false;
-        m02IsPaused = false;
-        m02CurrentPlayer = 0;
-        m02Memory.clear();
 
-        const youLabel = 'YOU';
-        document.getElementById('m02-pname-0').textContent = youLabel;
-        document.getElementById('m02-lanename-0').textContent = `${youLabel} 獲得牌`;
-
-        m02Players = [
-          { name: youLabel, score: 0, isHuman: true },
-          { name: 'CPU 1', score: 0, isHuman: false },
-          { name: 'CPU 2', score: 0, isHuman: false },
-          { name: 'CPU 3', score: 0, isHuman: false }
-        ];
-
-        for (let i = 0; i < 4; i++) {
-          const exposedEl = document.getElementById(`m02-pexposed-${i}`);
-          if (exposedEl) exposedEl.innerHTML = '';
-        }
-
-        // 萬子18枚・筒子18枚・索子18枚の計54枚を構築＆シャッフル
-        const base27 = ALL_MAHJONG_TILES.filter((t) => t.suit === 'm' || t.suit === 'p' || t.suit === 's');
-        const deck54 = [...base27, ...base27]
-          .map((tile) => ({
-            ...tile,
-            matched: false,
-            flipped: false,
-            cardEl: null
-          }))
-          .sort(() => Math.random() - 0.5);
-
-        m02Deck = deck54;
-        m02Board.innerHTML = '';
-
-        m02Deck.forEach((card, index) => {
-          const cardEl = document.createElement('div');
-          cardEl.className = 'm02-card';
-          cardEl.innerHTML = `
-            <div class="m02-card-inner">
-              <div class="m02-card-back"></div>
-              <div class="m02-card-front">${getMahjongTileSVG(card, { blackManzuKanji: true })}</div>
-            </div>
-          `;
-          card.cardEl = cardEl;
-
-          cardEl.addEventListener('click', () => {
-            if (m02IsPaused || m02CurrentPlayer !== 0) return;
-            handleM02CardFlip(index);
+        let parkingLot = document.getElementById('m02-parking-lot');
+        if (!parkingLot) {
+          parkingLot = document.createElement('div');
+          parkingLot.id = 'm02-parking-lot';
+          parkingLot.setAttribute('aria-label', 'クルマ6台分の駐車場白線');
+          Object.assign(parkingLot.style, {
+            width: '100%',
+            maxWidth: '348px',
+            height: '104px',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(6, 1fr)',
+            borderBottom: '3px solid #ffffff',
+            borderLeft: '3px solid #ffffff',
+            boxSizing: 'border-box',
+            marginTop: '-36px'
           });
 
-          m02Board.appendChild(cardEl);
-        });
-
-        updateM02TurnUI();
-        m02StatusBar.textContent = 'あなたの番です（2枚オープン）';
-      }
-
-      function updateM02TurnUI() {
-        for (let i = 0; i < 4; i++) {
-          const pBox = document.getElementById(`m02-pbox-${i}`);
-          const pCount = document.getElementById(`m02-pcount-${i}`);
-          const laneEl = document.getElementById(`m02-lane-${i}`);
-          if (pCount) {
-            pCount.textContent = `${m02Players[i].score}枚`;
-          }
-          if (pBox) {
-            pBox.classList.toggle('active-turn', i === m02CurrentPlayer);
-          }
-          if (laneEl) {
-            laneEl.classList.toggle('active-turn', i === m02CurrentPlayer);
-          }
-        }
-      }
-
-      function handleM02CardFlip(index) {
-        if (m02IsPaused || m02IsLocked) return;
-        const card = m02Deck[index];
-        if (!card || card.matched || card.flipped) return;
-        if (m02SelectedIndices.includes(index)) return;
-
-        playSFX('tile');
-        card.flipped = true;
-        card.cardEl.classList.add('flipped');
-        m02Memory.set(index, card.id);
-        m02SelectedIndices.push(index);
-
-        if (m02SelectedIndices.length === 2) {
-          m02IsLocked = true;
-          const [idx1, idx2] = m02SelectedIndices;
-          const c1 = m02Deck[idx1];
-          const c2 = m02Deck[idx2];
-
-          if (c1.id === c2.id) {
-            m02StatusBar.textContent = `${m02Players[m02CurrentPlayer].name} がペア揃い！続けてもう1回`;
-          } else {
-            m02StatusBar.textContent = `${m02Players[m02CurrentPlayer].name} は不一致…`;
+          for (let i = 0; i < 6; i++) {
+            const bay = document.createElement('div');
+            bay.className = 'm02-parking-bay';
+            bay.dataset.bayIndex = String(i);
+            Object.assign(bay.style, {
+              height: '100%',
+              borderRight: '3px solid #ffffff',
+              boxSizing: 'border-box',
+              position: 'relative',
+              display: 'flex',
+              alignItems: 'flex-end',
+              justifyContent: 'center',
+              gap: '0px',
+              padding: '0 0 4.25px 0'
+            });
+            parkingLot.appendChild(bay);
           }
 
-          // オープンした2枚の麻雀牌は3秒間表示する
-          addM02Timer(() => {
-            evaluateM02Pair(idx1, idx2);
-          }, 3000);
-        }
-      }
+          const bayTilePairs = {
+            0: ['m1', 'm6'], // 16
+            1: ['z5', 'p6'], // 06
+            2: ['s6', 's8'], // 68
+            3: ['m8', 'p8'], // 88
+            5: ['m9', 's8']  // 98
+          };
 
-      function evaluateM02Pair(idx1, idx2) {
-        const c1 = m02Deck[idx1];
-        const c2 = m02Deck[idx2];
+          const bayNumberLabels = {
+            0: '16',
+            1: '06',
+            2: '68',
+            3: '88',
+            5: '98'
+          };
 
-        if (c1.id === c2.id) {
-          playSFX('success');
-          c1.matched = true;
-          c2.matched = true;
-          c1.cardEl.classList.add('matched');
-          c2.cardEl.classList.add('matched');
-          m02Memory.delete(idx1);
-          m02Memory.delete(idx2);
+          let isShowingNumbers = false;
 
-          m02Players[m02CurrentPlayer].score += 2;
-          appendExposedPairToPlayer(m02CurrentPlayer, c1);
-          updateM02TurnUI();
+          function renderParkingBays() {
+            Object.entries(bayTilePairs).forEach(([bayIdxStr, pairIds]) => {
+              const bayEl = parkingLot.children[Number(bayIdxStr)];
+              if (!bayEl) return;
+              bayEl.innerHTML = '';
 
-          m02SelectedIndices = [];
-          m02IsLocked = false;
-
-          // 全54枚終了判定
-          if (m02Deck.every((c) => c.matched)) {
-            finishMission02();
-            return;
-          }
-
-          // 同じ牌のときは連続して2枚オープン
-          if (m02CurrentPlayer === 0) {
-            m02StatusBar.textContent = '連続手番！あなたの番です（2枚オープン）';
-          } else {
-            m02StatusBar.textContent = `${m02Players[m02CurrentPlayer].name} の連続手番…`;
-            scheduleM02CpuTurn();
-          }
-        } else {
-          c1.flipped = false;
-          c2.flipped = false;
-          c1.cardEl.classList.remove('flipped');
-          c2.cardEl.classList.remove('flipped');
-          m02SelectedIndices = [];
-
-          // 次のプレイヤーへ交代
-          m02CurrentPlayer = (m02CurrentPlayer + 1) % 4;
-          updateM02TurnUI();
-          m02IsLocked = false;
-
-          if (m02CurrentPlayer === 0) {
-            m02StatusBar.textContent = 'あなたの番です（2枚オープン）';
-          } else {
-            m02StatusBar.textContent = `${m02Players[m02CurrentPlayer].name} の思考中…`;
-            scheduleM02CpuTurn();
-          }
-        }
-      }
-
-      function appendExposedPairToPlayer(playerIdx, tileData) {
-        const listEl = document.getElementById(`m02-pexposed-${playerIdx}`);
-        if (!listEl) return;
-        const pairEl = document.createElement('div');
-        pairEl.className = 'm02-exposed-pair';
-        const svgHtml = getMahjongTileSVG(tileData, { blackManzuKanji: true });
-        pairEl.innerHTML = `
-          <div class="m02-mini-tile">${svgHtml}</div>
-          <div class="m02-mini-tile">${svgHtml}</div>
-        `;
-        listEl.appendChild(pairEl);
-      }
-
-      function scheduleM02CpuTurn() {
-        addM02Timer(() => {
-          if (!mission02Page.classList.contains('active') || m02CurrentPlayer === 0) return;
-
-          const available = [];
-          m02Deck.forEach((c, idx) => {
-            if (!c.matched && !c.flipped) available.push(idx);
-          });
-          if (available.length < 2) return;
-
-          // 記憶の中から一致するペアがあれば一定確率で狙う
-          let pick1 = null;
-          let pick2 = null;
-          const byId = new Map();
-          for (const [idx, tid] of m02Memory.entries()) {
-            if (m02Deck[idx] && !m02Deck[idx].matched) {
-              if (!byId.has(tid)) byId.set(tid, []);
-              byId.get(tid).push(idx);
-            }
-          }
-
-          if (Math.random() < 0.55) {
-            for (const indices of byId.values()) {
-              if (indices.length >= 2) {
-                pick1 = indices[0];
-                pick2 = indices[1];
-                break;
-              }
-            }
-          }
-
-          if (pick1 === null) {
-            pick1 = available[Math.floor(Math.random() * available.length)];
-          }
-
-          handleM02CardFlip(pick1);
-
-          addM02Timer(() => {
-            if (!mission02Page.classList.contains('active') || m02CurrentPlayer === 0) return;
-            const firstCard = m02Deck[pick1];
-            if (pick2 === null && Math.random() < 0.6) {
-              for (const [idx, tid] of m02Memory.entries()) {
-                if (idx !== pick1 && tid === firstCard.id && !m02Deck[idx].matched) {
-                  pick2 = idx;
-                  break;
+              if (isShowingNumbers) {
+                const numEl = document.createElement('div');
+                Object.assign(numEl.style, {
+                  color: '#ffffff',
+                  fontFamily: "'Noto Sans JP', sans-serif",
+                  fontSize: '22px',
+                  fontWeight: '900',
+                  letterSpacing: '0.06em',
+                  lineHeight: '1',
+                  paddingBottom: '4px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  textShadow: '0 0 8px rgba(255, 255, 255, 0.35)'
+                });
+                const labelText = bayNumberLabels[bayIdxStr] || '';
+                if (labelText === '16') {
+                  numEl.innerHTML = `<svg width="11" height="22" viewBox="0 0 11 22" style="display:inline-block;margin-right:1px;filter:drop-shadow(0 0 6px rgba(255,255,255,0.35));" aria-hidden="true"><rect x="3.5" y="2.5" width="4" height="17" rx="1" fill="#ffffff"/></svg><span>6</span>`;
+                } else {
+                  numEl.textContent = labelText;
                 }
+                bayEl.appendChild(numEl);
+                return;
               }
+
+              pairIds.forEach((tileId) => {
+                const tileData = ALL_MAHJONG_TILES.find((t) => t.id === tileId);
+                if (!tileData) return;
+                const tileWrap = document.createElement('div');
+                Object.assign(tileWrap.style, {
+                  width: '23px',
+                  height: '33px',
+                  flexShrink: '0',
+                  background: 'linear-gradient(180deg, #ffffff 0%, #f5f1e8 85%, #dcd5c7 100%)',
+                  border: '1px solid #d6d0c4',
+                  borderBottom: '3px solid #b87728',
+                  borderRadius: '3px',
+                  padding: '1px',
+                  boxSizing: 'border-box',
+                  boxShadow: '0 2px 5px rgba(0, 0, 0, 0.7)'
+                });
+                tileWrap.innerHTML = getMahjongTileSVG(tileData, { blackManzuKanji: true });
+                bayEl.appendChild(tileWrap);
+              });
+            });
+          }
+
+          renderParkingBays();
+
+          const carBayEl = parkingLot.children[4];
+          if (carBayEl) {
+            const carWrap = document.createElement('div');
+            Object.assign(carWrap.style, {
+              width: '48px',
+              height: '92px',
+              flexShrink: '0',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              webkitTapHighlightColor: 'transparent',
+              filter: 'drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85))'
+            });
+            carWrap.innerHTML = `
+              <svg viewBox="0 0 60 124" width="48" height="92" xmlns="http://www.w3.org/2000/svg" aria-label="クルマ">
+                <defs>
+                  <linearGradient id="m02SilverBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#cbd5e1"/>
+                    <stop offset="30%" stop-color="#f8fafc"/>
+                    <stop offset="70%" stop-color="#e2e8f0"/>
+                    <stop offset="100%" stop-color="#94a3b8"/>
+                  </linearGradient>
+                  <linearGradient id="m02SilverRoof" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="100%" stop-color="#cbd5e1"/>
+                  </linearGradient>
+                </defs>
+                <rect x="3" y="20" width="5" height="20" rx="2" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+                <rect x="52" y="20" width="5" height="20" rx="2" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+                <rect x="3" y="84" width="5" height="20" rx="2" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+                <rect x="52" y="84" width="5" height="20" rx="2" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+                <path d="M8 38 L2 35 L2 40 L8 42 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="0.6"/>
+                <path d="M52 38 L58 35 L58 40 L52 42 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="0.6"/>
+                <rect x="7" y="5" width="46" height="114" rx="14" fill="url(#m02SilverBody)" stroke="#ffffff" stroke-width="1.4"/>
+                <path d="M12 36 Q30 27 48 36 L44 51 Q30 46 16 51 Z" fill="#0f172a" stroke="#475569" stroke-width="1.1"/>
+                <rect x="14" y="52" width="32" height="33" rx="6" fill="url(#m02SilverRoof)" stroke="#94a3b8" stroke-width="1"/>
+                <path d="M16 86 Q30 90 44 86 L47 99 Q30 105 13 99 Z" fill="#0f172a" stroke="#475569" stroke-width="1.1"/>
+                <rect x="11" y="7" width="10" height="4.2" rx="2" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.6"/>
+                <rect x="39" y="7" width="10" height="4.2" rx="2" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.6"/>
+                <rect x="11" y="113" width="11" height="3.8" rx="1.5" fill="#ef4444"/>
+                <rect x="38" y="113" width="11" height="3.8" rx="1.5" fill="#ef4444"/>
+              </svg>
+            `;
+            carWrap.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (m01IntroBox.classList.contains('active')) return;
+              playSFX('tile');
+              isShowingNumbers = !isShowingNumbers;
+              renderParkingBays();
+            });
+            carBayEl.appendChild(carWrap);
+          }
+
+          mission02Page.appendChild(parkingLot);
+
+          const formWrap = document.createElement('div');
+          formWrap.id = 'm02-code-form';
+          Object.assign(formWrap.style, {
+            marginTop: '72px',
+            display: 'flex',
+            visibility: 'hidden',
+            pointerEvents: 'none',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '12px',
+            width: '100%',
+            maxWidth: '240px',
+            minHeight: '132px'
+          });
+
+          const codeInput = document.createElement('input');
+          codeInput.id = 'm02-code-input';
+          codeInput.type = 'text';
+          codeInput.setAttribute('inputmode', 'numeric');
+          codeInput.placeholder = 'コード入力';
+          codeInput.maxLength = 8;
+          Object.assign(codeInput.style, {
+            width: '100%',
+            height: '44px',
+            backgroundColor: '#ffffff',
+            border: '2px solid #38bdf8',
+            borderRadius: '8px',
+            color: '#111111',
+            fontFamily: "'Noto Sans JP', sans-serif",
+            fontSize: '22px',
+            fontWeight: '400',
+            textAlign: 'center',
+            letterSpacing: '0.12em',
+            outline: 'none'
+          });
+
+          const submitBtn = document.createElement('button');
+          submitBtn.id = 'm02-code-submit';
+          submitBtn.type = 'button';
+          submitBtn.textContent = '送 信';
+          Object.assign(submitBtn.style, {
+            width: '100%',
+            height: '42px',
+            backgroundColor: '#38bdf8',
+            border: '1px solid #7dd3fc',
+            borderRadius: '8px',
+            color: '#111111',
+            fontFamily: "'Noto Sans JP', sans-serif",
+            fontSize: '18px',
+            fontWeight: '400',
+            letterSpacing: '0.14em',
+            cursor: 'pointer',
+            boxShadow: '0 0 12px rgba(56, 189, 248, 0.35)'
+          });
+
+          const errorMsg = document.createElement('div');
+          errorMsg.id = 'm02-code-error';
+          Object.assign(errorMsg.style, {
+            fontSize: '12px',
+            fontWeight: '700',
+            color: '#e60012',
+            textAlign: 'center',
+            minHeight: '18px',
+            lineHeight: '1.4',
+            visibility: 'hidden'
+          });
+          errorMsg.textContent = 'コードが違うようだ。感覚を研ぎ澄ませ！';
+
+          const clearBox = document.createElement('div');
+          clearBox.id = 'm02-clear-box';
+          Object.assign(clearBox.style, {
+            marginTop: '14px',
+            width: '88%',
+            maxWidth: '310px',
+            padding: '16px 18px',
+            backgroundColor: '#0a0a0a',
+            border: '1px solid #e60012',
+            borderRadius: '10px',
+            color: '#e60012',
+            textAlign: 'center',
+            boxShadow: '0 0 22px rgba(230, 0, 18, 0.35)',
+            visibility: 'hidden',
+            pointerEvents: 'none'
+          });
+          clearBox.innerHTML = '<div style="font-size:18px;font-weight:900;letter-spacing:0.14em;margin-bottom:6px;">MISSION 02 CLEAR</div><div style="font-size:12px;color:#f3f4f6;line-height:1.5;">MISSION 03 が解放されました。</div>';
+
+          submitBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (clearedMissions[2]) return;
+            const normalized = codeInput.value.trim().replace(/[０-９]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+            if (normalized === '90') {
+              clearedMissions[2] = true;
+              playSFX('success');
+              errorMsg.style.visibility = 'hidden';
+              codeInput.style.borderColor = '#38bdf8';
+              codeInput.disabled = true;
+              submitBtn.disabled = true;
+              submitBtn.style.opacity = '0.5';
+              clearBox.style.visibility = 'visible';
+              clearBox.style.pointerEvents = 'auto';
+            } else {
+              playSFX('error');
+              errorMsg.style.visibility = 'visible';
+              codeInput.style.borderColor = '#e60012';
+              setTimeout(() => {
+                if (!clearedMissions[2]) codeInput.style.borderColor = '#38bdf8';
+              }, 600);
             }
+          });
 
-            if (pick2 === null || m02Deck[pick2].matched || m02Deck[pick2].flipped) {
-              const rest = available.filter((i) => i !== pick1 && !m02Deck[i].matched && !m02Deck[i].flipped);
-              pick2 = rest[Math.floor(Math.random() * rest.length)];
+          formWrap.appendChild(codeInput);
+          formWrap.appendChild(submitBtn);
+          formWrap.appendChild(errorMsg);
+          mission02Page.appendChild(formWrap);
+          mission02Page.appendChild(clearBox);
+
+          m01IntroCloseBtn.addEventListener('click', () => {
+            if (mission02Page.classList.contains('active')) {
+              formWrap.style.visibility = 'visible';
+              formWrap.style.pointerEvents = 'auto';
             }
-
-            if (pick2 !== undefined && pick2 !== null) {
-              handleM02CardFlip(pick2);
-            }
-          }, 650);
-        }, 750);
-      }
-
-      function finishMission02() {
-        const youScore = m02Players[0].score;
-        const maxOtherScore = Math.max(m02Players[1].score, m02Players[2].score, m02Players[3].score);
-        const isTopClear = youScore > maxOtherScore;
-
-        const sorted = [...m02Players].sort((a, b) => b.score - a.score);
-        m02ResultScores.innerHTML = sorted
-          .map(
-            (p, rank) => `
-              <div class="m02-score-row ${p.isHuman ? 'highlight' : ''}">
-                <span>${rank + 1}位：${p.name}</span>
-                <span>${p.score}枚</span>
-              </div>
-            `
-          )
-          .join('');
-
-        if (isTopClear) {
-          clearedMissions[2] = true;
-          playSFX('success');
-          m02ResultTitle.textContent = 'MISSION 02 CLEAR';
-          m02ResultSub.textContent = 'オープンした枚数が単独1位です！MISSION 03 が解放されました。';
-          m02ResultActionBtn.textContent = 'MISSION LIST へ';
-          m02ResultActionBtn.onclick = () => {
-            openMissionListPage(previousPageBeforeMissionList);
-          };
-        } else {
-          playSFX('error');
-          m02ResultTitle.textContent = 'MISSION FAILED';
-          m02ResultSub.textContent = '単独1位になれませんでした。もう一度挑戦してください。';
-          m02ResultActionBtn.textContent = '再挑戦する';
-          m02ResultActionBtn.onclick = () => {
-            initMission02();
-          };
+          });
         }
 
-        m02ResultOverlay.classList.add('visible');
+        const existingForm = document.getElementById('m02-code-form');
+        const existingInput = document.getElementById('m02-code-input');
+        const existingClear = document.getElementById('m02-clear-box');
+        const existingError = document.getElementById('m02-code-error');
+
+        if (clearedMissions[2]) {
+          m01IntroBox.classList.remove('active');
+          if (existingForm) {
+            existingForm.style.visibility = 'visible';
+            existingForm.style.pointerEvents = 'auto';
+          }
+          if (existingError) existingError.style.visibility = 'hidden';
+          if (existingClear) {
+            existingClear.style.visibility = 'visible';
+            existingClear.style.pointerEvents = 'auto';
+          }
+          return;
+        }
+
+        if (existingInput) {
+          existingInput.value = '';
+          existingInput.placeholder = 'コード入力';
+          existingInput.style.backgroundColor = '#ffffff';
+        }
+        if (existingForm) {
+          existingForm.style.visibility = 'hidden';
+          existingForm.style.pointerEvents = 'none';
+        }
+        if (existingError) existingError.style.visibility = 'hidden';
+        if (existingClear) {
+          existingClear.style.visibility = 'hidden';
+          existingClear.style.pointerEvents = 'none';
+        }
+
+        setupIntroMessages([
+          'ここでは動物的直感力が必要だ。',
+          'ピンときた感覚を大事にして...',
+          '隠されたコードを発見せよ！'
+        ]);
       }
 
       m02BackBtn.addEventListener('click', () => {
         openMissionListPage(previousPageBeforeMissionList);
-      });
-
-      m02PauseBtn.addEventListener('click', () => {
-        playSFX('tile');
-        pauseM02Game();
-      });
-
-      m02ResumeBtn.addEventListener('click', () => {
-        playSFX('tile');
-        resumeM02Game();
-      });
-
-      m02RestartBtn.addEventListener('click', () => {
-        playSFX('tile');
-        initMission02();
       });
 
       // =========================================================================

@@ -1063,6 +1063,23 @@
       font-weight: 400;
       opacity: 1;
     }
+
+    @keyframes m02ErrorBlink {
+      0%, 100% {
+        color: #e60012;
+        opacity: 1;
+      }
+      50% {
+        color: #e60012;
+        opacity: 0.15;
+      }
+    }
+
+    #m02-code-input.m02-input-error {
+      color: #e60012 !important;
+      border-color: #e60012 !important;
+      animation: m02ErrorBlink 0.45s ease-in-out 4;
+    }
   </style>
 </head>
 <body>
@@ -3243,8 +3260,41 @@
       // =========================================================================
       // 10. MISSION 02 ページ（初期ベース状態）
       // =========================================================================
+      let m02ErrorTypewriterTimerId = null;
+
+      function stopM02ErrorTypewriter() {
+        if (m02ErrorTypewriterTimerId) {
+          clearInterval(m02ErrorTypewriterTimerId);
+          m02ErrorTypewriterTimerId = null;
+        }
+        const errEl = document.getElementById('m02-code-error');
+        if (errEl) {
+          errEl.classList.remove('typewriter-cursor');
+        }
+      }
+
+      function runM02ErrorTypewriter(targetEl, fullText, speedMs = 95) {
+        stopM02ErrorTypewriter();
+        targetEl.textContent = '';
+        targetEl.style.visibility = 'visible';
+        targetEl.classList.add('typewriter-cursor');
+        let index = 0;
+
+        m02ErrorTypewriterTimerId = setInterval(() => {
+          if (index < fullText.length) {
+            targetEl.textContent += fullText.charAt(index);
+            index++;
+          } else {
+            clearInterval(m02ErrorTypewriterTimerId);
+            m02ErrorTypewriterTimerId = null;
+            targetEl.classList.remove('typewriter-cursor');
+          }
+        }, speedMs);
+      }
+
       function stopM02Timers() {
         stopM01IntroTimer();
+        stopM02ErrorTypewriter();
       }
 
       function initMission02() {
@@ -3302,6 +3352,7 @@
           };
 
           let isShowingNumbers = false;
+          let isCarTapEnabled = false;
 
           function renderParkingBays() {
             Object.entries(bayTilePairs).forEach(([bayIdxStr, pairIds]) => {
@@ -3326,7 +3377,7 @@
                 });
                 const labelText = bayNumberLabels[bayIdxStr] || '';
                 if (labelText === '16') {
-                  numEl.innerHTML = `<svg width="11" height="22" viewBox="0 0 11 22" style="display:inline-block;margin-right:1px;filter:drop-shadow(0 0 6px rgba(255,255,255,0.35));" aria-hidden="true"><rect x="3.5" y="2.5" width="4" height="17" rx="1" fill="#ffffff"/></svg><span>6</span>`;
+                  numEl.innerHTML = `<svg width="11" height="22" viewBox="0 0 11 22" style="display:inline-block;margin-right:1.5px;filter:drop-shadow(0 0 6px rgba(255,255,255,0.35));" aria-hidden="true"><rect x="3.5" y="3.5" width="4.2" height="16.2" rx="1" fill="#ffffff"/></svg><span style="line-height:1;">6</span>`;
                 } else {
                   numEl.textContent = labelText;
                 }
@@ -3355,6 +3406,15 @@
               });
             });
           }
+
+          parkingLot._resetToTiles = () => {
+            isShowingNumbers = false;
+            isCarTapEnabled = false;
+            renderParkingBays();
+          };
+          parkingLot._enableCarTap = () => {
+            isCarTapEnabled = true;
+          };
 
           renderParkingBays();
 
@@ -3404,7 +3464,7 @@
             `;
             carWrap.addEventListener('click', (e) => {
               e.stopPropagation();
-              if (m01IntroBox.classList.contains('active')) return;
+              if (!isCarTapEnabled || m01IntroBox.classList.contains('active')) return;
               playSFX('tile');
               isShowingNumbers = !isShowingNumbers;
               renderParkingBays();
@@ -3432,7 +3492,10 @@
           const codeInput = document.createElement('input');
           codeInput.id = 'm02-code-input';
           codeInput.type = 'text';
-          codeInput.setAttribute('inputmode', 'numeric');
+          codeInput.setAttribute('inputmode', 'text');
+          codeInput.setAttribute('autocapitalize', 'off');
+          codeInput.setAttribute('autocorrect', 'off');
+          codeInput.setAttribute('spellcheck', 'false');
           codeInput.placeholder = 'コード入力';
           codeInput.maxLength = 8;
           Object.assign(codeInput.style, {
@@ -3480,7 +3543,7 @@
             lineHeight: '1.4',
             visibility: 'hidden'
           });
-          errorMsg.textContent = 'コードが違うようだ。感覚を研ぎ澄ませ！';
+          errorMsg.textContent = '';
 
           const clearBox = document.createElement('div');
           clearBox.id = 'm02-clear-box';
@@ -3500,14 +3563,24 @@
           });
           clearBox.innerHTML = '<div style="font-size:18px;font-weight:900;letter-spacing:0.14em;margin-bottom:6px;">MISSION 02 CLEAR</div><div style="font-size:12px;color:#f3f4f6;line-height:1.5;">MISSION 03 が解放されました。</div>';
 
+          codeInput.addEventListener('input', () => {
+            codeInput.classList.remove('m02-input-error');
+            codeInput.style.color = '#111111';
+            codeInput.style.borderColor = '#38bdf8';
+          });
+
           submitBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             if (clearedMissions[2]) return;
             const normalized = codeInput.value.trim().replace(/[０-９]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
-            if (normalized === '90') {
+            if (normalized === '87') {
               clearedMissions[2] = true;
+              stopM02ErrorTypewriter();
               playSFX('success');
               errorMsg.style.visibility = 'hidden';
+              errorMsg.textContent = '';
+              codeInput.classList.remove('m02-input-error');
+              codeInput.style.color = '#111111';
               codeInput.style.borderColor = '#38bdf8';
               codeInput.disabled = true;
               submitBtn.disabled = true;
@@ -3516,11 +3589,10 @@
               clearBox.style.pointerEvents = 'auto';
             } else {
               playSFX('error');
-              errorMsg.style.visibility = 'visible';
-              codeInput.style.borderColor = '#e60012';
-              setTimeout(() => {
-                if (!clearedMissions[2]) codeInput.style.borderColor = '#38bdf8';
-              }, 600);
+              codeInput.classList.remove('m02-input-error');
+              void codeInput.offsetWidth;
+              codeInput.classList.add('m02-input-error');
+              runM02ErrorTypewriter(errorMsg, 'コードが違うようだ。感覚を研ぎ澄ませ！', 95);
             }
           });
 
@@ -3532,6 +3604,9 @@
 
           m01IntroCloseBtn.addEventListener('click', () => {
             if (mission02Page.classList.contains('active')) {
+              if (typeof parkingLot._enableCarTap === 'function') {
+                parkingLot._enableCarTap();
+              }
               formWrap.style.visibility = 'visible';
               formWrap.style.pointerEvents = 'auto';
             }
@@ -3545,11 +3620,17 @@
 
         if (clearedMissions[2]) {
           m01IntroBox.classList.remove('active');
+          if (typeof parkingLot._enableCarTap === 'function') {
+            parkingLot._enableCarTap();
+          }
           if (existingForm) {
             existingForm.style.visibility = 'visible';
             existingForm.style.pointerEvents = 'auto';
           }
-          if (existingError) existingError.style.visibility = 'hidden';
+          if (existingError) {
+            existingError.style.visibility = 'hidden';
+            existingError.textContent = '';
+          }
           if (existingClear) {
             existingClear.style.visibility = 'visible';
             existingClear.style.pointerEvents = 'auto';
@@ -3557,16 +3638,25 @@
           return;
         }
 
+        if (typeof parkingLot._resetToTiles === 'function') {
+          parkingLot._resetToTiles();
+        }
         if (existingInput) {
           existingInput.value = '';
           existingInput.placeholder = 'コード入力';
+          existingInput.classList.remove('m02-input-error');
+          existingInput.style.color = '#111111';
+          existingInput.style.borderColor = '#38bdf8';
           existingInput.style.backgroundColor = '#ffffff';
         }
         if (existingForm) {
           existingForm.style.visibility = 'hidden';
           existingForm.style.pointerEvents = 'none';
         }
-        if (existingError) existingError.style.visibility = 'hidden';
+        if (existingError) {
+          existingError.style.visibility = 'hidden';
+          existingError.textContent = '';
+        }
         if (existingClear) {
           existingClear.style.visibility = 'hidden';
           existingClear.style.pointerEvents = 'none';

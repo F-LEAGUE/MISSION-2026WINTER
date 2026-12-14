@@ -124,6 +124,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
+      margin-top: -54px;
       transform: scale(1);
       transform-origin: center center;
       will-change: transform;
@@ -242,6 +243,43 @@
       align-items: center;
       justify-content: center;
       padding: 60px 20px 32px;
+    }
+
+    /* 隠しページ導入メッセージ（サイコロの上側・青白い炎色） */
+    #secret-intro-msg {
+      margin-top: -36px;
+      margin-bottom: 54px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #d8f5ff;
+      text-shadow:
+        0 0 8px rgba(135, 220, 255, 0.95),
+        0 0 18px rgba(56, 189, 248, 0.8),
+        0 0 32px rgba(14, 116, 230, 0.6);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    @keyframes secretBlueFlameMsg {
+      0% {
+        opacity: 0;
+      }
+      40% {
+        opacity: 1;
+      }
+      60% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    #secret-intro-msg.play {
+      animation: secretBlueFlameMsg 5s ease-in-out forwards;
     }
 
     /* 3Dサイコロエリア */
@@ -380,7 +418,7 @@
       transform: translateY(1px) scale(0.96);
     }
 
-    /* 案内メッセージボックス（閉じるボタン付き） */
+    /* 案内メッセージボックス（閉じるボタンなし・左右均等パディング） */
     #tile-message-box {
       position: relative;
       width: 88%;
@@ -388,11 +426,12 @@
       background: rgba(8, 18, 34, 0.88);
       border: 1px solid rgba(110, 200, 255, 0.55);
       border-radius: 10px;
-      padding: 14px 36px 14px 16px;
+      padding: 14px 16px;
       color: #e6f4ff;
       font-size: 13px;
       font-weight: 700;
       line-height: 1.55;
+      letter-spacing: normal;
       text-align: center;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 16px rgba(60, 165, 255, 0.25);
       backdrop-filter: blur(4px);
@@ -403,41 +442,29 @@
     }
 
     #close-msg-btn {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 1px solid rgba(160, 215, 255, 0.45);
-      background: rgba(255, 255, 255, 0.08);
-      color: #ffffff;
-      font-size: 14px;
-      line-height: 1;
+      display: none;
+    }
+
+    /* 不正解時のフィードバック表示（赤色文字・ガイドメッセージと完全に同じ文字サイズ・字間・高さ固定） */
+    #secret-feedback {
+      margin-top: 12px;
+      width: 96%;
+      max-width: 360px;
+      min-height: 36px;
+      padding: 8px 6px;
+      background-color: #000000;
+      border-radius: 6px;
+      font-family: 'Noto Sans JP', "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.55;
+      letter-spacing: normal;
+      color: #e60012;
+      text-align: center;
+      white-space: nowrap;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      transition: background 0.2s ease;
-    }
-
-    #close-msg-btn:hover {
-      background: rgba(255, 255, 255, 0.2);
-    }
-
-    /* 不正解時のフィードバック表示（黒背景・赤色文字） */
-    #secret-feedback {
-      margin-top: 12px;
-      max-width: 96%;
-      padding: 8px 12px;
-      background-color: #000000;
-      border-radius: 6px;
-      font-size: clamp(12px, 3.3vw, 13.5px);
-      font-weight: 700;
-      line-height: 1.5;
-      color: #e60012;
-      letter-spacing: -0.01em;
-      text-align: center;
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.25s ease;
@@ -818,7 +845,8 @@
 
     #m01-intro-close-btn {
       position: absolute;
-      top: 8px;
+      top: 50%;
+      transform: translateY(-50%);
       right: 8px;
       width: 24px;
       height: 24px;
@@ -1079,7 +1107,7 @@
     #m02-code-input.m02-input-error {
       color: #e60012 !important;
       border-color: #e60012 !important;
-      animation: m02ErrorBlink 0.45s ease-in-out 4;
+      animation: m02ErrorBlink 0.45s ease-in-out 3;
     }
 
     /* ================= MISSION 03 ページ ================= */
@@ -1090,8 +1118,8 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      padding: 64px 24px 32px;
-      justify-content: center;
+      padding: 58px 20px 20px;
+      justify-content: flex-start;
     }
 
     #mission03-page.active {
@@ -1130,8 +1158,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
-      margin-top: -12px;
+      gap: 11px;
+      margin-top: 4px;
       visibility: hidden;
       pointer-events: none;
     }
@@ -1146,11 +1174,11 @@
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid rgba(56, 189, 248, 0.5);
       border-radius: 10px;
-      padding: 13px 14px;
+      padding: 11px 13px;
       color: #f8fafc;
       font-size: 14.5px;
       font-weight: 700;
-      line-height: 1.65;
+      line-height: 1.6;
       text-align: left;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
     }
@@ -1160,17 +1188,22 @@
       background: #0a0a0a;
       border: 1.5px solid #38bdf8;
       border-radius: 10px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
+      align-items: center;
       justify-content: center;
-      gap: 8px;
       box-shadow: 0 0 16px rgba(56, 189, 248, 0.2);
     }
 
+    .m03-formula-inner {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
     .m03-formula-row {
-      width: 100%;
       display: flex;
       flex-wrap: nowrap;
       align-items: center;
@@ -1223,9 +1256,6 @@
     }
 
     .m03-slot-btn.edge-slot {
-      min-width: 22px;
-      height: 28px;
-      font-size: 13px;
       opacity: 0.78;
     }
 
@@ -1238,11 +1268,11 @@
       width: 100%;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      gap: 7px;
     }
 
     .m03-op-btn {
-      height: 40px;
+      height: 38px;
       background: #111827;
       border: 1px solid #38bdf8;
       border-radius: 8px;
@@ -1260,6 +1290,11 @@
       background: rgba(56, 189, 248, 0.28);
     }
 
+    .m03-op-btn.op-concat {
+      font-weight: 400;
+      font-size: 14.5px;
+    }
+
     .m03-op-btn.action-clear {
       border-color: #94a3b8;
       color: #cbd5e1;
@@ -1274,7 +1309,7 @@
 
     .m03-submit-btn {
       flex: 1;
-      height: 42px;
+      height: 40px;
       background-color: #38bdf8;
       border: 1px solid #7dd3fc;
       border-radius: 8px;
@@ -1289,7 +1324,7 @@
 
     .m03-reset-btn {
       width: 88px;
-      height: 42px;
+      height: 40px;
       background-color: #1e293b;
       border: 1px solid #64748b;
       border-radius: 8px;
@@ -1305,32 +1340,50 @@
       background: rgba(15, 23, 42, 0.92);
       border: 1.5px solid #facc15;
       border-radius: 10px;
-      padding: 10px 12px;
-      display: none;
+      padding: 10px 14px;
+      display: flex;
       flex-direction: column;
       align-items: center;
       gap: 8px;
       box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
+      visibility: hidden;
+      pointer-events: none;
     }
 
     #m03-confirm-box.visible {
-      display: flex;
+      visibility: visible;
+      pointer-events: auto;
     }
 
     .m03-confirm-label {
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 900;
       color: #facc15;
       letter-spacing: 0.08em;
     }
 
     #m03-confirm-expr {
-      font-size: 17px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .m03-confirm-inner {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .m03-confirm-row {
+      font-size: 18px;
       font-weight: 900;
       color: #ffffff;
-      letter-spacing: 0.04em;
-      word-break: break-all;
-      text-align: center;
+      letter-spacing: 0.05em;
+      line-height: 1.35;
+      white-space: nowrap;
     }
 
     .m03-judge-btn {
@@ -1352,19 +1405,36 @@
       transform: scale(0.98);
     }
 
-    #m03-feedback {
-      min-height: 20px;
-      font-size: 12.5px;
+    .m03-error-msg {
+      width: 100%;
+      font-size: 13px;
       font-weight: 700;
       color: #e60012;
       text-align: center;
-      line-height: 1.4;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .m03-error-msg.visible {
+      display: block;
+    }
+
+    #m03-judge-error {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 20px;
+      visibility: hidden;
+    }
+
+    #m03-judge-error.visible {
+      visibility: visible;
     }
 
     #m03-clear-box {
       width: 92%;
       max-width: 310px;
-      padding: 14px 16px;
+      padding: 12px 16px;
       background-color: #0a0a0a;
       border: 1px solid #e60012;
       border-radius: 10px;
@@ -1410,7 +1480,7 @@
       <!-- 画面中央：タイトル＆サブタイトル -->
       <div id="title-wrapper">
         <h1 id="main-title">F-LEAGUE</h1>
-        <p id="sub-title">MISSION</p>
+        <p id="sub-title">PRESENTS</p>
       </div>
 
       <!-- 60秒経過後に画面下部中央に表示するスワイプヒント記号 -->
@@ -1435,6 +1505,9 @@
 
       <!-- 隠しページ中央コンテンツ -->
       <div id="secret-content">
+        <!-- サイコロの上側に表示する導入メッセージ -->
+        <p id="secret-intro-msg" aria-live="polite">ここから冒険がはじまる...</p>
+
         <!-- 3Dサイコロ 2個 -->
         <div id="dice-area" role="button" tabindex="0" aria-label="サイコロを振る">
           <!-- 左のサイコロ -->
@@ -1636,7 +1709,7 @@
 
     <!-- MISSION 01 導入メッセージボックス（3Dステージの影響を受けない最前面オーバーレイ） -->
     <div id="m01-intro-box" role="dialog" aria-live="polite">
-      <p id="m01-intro-text">これから冒険がはじまる...</p>
+      <p id="m01-intro-text">ここでは素早い動きが必要だ...</p>
       <button type="button" id="m01-intro-next-btn" aria-label="次へ">▼</button>
       <button type="button" id="m01-intro-close-btn" class="hidden" aria-label="メッセージを閉じる">×</button>
     </div>
@@ -1708,6 +1781,7 @@
       const topBgmAudio = document.getElementById('top-bgm-audio');
 
       const backToTopBtn = document.getElementById('back-to-top-btn');
+      const secretIntroMsg = document.getElementById('secret-intro-msg');
       const diceArea = document.getElementById('dice-area');
       const dice1El = document.getElementById('dice-1');
       const dice2El = document.getElementById('dice-2');
@@ -2167,7 +2241,7 @@
       }
 
       function startSubTitleSequence() {
-        const word = 'MISSION';
+        const word = 'PRESENTS';
         subTitleEl.innerHTML = word
           .split('')
           .map((ch) => `<span class="sub-char">${ch}</span>`)
@@ -2842,6 +2916,11 @@
         tileMessageText.textContent = '';
         secretFeedback.classList.remove('show');
         secretFeedback.textContent = '';
+        if (secretIntroMsg) {
+          secretIntroMsg.classList.remove('play');
+          void secretIntroMsg.offsetWidth;
+          secretIntroMsg.classList.add('play');
+        }
         startDiceIdleAnimation();
       }
 
@@ -2940,13 +3019,13 @@
             }, 350);
           } else {
             playSFX('error');
+            if (feedbackTypewriterTimerId) {
+              clearInterval(feedbackTypewriterTimerId);
+              feedbackTypewriterTimerId = null;
+            }
+            secretFeedback.classList.remove('typewriter-cursor');
+            secretFeedback.textContent = `｢${chosenWind}｣は違うようだ。振り直すこともできるが･･･。`;
             secretFeedback.classList.add('show');
-            runTypewriter(
-              secretFeedback,
-              `｢${chosenWind}｣は違うようだ。振り直すこともできるが･･･。`,
-              false,
-              150
-            );
           }
         });
       });
@@ -3201,21 +3280,10 @@
         }
       }
 
-      function setupM01IntroBox() {
-        stopM01IntroTimer();
-        m01IntroStep = 0;
-        m01IntroBox.classList.add('active');
-        m01IntroNextBtn.classList.add('hidden');
-        m01IntroCloseBtn.classList.add('hidden');
-        runM01Typewriter(m01IntroText, 'これから冒険がはじまる...', 147, () => {
-          m01IntroNextBtn.classList.remove('hidden');
-        });
-      }
-
       let m01IntroStep = 0;
       let activeIntroMessages = [
-        'これから冒険がはじまる...',
-        'だが焦りは禁物だ。',
+        'ここでは素早い動きが必要だ...',
+        'だが焦ってはいけない。',
         'いつもの手順で進めてくれ！'
       ];
 
@@ -3237,8 +3305,8 @@
 
       function setupM01IntroBox() {
         setupIntroMessages([
-          'これから冒険がはじまる...',
-          'だが焦りは禁物だ。',
+          'ここでは素早い動きが必要だ...',
+          'だが焦ってはいけない。',
           'いつもの手順で進めてくれ！'
         ]);
       }
@@ -3856,12 +3924,15 @@
           const errorMsg = document.createElement('div');
           errorMsg.id = 'm02-code-error';
           Object.assign(errorMsg.style, {
-            fontSize: '12px',
+            fontSize: '13px',
             fontWeight: '700',
             color: '#e60012',
             textAlign: 'center',
             minHeight: '18px',
             lineHeight: '1.4',
+            whiteSpace: 'nowrap',
+            width: 'max-content',
+            alignSelf: 'center',
             visibility: 'hidden'
           });
           errorMsg.textContent = '';
@@ -3913,7 +3984,9 @@
               codeInput.classList.remove('m02-input-error');
               void codeInput.offsetWidth;
               codeInput.classList.add('m02-input-error');
-              runM02ErrorTypewriter(errorMsg, 'コードが違うようだ。感覚を研ぎ澄ませ！', 95);
+              stopM02ErrorTypewriter();
+              errorMsg.textContent = 'コードが違うようだ。感覚を研ぎ澄ませ！';
+              errorMsg.style.visibility = 'visible';
             }
           });
 
@@ -3997,34 +4070,6 @@
       // =========================================================================
       // 11. MISSION 03 ページ
       // =========================================================================
-      let m03ErrorTimerId = null;
-
-      function stopM03ErrorTimer() {
-        if (m03ErrorTimerId) {
-          clearInterval(m03ErrorTimerId);
-          m03ErrorTimerId = null;
-        }
-        const fbEl = document.getElementById('m03-feedback');
-        if (fbEl) fbEl.classList.remove('typewriter-cursor');
-      }
-
-      function runM03ErrorTypewriter(targetEl, fullText, speedMs = 85) {
-        stopM03ErrorTimer();
-        targetEl.textContent = '';
-        targetEl.classList.add('typewriter-cursor');
-        let idx = 0;
-        m03ErrorTimerId = setInterval(() => {
-          if (idx < fullText.length) {
-            targetEl.textContent += fullText.charAt(idx);
-            idx++;
-          } else {
-            clearInterval(m03ErrorTimerId);
-            m03ErrorTimerId = null;
-            targetEl.classList.remove('typewriter-cursor');
-          }
-        }, speedMs);
-      }
-
       function evaluateKomachiSlots(slots) {
         // slots[0]: 1の前の括弧用, slots[1..8]: 1〜9の間, slots[9]: 9の後の括弧用
         const opMap = { '＋': '+', '－': '-', '×': '*', '÷': '/' };
@@ -4033,10 +4078,10 @@
         for (let i = 0; i <= 9; i++) {
           const tokens = slots[i] || [];
           if (i >= 1 && i <= 8 && tokens.length === 0) {
-            return { ok: false, reason: 'すべての□に記号または「連結」を選択してください。' };
+            return { ok: false, reason: 'すべての□に記号または「連 結」を選択してください。' };
           }
           tokens.forEach((tk) => {
-            if (tk === '連結') {
+            if (tk === '連 結') {
               // 数字連結のため何も挟まない
             } else if (opMap[tk]) {
               expr += opMap[tk];
@@ -4072,29 +4117,49 @@
         }
       }
 
-      function buildKomachiPreviewText(slots) {
-        let displayExpr = '';
-        for (let i = 0; i <= 9; i++) {
-          const tokens = slots[i] || [];
+      function buildKomachiPreviewRows(slots) {
+        function formatSlot(idx) {
+          const tokens = slots[idx] || [];
+          let seg = '';
           tokens.forEach((tk) => {
-            if (tk === '連結') {
+            if (tk === '連 結') {
               // 数字を連結
             } else if (tk === '(' || tk === ')') {
-              displayExpr += tk;
+              seg += tk;
             } else {
-              displayExpr += ` ${tk} `;
+              seg += ` ${tk} `;
             }
           });
+          return seg;
+        }
+
+        const row1Prefix = formatSlot(0).trim();
+        let row1Body = '1';
+        for (let i = 1; i <= 4; i++) {
+          row1Body += formatSlot(i) + String(i + 1);
+        }
+
+        const row2Prefix = formatSlot(5).trim();
+        let row2Body = '6';
+        for (let i = 6; i <= 9; i++) {
+          row2Body += formatSlot(i);
           if (i < 9) {
-            displayExpr += String(i + 1);
+            row2Body += String(i + 1);
           }
         }
-        return `${displayExpr.trim()} = 100`;
+        row2Body += ' = 100';
+
+        const row1 = `${row1Prefix ? row1Prefix + ' ' : ''}${row1Body}`;
+        const row2 = `${row2Prefix ? row2Prefix + ' ' : ''}${row2Body}`;
+
+        return {
+          row1,
+          row2
+        };
       }
 
       function initMission03() {
         stopM01IntroTimer();
-        stopM03ErrorTimer();
 
         let puzzleArea = document.getElementById('m03-puzzle-area');
         if (!puzzleArea) {
@@ -4103,24 +4168,57 @@
 
           // 10個のスロット配列（0: 1の前, 1〜8: 数字1〜9の間, 9: 9の後ろ）
           const slots = Array.from({ length: 10 }, () => []);
-          let selectedSlotIdx = 1;
+          let selectedSlotIdx = -1;
 
           const problemBox = document.createElement('div');
           problemBox.className = 'm03-problem-box';
-          problemBox.innerHTML = '【問題】1から9までの数字を順番通りにならべ、数字の間に「四則演算記号・括弧・無記入（数字の連結）」を入れて、答えを「100」にしてください。';
+          problemBox.innerHTML = '【問題】1から9までの数字を順番通りにならべ、数字の間に「四則演算記号・括弧・連結（数字の連結）」を入れて、答えを「100」にしてください。<br><span style="display:inline-block;margin-top:4px;font-size:12.5px;color:#bae6fd;">※連結の例：1 と 2 の間に「連 結」を入れると「12」になります。</span>';
 
           const formulaBoard = document.createElement('div');
           formulaBoard.className = 'm03-formula-board';
+
+          const formulaInner = document.createElement('div');
+          formulaInner.className = 'm03-formula-inner';
 
           // 1段目（( ) 1 □ 2 □ 3 □ 4 □ 5）と2段目（□ 6 □ 7 □ 8 □ 9 ( ) = 100）
           const formulaRow1 = document.createElement('div');
           formulaRow1.className = 'm03-formula-row';
           const formulaRow2 = document.createElement('div');
           formulaRow2.className = 'm03-formula-row';
-          formulaBoard.appendChild(formulaRow1);
-          formulaBoard.appendChild(formulaRow2);
+          formulaInner.appendChild(formulaRow1);
+          formulaInner.appendChild(formulaRow2);
+          formulaBoard.appendChild(formulaInner);
 
           const slotButtons = [];
+
+          const setErrorEl = document.createElement('div');
+          setErrorEl.id = 'm03-set-error';
+          setErrorEl.className = 'm03-error-msg';
+
+          const judgeErrorEl = document.createElement('div');
+          judgeErrorEl.id = 'm03-judge-error';
+          judgeErrorEl.className = 'm03-error-msg';
+
+          function clearAllErrors() {
+            setErrorEl.textContent = '';
+            setErrorEl.classList.remove('visible');
+            judgeErrorEl.textContent = '';
+            judgeErrorEl.classList.remove('visible');
+          }
+
+          function showSetError(msg) {
+            judgeErrorEl.textContent = '';
+            judgeErrorEl.classList.remove('visible');
+            setErrorEl.textContent = msg;
+            setErrorEl.classList.add('visible');
+          }
+
+          function showJudgeError(msg) {
+            setErrorEl.textContent = '';
+            setErrorEl.classList.remove('visible');
+            judgeErrorEl.textContent = msg;
+            judgeErrorEl.classList.add('visible');
+          }
 
           function hideConfirmBox() {
             const cBox = document.getElementById('m03-confirm-box');
@@ -4183,7 +4281,7 @@
             { label: '÷', val: '÷' },
             { label: '(', val: '(' },
             { label: ')', val: ')' },
-            { label: '連結', val: '連結' },
+            { label: '連 結', val: '連 結', isConcat: true },
             { label: '1文字消', val: 'DEL', isClear: true }
           ];
 
@@ -4193,15 +4291,17 @@
           paletteItems.forEach((item) => {
             const opBtn = document.createElement('button');
             opBtn.type = 'button';
-            opBtn.className = 'm03-op-btn' + (item.isClear ? ' action-clear' : '');
+            opBtn.className = 'm03-op-btn' + (item.isClear ? ' action-clear' : '') + (item.isConcat ? ' op-concat' : '');
             opBtn.textContent = item.label;
             opBtn.addEventListener('click', (e) => {
               e.stopPropagation();
               if (clearedMissions[3]) return;
+              if (selectedSlotIdx < 0) {
+                selectedSlotIdx = 1;
+              }
               playSFX('tile');
               hideConfirmBox();
-              stopM03ErrorTimer();
-              feedbackEl.textContent = '';
+              clearAllErrors();
               const curArr = slots[selectedSlotIdx];
 
               if (item.val === 'DEL') {
@@ -4221,11 +4321,11 @@
                 return;
               }
 
-              if (item.val === '連結') {
-                slots[selectedSlotIdx] = ['連結'];
+              if (item.val === '連 結') {
+                slots[selectedSlotIdx] = ['連 結'];
               } else if (arithmeticOps.includes(item.val)) {
                 // 四則演算記号は1つの□につき1つまで（すでにある場合は置き換え）
-                const base = curArr.filter((v) => v !== '連結');
+                const base = curArr.filter((v) => v !== '連 結');
                 const existingOpIdx = base.findIndex((v) => arithmeticOps.includes(v));
                 if (existingOpIdx !== -1) {
                   base[existingOpIdx] = item.val;
@@ -4235,7 +4335,7 @@
                 slots[selectedSlotIdx] = base;
               } else if (parenOps.includes(item.val)) {
                 // 括弧記号も1つの□につき1つまで（すでにある場合は置き換え）
-                const base = curArr.filter((v) => v !== '連結');
+                const base = curArr.filter((v) => v !== '連 結');
                 const existingParenIdx = base.findIndex((v) => parenOps.includes(v));
                 if (existingParenIdx !== -1) {
                   base[existingParenIdx] = item.val;
@@ -4272,6 +4372,21 @@
           const confirmExprEl = document.createElement('div');
           confirmExprEl.id = 'm03-confirm-expr';
 
+          const confirmInnerEl = document.createElement('div');
+          confirmInnerEl.className = 'm03-confirm-inner';
+
+          const confirmRow1El = document.createElement('div');
+          confirmRow1El.className = 'm03-confirm-row';
+          confirmRow1El.textContent = '1 2 3 4 5';
+
+          const confirmRow2El = document.createElement('div');
+          confirmRow2El.className = 'm03-confirm-row';
+          confirmRow2El.textContent = '6 7 8 9 = 100';
+
+          confirmInnerEl.appendChild(confirmRow1El);
+          confirmInnerEl.appendChild(confirmRow2El);
+          confirmExprEl.appendChild(confirmInnerEl);
+
           const judgeBtn = document.createElement('button');
           judgeBtn.type = 'button';
           judgeBtn.className = 'm03-judge-btn';
@@ -4280,9 +4395,7 @@
           confirmBox.appendChild(confirmLabel);
           confirmBox.appendChild(confirmExprEl);
           confirmBox.appendChild(judgeBtn);
-
-          const feedbackEl = document.createElement('div');
-          feedbackEl.id = 'm03-feedback';
+          confirmBox.appendChild(judgeErrorEl);
 
           const clearBox = document.createElement('div');
           clearBox.id = 'm03-clear-box';
@@ -4292,11 +4405,10 @@
             e.stopPropagation();
             if (clearedMissions[3]) return;
             playSFX('tile');
-            stopM03ErrorTimer();
+            clearAllErrors();
             hideConfirmBox();
-            feedbackEl.textContent = '';
             for (let i = 0; i < slots.length; i++) slots[i] = [];
-            selectedSlotIdx = 1;
+            selectedSlotIdx = -1;
             renderFormulaBoard();
           });
 
@@ -4309,27 +4421,27 @@
               if (!slots[i] || slots[i].length === 0) {
                 playSFX('error');
                 hideConfirmBox();
-                runM03ErrorTypewriter(feedbackEl, 'すべての□に記号または「連結」を選択してください。', 70);
+                showSetError('すべての□に記号または「連 結」を選択してください。');
                 return;
               }
             }
 
             playSFX('tile');
-            stopM03ErrorTimer();
-            feedbackEl.textContent = '';
-            confirmExprEl.textContent = buildKomachiPreviewText(slots);
+            clearAllErrors();
+            const rows = buildKomachiPreviewRows(slots);
+            confirmRow1El.textContent = rows.row1;
+            confirmRow2El.textContent = rows.row2;
             confirmBox.classList.add('visible');
           });
 
-          // 「判定」ボタン：セットされた数式を計算・検証
+          // 「判定」ボタン：セットされた数式を計算・検証し、エラーは「判定」ボタン直下に一括表示
           judgeBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             if (clearedMissions[3]) return;
             const res = evaluateKomachiSlots(slots);
             if (res.ok) {
               clearedMissions[3] = true;
-              stopM03ErrorTimer();
-              feedbackEl.textContent = '';
+              clearAllErrors();
               playSFX('success');
               submitBtn.disabled = true;
               submitBtn.style.opacity = '0.5';
@@ -4340,7 +4452,7 @@
               clearBox.classList.add('visible');
             } else {
               playSFX('error');
-              runM03ErrorTypewriter(feedbackEl, res.reason, 70);
+              showJudgeError(res.reason);
             }
           });
 
@@ -4351,15 +4463,15 @@
           puzzleArea.appendChild(formulaBoard);
           puzzleArea.appendChild(paletteGrid);
           puzzleArea.appendChild(submitRow);
+          puzzleArea.appendChild(setErrorEl);
           puzzleArea.appendChild(confirmBox);
-          puzzleArea.appendChild(feedbackEl);
           puzzleArea.appendChild(clearBox);
           mission03Page.appendChild(puzzleArea);
 
           puzzleArea._resetPuzzle = () => {
             for (let i = 0; i < slots.length; i++) slots[i] = [];
-            selectedSlotIdx = 1;
-            feedbackEl.textContent = '';
+            selectedSlotIdx = -1;
+            clearAllErrors();
             hideConfirmBox();
             clearBox.classList.remove('visible');
             submitBtn.disabled = false;
@@ -4401,7 +4513,6 @@
       }
 
       m03BackBtn.addEventListener('click', () => {
-        stopM03ErrorTimer();
         openMissionListPage(previousPageBeforeMissionList);
       });
 

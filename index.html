@@ -28,6 +28,7 @@
       justify-content: center;
     }
 
+    /* スマホ縦画面基準のアプリコンテナ（412 × 844 比率） */
     #phone-frame {
       position: relative;
       width: 100vw;
@@ -39,6 +40,7 @@
       box-shadow: 0 0 40px rgba(0, 0, 0, 0.95);
     }
 
+    /* 各ページの共通コンテナ */
     .page {
       position: absolute;
       inset: 0;
@@ -51,6 +53,7 @@
       transition: opacity 0.45s ease, transform 0.45s ease;
     }
 
+    /* ================= トップページ ================= */
     #top-page {
       background-color: #000000;
       color: #e60012;
@@ -59,6 +62,17 @@
       overscroll-behavior: none;
     }
 
+    #top-page.swiping {
+      transition: none;
+    }
+
+    #top-page.hidden-slide {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    /* 画面上部右側：リプレイボタンとスピーカーボタン（白色、16px × 16px） */
     #top-controls {
       position: absolute;
       top: 18px;
@@ -85,8 +99,13 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    .icon-btn:hover { opacity: 1; }
-    .icon-btn:active { transform: scale(0.9); }
+    .icon-btn:hover {
+      opacity: 1;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.9);
+    }
 
     .icon-btn svg {
       width: 16px;
@@ -98,6 +117,7 @@
       stroke-linejoin: round;
     }
 
+    /* 画面中央：タイトル＆サブタイトル */
     #title-wrapper {
       display: flex;
       flex-direction: column;
@@ -145,6 +165,7 @@
       transform: translateY(0);
     }
 
+    /* 60秒経過後に画面下部中央に表示するスワイプヒント記号 */
     #swipe-hint {
       position: absolute;
       bottom: 24px;
@@ -164,14 +185,1618 @@
     }
 
     @keyframes hintFloat {
-      0%, 100% { transform: translate(-50%, 0); opacity: 0.45; }
-      50% { transform: translate(-50%, -8px); opacity: 1; }
+      0%, 100% {
+        transform: translate(-50%, 0);
+        opacity: 0.45;
+      }
+      50% {
+        transform: translate(-50%, -8px);
+        opacity: 1;
+      }
+    }
+
+    /* ================= 隠しページ ================= */
+    #secret-page {
+      background-color: #000000;
+      z-index: 5;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(30px);
+      overflow: hidden;
+    }
+
+    #secret-page.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+      z-index: 20;
+    }
+
+    /* 青白く光る炎アニメーション用Canvas */
+    #flame-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 隠しページ上部左側：トップページに戻るボタン（白色、16px × 16px） */
+    #back-to-top-btn {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 30;
+    }
+
+    /* 隠しページ中央コンテンツ */
+    #secret-content {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px 32px;
+    }
+
+    /* 隠しページ導入メッセージ（サイコロの上側・青白い炎色） */
+    #secret-intro-msg {
+      margin-top: -36px;
+      margin-bottom: 54px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #d8f5ff;
+      text-shadow:
+        0 0 8px rgba(135, 220, 255, 0.95),
+        0 0 18px rgba(56, 189, 248, 0.8),
+        0 0 32px rgba(14, 116, 230, 0.6);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    @keyframes secretBlueFlameMsg {
+      0% {
+        opacity: 0;
+      }
+      40% {
+        opacity: 1;
+      }
+      60% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    #secret-intro-msg.play {
+      animation: secretBlueFlameMsg 5s ease-in-out forwards;
+    }
+
+    /* 3Dサイコロエリア */
+    #dice-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 44px;
+      padding: 28px 36px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .dice-scene {
+      width: 68px;
+      height: 68px;
+      min-width: 68px;
+      max-width: 68px;
+      flex: 0 0 68px;
+      perspective: 600px;
+    }
+
+    .dice-cube {
+      width: 68px;
+      height: 68px;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(-22deg) rotateY(32deg);
+      will-change: transform;
+    }
+
+    .dice-face {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 68px;
+      height: 68px;
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #eaf0f8 65%, #c4cedb 100%);
+      border: 1px solid rgba(160, 215, 255, 0.7);
+      border-radius: 10px;
+      box-shadow: inset 0 0 10px rgba(0, 25, 55, 0.25), 0 0 16px rgba(100, 195, 255, 0.35);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 9px;
+      backface-visibility: visible;
+    }
+
+    /* 各面の3D空間配置 (half-size = 34px) */
+    .face-1 { transform: rotateY(0deg) translateZ(34px); }
+    .face-6 { transform: rotateY(180deg) translateZ(34px); }
+    .face-3 { transform: rotateY(90deg) translateZ(34px); }
+    .face-4 { transform: rotateY(-90deg) translateZ(34px); }
+    .face-2 { transform: rotateX(90deg) translateZ(34px); }
+    .face-5 { transform: rotateX(-90deg) translateZ(34px); }
+
+    /* サイコロの目（ピップ） */
+    .pip {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background-color: #111827;
+      align-self: center;
+      justify-self: center;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+
+    .pip.red {
+      background-color: #d90429;
+      width: 13px;
+      height: 13px;
+    }
+
+    /* 麻雀牌＆メッセージコンテナ */
+    #mahjong-container {
+      margin-top: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(14px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    #mahjong-container.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    /* 麻雀牌の並び（東・南・西・北） */
+    #mahjong-tiles {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .mahjong-tile {
+      width: 54px;
+      min-width: 54px;
+      max-width: 54px;
+      flex: 0 0 54px;
+      height: 74px;
+      background: linear-gradient(180deg, #ffffff 0%, #f3efe6 82%, #d8d0c1 100%);
+      border-radius: 7px;
+      border: 1px solid #e2ddd2;
+      border-bottom: 5px solid #2b6cb0;
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.75),
+        0 0 14px rgba(110, 200, 255, 0.35),
+        inset 0 1px 1px #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-family: 'Noto Serif JP', "Hiragino Mincho ProN", "Yu Mincho", serif;
+      font-weight: 900;
+      font-size: 30px;
+      color: #111111;
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mahjong-tile:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        0 10px 18px rgba(0, 0, 0, 0.85),
+        0 0 20px rgba(140, 220, 255, 0.65);
+    }
+
+    .mahjong-tile:active {
+      transform: translateY(1px) scale(0.96);
+    }
+
+    /* 案内メッセージボックス（閉じるボタンなし・左右均等パディング） */
+    #tile-message-box {
+      position: relative;
+      width: 88%;
+      max-width: 310px;
+      background: rgba(8, 18, 34, 0.88);
+      border: 1px solid rgba(110, 200, 255, 0.55);
+      border-radius: 10px;
+      padding: 14px 16px;
+      color: #e6f4ff;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.55;
+      letter-spacing: normal;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 16px rgba(60, 165, 255, 0.25);
+      backdrop-filter: blur(4px);
+    }
+
+    #tile-message-box.closed {
+      display: none;
+    }
+
+    #close-msg-btn {
+      display: none;
+    }
+
+    /* 不正解時のフィードバック表示（赤色文字・ガイドメッセージと完全に同じ文字サイズ・字間・高さ固定） */
+    #secret-feedback {
+      margin-top: 12px;
+      width: 96%;
+      max-width: 360px;
+      min-height: 36px;
+      padding: 8px 6px;
+      background-color: #000000;
+      border-radius: 6px;
+      font-family: 'Noto Sans JP', "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.55;
+      letter-spacing: normal;
+      color: #e60012;
+      text-align: center;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease;
+    }
+
+    #secret-feedback.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* タイプライター表示用カーソル点滅アニメーション */
+    .typewriter-cursor::after {
+      content: '▌';
+      display: inline-block;
+      margin-left: 2px;
+      animation: cursorBlink 0.7s steps(2, start) infinite;
+    }
+
+    @keyframes cursorBlink {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0;
+      }
+    }
+
+    /* ================= MISSION一覧ページ ================= */
+    #mission-page {
+      background-color: #000000;
+      color: #e60012;
+      z-index: 4;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      padding: 64px 24px 32px;
+      justify-content: flex-start;
+    }
+
+    #mission-page.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 25;
+    }
+
+    #mission-back-btn {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 30;
+    }
+
+    .mission-list-header {
+      width: 100%;
+      text-align: center;
+      margin-top: 8px;
+      margin-bottom: 26px;
+    }
+
+    .mission-list-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: #e60012;
+      letter-spacing: 0.16em;
+      text-shadow: 0 0 14px rgba(230, 0, 18, 0.35);
+    }
+
+    #mission-list {
+      width: 100%;
+      max-width: 320px;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .mission-item {
+      width: 100%;
+    }
+
+    .mission-btn {
+      width: 100%;
+      padding: 15px 18px;
+      background-color: #0a0a0a;
+      border: 1px solid #e60012;
+      border-radius: 10px;
+      color: #e60012;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(230, 0, 18, 0.18);
+      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mission-btn:hover:not(.locked) {
+      background-color: rgba(230, 0, 18, 0.12);
+      box-shadow: 0 0 18px rgba(230, 0, 18, 0.35);
+    }
+
+    .mission-btn:active:not(.locked) {
+      transform: scale(0.98);
+    }
+
+    /* グレーアウト状態（直前のミッション未クリア時） */
+    .mission-btn.locked {
+      background-color: #121212;
+      border-color: #3a3a3a;
+      color: #555555;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .mission-status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    /* FINAL MISSION：MISSION 05クリアまでは非表示・無反応 */
+    .mission-item.final-hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* MISSION LIST 下部：記憶した左のサイコロの出目表示エリア */
+    #mission-dice-memory-box {
+      margin-top: auto;
+      width: 100%;
+      max-width: 320px;
+      padding: 10px 6px;
+      background-color: #0a0a0a;
+      border: 1px solid #ffffff;
+      border-radius: 10px;
+      display: none;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 0;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.16);
+    }
+
+    #mission-dice-memory-box.visible {
+      display: flex;
+    }
+
+    .mission-memory-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 4px;
+    }
+
+    .mission-memory-col + .mission-memory-col {
+      border-left: 1px solid #ffffff;
+    }
+
+    .mission-memory-graphic-slot {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-dice-face {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #eaf0f8 70%, #cbd5e1 100%);
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      padding: 5px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .mini-dice-face .mini-pip {
+      width: 5.5px;
+      height: 5.5px;
+      border-radius: 50%;
+      background-color: #111827;
+      align-self: center;
+      justify-self: center;
+    }
+
+    .mini-dice-face .mini-pip.red {
+      background-color: #d90429;
+      width: 7.5px;
+      height: 7.5px;
+    }
+
+    .mini-dice-face .mini-dice-empty {
+      grid-column: 1 / -1;
+      grid-row: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #64748b;
+    }
+
+    .mission-dice-memory-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #a3a3a3;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .mission-dice-memory-value {
+      font-size: 16px;
+      font-weight: 400;
+      color: #ffffff;
+      letter-spacing: 0.08em;
+      line-height: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ================= 各ミッション詳細ページ（FINAL用） ================= */
+    #mission-detail-page {
+      background-color: #000000;
+      color: #e60012;
+      z-index: 3;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      padding: 64px 24px 32px;
+      text-align: center;
+    }
+
+    #mission-detail-page.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 28;
+    }
+
+    #detail-back-btn {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 30;
+    }
+
+    #detail-mission-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: #e60012;
+      letter-spacing: 0.15em;
+      margin-bottom: 14px;
+    }
+
+    #detail-mission-desc {
+      font-size: 13px;
+      color: #a3a3a3;
+      line-height: 1.7;
+    }
+
+    /* ================= MISSION 01 ページ ================= */
+    #mission01-page {
+      background-color: #000000;
+      color: #e60012;
+      z-index: 3;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      padding: 64px 12px 32px;
+      justify-content: center;
+    }
+
+    #mission01-page.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 29;
+    }
+
+    #m01-back-btn {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 30;
+    }
+
+    .m01-header {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .m01-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #e60012;
+      letter-spacing: 0.16em;
+      white-space: nowrap;
+    }
+
+    /* MISSION 01〜04 共通導入メッセージボックス */
+    #m01-intro-box {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 88%;
+      max-width: 320px;
+      min-height: 58px;
+      background: rgba(10, 10, 10, 0.96);
+      border: 1px solid #ffffff;
+      border-radius: 10px;
+      padding: 14px 36px 14px 16px;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.55;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 18px rgba(255, 255, 255, 0.25);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: auto;
+    }
+
+    #m01-intro-box.active {
+      display: flex;
+    }
+
+    #m01-intro-next-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      width: 26px;
+      height: 26px;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      animation: m01ArrowBlink 0.9s infinite ease-in-out;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #m01-intro-next-btn.hidden {
+      display: none;
+    }
+
+    @keyframes m01ArrowBlink {
+      0%, 100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      50% {
+        opacity: 0.25;
+        transform: translateY(2px);
+      }
+    }
+
+    #m01-intro-close-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 1px solid #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 14px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #m01-intro-close-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    #m01-intro-close-btn.hidden {
+      display: none;
+    }
+
+    /* 14個の麻雀牌ステージ */
+    #m01-stage {
+      position: relative;
+      width: 344px;
+      height: 104px;
+      margin-top: -156px;
+      perspective: 950px;
+      transform-style: preserve-3d;
+    }
+
+    /* 王牌の立体視カメラ傾斜コンテナ */
+    #m01-camera {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+    }
+
+    #m01-camera.wanpai-view {
+      transform: rotateX(50deg) rotateY(0deg) translateY(-16px);
+    }
+
+    .m01-tile-slot {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 36px;
+      height: 50px;
+      transform-style: preserve-3d;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      will-change: transform;
+    }
+
+    .m01-tile-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    /* 直方体の6面共通スタイル */
+    .m01-face {
+      position: absolute;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 牌の裏側 */
+    .m01-back {
+      top: 0;
+      left: 0;
+      width: 36px;
+      height: 50px;
+      border-radius: 5px;
+      background: linear-gradient(160deg, #d89b48 0%, #b87728 65%, #945a16 100%);
+      border: 1px solid #e6b46c;
+      box-shadow: inset 0 0 6px rgba(255, 232, 195, 0.45);
+      transform: rotateX(0deg) translateZ(14px);
+    }
+
+    /* 牌の表側 */
+    .m01-front {
+      top: 0;
+      left: 0;
+      width: 36px;
+      height: 50px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #ffffff 0%, #f5f1e8 85%, #dcd5c7 100%);
+      border: 1px solid #e5e0d5;
+      box-shadow: inset 0 1px 1px #ffffff;
+      padding: 3px;
+      overflow: hidden;
+      transform: rotateX(180deg) translateZ(14px);
+    }
+
+    .m01-front svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 直方体の4側面 */
+    .m01-side-top {
+      top: 11px;
+      left: 0;
+      width: 36px;
+      height: 28px;
+      border-radius: 2px;
+      background: linear-gradient(0deg, #b87728 0%, #9c611b 34%, #e5e0d5 35%, #cfc7b6 100%);
+      border: 1px solid rgba(230, 180, 108, 0.45);
+      transform: rotateX(90deg) translateZ(25px);
+    }
+
+    .m01-side-bottom {
+      top: 11px;
+      left: 0;
+      width: 36px;
+      height: 28px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #b87728 0%, #9c611b 34%, #e5e0d5 35%, #bfb6a4 100%);
+      border: 1px solid rgba(230, 180, 108, 0.45);
+      transform: rotateX(-90deg) translateZ(25px);
+    }
+
+    .m01-side-right {
+      top: 0;
+      left: 4px;
+      width: 28px;
+      height: 50px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #b87728 0%, #9c611b 34%, #e5e0d5 35%, #c7bfae 100%);
+      border: 1px solid rgba(230, 180, 108, 0.45);
+      transform: rotateY(90deg) translateZ(18px);
+    }
+
+    .m01-side-left {
+      top: 0;
+      left: 4px;
+      width: 28px;
+      height: 50px;
+      border-radius: 2px;
+      background: linear-gradient(-90deg, #b87728 0%, #9c611b 34%, #e5e0d5 35%, #c7bfae 100%);
+      border: 1px solid rgba(230, 180, 108, 0.45);
+      transform: rotateY(-90deg) translateZ(18px);
+    }
+
+    /* クリア時メッセージボックス */
+    #m01-clear-box {
+      margin-top: 48px;
+      margin-left: auto;
+      margin-right: auto;
+      width: 88%;
+      max-width: 310px;
+      padding: 16px 18px;
+      background-color: #0a0a0a;
+      border: 1px solid #e60012;
+      border-radius: 10px;
+      color: #e60012;
+      text-align: center;
+      box-shadow: 0 0 22px rgba(230, 0, 18, 0.35);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    #m01-clear-box.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    #m01-clear-title {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      margin-bottom: 6px;
+    }
+
+    #m01-clear-sub {
+      font-size: 12px;
+      color: #f3f4f6;
+      line-height: 1.5;
+    }
+
+    /* ================= MISSION 02 ページ ================= */
+    #mission02-page {
+      background-color: #000000;
+      color: #e60012;
+      z-index: 3;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      padding: 64px 24px 32px;
+      justify-content: center;
+    }
+
+    #mission02-page.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 29;
+    }
+
+    #m02-back-btn {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 30;
+    }
+
+    .m02-header {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .m02-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #e60012;
+      letter-spacing: 0.16em;
+      white-space: nowrap;
+    }
+
+    #m02-code-input::placeholder {
+      color: #9ca3af;
+      font-size: 18px;
+      font-weight: 400;
+      opacity: 1;
+    }
+
+    @keyframes m02ErrorBlink {
+      0%, 100% {
+        color: #e60012;
+        opacity: 1;
+      }
+      50% {
+        color: #e60012;
+        opacity: 0.15;
+      }
+    }
+
+    #m02-code-input.m02-input-error {
+      color: #e60012 !important;
+      border-color: #e60012 !important;
+      animation: m02ErrorBlink 0.45s ease-in-out 3;
+    }
+
+    /* ================= MISSION 03 ページ ================= */
+    #mission03-page {
+      background-color: #000000;
+      color: #e60012;
+      z-index: 3;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      padding: 58px 20px 20px;
+      justify-content: flex-start;
+    }
+
+    #mission03-page.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 29;
+    }
+
+    #m03-back-btn {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 30;
+    }
+
+    .m03-header {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .m03-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #e60012;
+      letter-spacing: 0.16em;
+      white-space: nowrap;
+    }
+
+    #m03-puzzle-area {
+      width: 100%;
+      max-width: 364px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      margin-top: 4px;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #m03-puzzle-area.visible {
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .m03-problem-box {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 10px;
+      padding: 11px 13px;
+      color: #f8fafc;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.6;
+      text-align: left;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+    }
+
+    .m03-formula-board {
+      width: 100%;
+      background: #0a0a0a;
+      border: 1.5px solid #38bdf8;
+      border-radius: 10px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.2);
+    }
+
+    .m03-formula-inner {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .m03-formula-row {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 4px;
+    }
+
+    .m03-num-token {
+      color: #ffffff;
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1;
+      padding: 0 1px;
+    }
+
+    .m03-slot-btn {
+      min-width: 28px;
+      height: 32px;
+      padding: 0 5px;
+      background: #1e293b;
+      border: 1.5px dashed #64748b;
+      border-radius: 6px;
+      color: #38bdf8;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+      white-space: nowrap;
+    }
+
+    .m03-slot-btn.has-value {
+      background: #0f172a;
+      border-style: solid;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .m03-slot-btn.selected {
+      background: rgba(56, 189, 248, 0.25);
+      border-style: solid;
+      border-color: #facc15;
+      color: #facc15;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
+      transform: scale(1.06);
+    }
+
+    .m03-slot-btn.edge-slot {
+      opacity: 0.78;
+    }
+
+    .m03-slot-btn.edge-slot.has-value,
+    .m03-slot-btn.edge-slot.selected {
+      opacity: 1;
+    }
+
+    .m03-palette-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .m03-op-btn {
+      height: 38px;
+      background: #111827;
+      border: 1px solid #38bdf8;
+      border-radius: 8px;
+      color: #ffffff;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .m03-op-btn:active {
+      transform: scale(0.95);
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    .m03-op-btn.op-concat {
+      font-weight: 400;
+      font-size: 14.5px;
+    }
+
+    .m03-op-btn.action-clear {
+      border-color: #94a3b8;
+      color: #cbd5e1;
+      font-size: 13px;
+    }
+
+    .m03-submit-row {
+      width: 100%;
+      display: flex;
+      gap: 10px;
+    }
+
+    .m03-submit-btn {
+      flex: 1;
+      height: 40px;
+      background-color: #38bdf8;
+      border: 1px solid #7dd3fc;
+      border-radius: 8px;
+      color: #111111;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+
+    .m03-reset-btn {
+      width: 88px;
+      height: 40px;
+      background-color: #1e293b;
+      border: 1px solid #64748b;
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #m03-confirm-box {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid #facc15;
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #m03-confirm-box.visible {
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .m03-confirm-label {
+      font-size: 14px;
+      font-weight: 900;
+      color: #facc15;
+      letter-spacing: 0.08em;
+    }
+
+    #m03-confirm-expr {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .m03-confirm-inner {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .m03-confirm-row {
+      font-size: 18px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.05em;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .m03-judge-btn {
+      width: 100%;
+      height: 40px;
+      background-color: #facc15;
+      border: 1px solid #fef08a;
+      border-radius: 8px;
+      color: #111111;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.4);
+    }
+
+    .m03-judge-btn:active {
+      transform: scale(0.98);
+    }
+
+    .m03-error-msg {
+      width: 100%;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e60012;
+      text-align: center;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .m03-error-msg.visible {
+      display: block;
+    }
+
+    #m03-judge-error {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 20px;
+      visibility: hidden;
+    }
+
+    #m03-judge-error.visible {
+      visibility: visible;
+    }
+
+    #m03-clear-box {
+      width: 92%;
+      max-width: 310px;
+      padding: 12px 16px;
+      background-color: #0a0a0a;
+      border: 1px solid #e60012;
+      border-radius: 10px;
+      color: #e60012;
+      text-align: center;
+      box-shadow: 0 0 22px rgba(230, 0, 18, 0.35);
+      display: none;
+    }
+
+    #m03-clear-box.visible {
+      display: block;
+    }
+
+    /* ================= MISSION 04 ページ ================= */
+    #mission04-page {
+      background-color: #000000;
+      color: #e60012;
+      z-index: 3;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      padding: 64px 16px 32px;
+      justify-content: center;
+    }
+
+    #mission04-page.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 29;
+    }
+
+    #m04-back-btn {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 30;
+    }
+
+    .m04-header {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .m04-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #e60012;
+      letter-spacing: 0.16em;
+      white-space: nowrap;
+    }
+
+    /* 3つの古代中国青磁器の壺ステージ */
+    #m04-stage {
+      width: 100%;
+      max-width: 372px;
+      height: auto;
+      margin-top: -16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    #m04-stage.visible {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    #m04-camera {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .m04-jar-unit {
+      position: relative;
+      width: 114px;
+      height: 186px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.88));
+    }
+
+    .m04-jar-unit:active {
+      transform: translateY(3px) scale(0.98);
+    }
+
+    .m04-jar-top-label {
+      width: 30px;
+      height: 24px;
+      margin-bottom: 8px;
+      background-color: #000000;
+      border: 1.5px solid #000000;
+      border-radius: 4px;
+      color: #ffffff;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
+      flex-shrink: 0;
+    }
+
+    .m04-jar-unit svg {
+      width: 114px;
+      height: 148px;
+      display: block;
+      overflow: visible;
+      flex-shrink: 0;
+    }
+
+    /* 各瓶の下の「麻雀牌を当てるための枠」3列 */
+    .m04-answer-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .m04-answer-caption {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #38bdf8;
+      letter-spacing: 0.06em;
+      text-align: center;
+    }
+
+    .m04-tile-guess-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .m04-tile-guess-slot {
+      width: 114px;
+      height: 54px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px dashed #38bdf8;
+      border-radius: 10px;
+      color: #94a3b8;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+      transition: all 0.16s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .m04-tile-guess-slot.selected {
+      background: rgba(56, 189, 248, 0.16);
+      border-style: solid;
+      border-color: #38bdf8;
+      color: #38bdf8;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    }
+
+    .m04-tile-guess-slot:active {
+      transform: scale(0.97);
+    }
+
+    .m04-slot-sub {
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .m04-slot-main {
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    /* その下の「ウソが書いてあるラベルを当てるための枠」 */
+    .m04-lie-guess-box {
+      width: 100%;
+      max-width: 358px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px dashed #facc15;
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.78);
+    }
+
+    .m04-lie-caption {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #facc15;
+      letter-spacing: 0.08em;
+    }
+
+    .m04-lie-btn-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .m04-lie-choice-btn {
+      flex: 1;
+      height: 38px;
+      background: #0f172a;
+      border: 1.5px solid #64748b;
+      border-radius: 8px;
+      color: #cbd5e1;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .m04-lie-choice-btn.selected {
+      background: rgba(250, 204, 21, 0.22);
+      border-color: #facc15;
+      color: #facc15;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.4);
+    }
+
+    .m04-lie-choice-btn:active {
+      transform: scale(0.97);
+    }
+
+    .m04-submit-btn {
+      width: 100%;
+      max-width: 240px;
+      height: 42px;
+      background-color: #38bdf8;
+      border: 1px solid #7dd3fc;
+      border-radius: 8px;
+      color: #111111;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+      transition: transform 0.14s ease, opacity 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .m04-submit-btn:active {
+      transform: scale(0.97);
+    }
+
+    #m04-error-msg {
+      min-height: 18px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e60012;
+      text-align: center;
+      line-height: 1.45;
+      visibility: hidden;
+    }
+
+    #m04-error-msg.visible {
+      visibility: visible;
+    }
+
+    #m04-clear-box {
+      width: 88%;
+      max-width: 310px;
+      padding: 14px 16px;
+      background-color: #0a0a0a;
+      border: 1px solid #e60012;
+      border-radius: 10px;
+      color: #e60012;
+      text-align: center;
+      box-shadow: 0 0 22px rgba(230, 0, 18, 0.35);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #m04-clear-box.visible {
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* ================= MISSION 05 ページ（クリーン初期ベース状態） ================= */
+    #mission05-page {
+      background-color: #000000;
+      color: #e60012;
+      z-index: 3;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      padding: 64px 24px 32px;
+      justify-content: center;
+    }
+
+    #mission05-page.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 29;
+    }
+
+    #m05-back-btn {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 30;
+    }
+
+    .m05-header {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .m05-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #e60012;
+      letter-spacing: 0.16em;
+      white-space: nowrap;
     }
   </style>
 </head>
 <body>
   <div id="phone-frame">
+    <!-- ================= トップページ ================= -->
     <section id="top-page" class="page" aria-label="トップページ">
+      <!-- 画面上部右側：リプレイボタンとスピーカーボタン（白色、16px × 16px） -->
       <div id="top-controls">
         <button id="replay-btn" class="icon-btn" type="button" aria-label="リプレイ" title="リプレイ">
           <svg viewBox="0 0 24 24" width="16" height="16">
@@ -180,11 +1805,13 @@
           </svg>
         </button>
         <button id="sound-btn" class="icon-btn" type="button" aria-label="音声切り替え" title="音声切り替え">
+          <!-- スピーカーONアイコン -->
           <svg id="sound-icon-on" viewBox="0 0 24 24" width="16" height="16">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
           </svg>
+          <!-- スピーカーOFF（ミュート）アイコン -->
           <svg id="sound-icon-off" viewBox="0 0 24 24" width="16" height="16" style="display: none;">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
             <line x1="23" y1="9" x2="17" y2="15" />
@@ -193,17 +1820,315 @@
         </button>
       </div>
 
+      <!-- 画面中央：タイトル＆サブタイトル -->
       <div id="title-wrapper">
         <h1 id="main-title">F-LEAGUE</h1>
         <p id="sub-title">PRESENTS</p>
       </div>
 
+      <!-- 60秒経過後に画面下部中央に表示するスワイプヒント記号 -->
       <div id="swipe-hint" aria-hidden="true">＾</div>
+
+      <!-- トップページ用効果音 -->
+      <audio id="top-bgm-audio" src="./%E3%83%89%E3%83%BC%E3%83%B3%EF%BC%88%E6%98%A0%E7%94%BB%E9%A2%A8%EF%BC%89.mp3" preload="auto"></audio>
+    </section>
+
+    <!-- ================= 隠しページ ================= -->
+    <section id="secret-page" class="page" aria-label="隠しページ">
+      <!-- 青白く光る炎アニメーション用Canvas -->
+      <canvas id="flame-canvas"></canvas>
+
+      <!-- 画面上部左側：トップページに戻るボタン（白色、16px × 16px） -->
+      <button id="back-to-top-btn" class="icon-btn" type="button" aria-label="トップページに戻る" title="トップページに戻る">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path d="M19 12H5" />
+          <path d="M12 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <!-- 隠しページ中央コンテンツ -->
+      <div id="secret-content">
+        <!-- サイコロの上側に表示する導入メッセージ -->
+        <p id="secret-intro-msg" aria-live="polite">ここから冒険がはじまる...</p>
+
+        <!-- 3Dサイコロ 2個 -->
+        <div id="dice-area" role="button" tabindex="0" aria-label="サイコロを振る">
+          <div class="dice-scene"><div class="dice-cube" id="dice-1"></div></div>
+          <div class="dice-scene"><div class="dice-cube" id="dice-2"></div></div>
+        </div>
+
+        <!-- サイコロ停止後に表示される麻雀牌＆メッセージ -->
+        <div id="mahjong-container">
+          <div id="mahjong-tiles">
+            <button type="button" class="mahjong-tile" data-wind="東">東</button>
+            <button type="button" class="mahjong-tile" data-wind="南">南</button>
+            <button type="button" class="mahjong-tile" data-wind="西">西</button>
+            <button type="button" class="mahjong-tile" data-wind="北">北</button>
+          </div>
+
+          <div id="tile-message-box">
+            <button type="button" id="close-msg-btn" aria-label="メッセージを閉じる">×</button>
+            <p id="tile-message-text">4つの麻雀牌のどれか1枚をタップせよ！</p>
+          </div>
+
+          <div id="secret-feedback" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MISSION一覧ページ ================= -->
+    <section id="mission-page" class="page" aria-label="MISSION一覧ページ">
+      <!-- 画面上部左側：前の画面に戻るボタン（白色、16px × 16px） -->
+      <button id="mission-back-btn" class="icon-btn" type="button" aria-label="前の画面に戻る" title="戻る">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path d="M19 12H5" />
+          <path d="M12 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <div class="mission-list-header">
+        <h2 class="mission-list-title">MISSION LIST</h2>
+      </div>
+
+      <ul id="mission-list">
+        <li class="mission-item">
+          <button type="button" class="mission-btn" data-mission="1">
+            <span>MISSION 01</span>
+            <span class="mission-status-badge" id="badge-1">PLAY</span>
+          </button>
+        </li>
+        <li class="mission-item">
+          <button type="button" class="mission-btn locked" data-mission="2" disabled>
+            <span>MISSION 02</span>
+            <span class="mission-status-badge" id="badge-2">LOCKED</span>
+          </button>
+        </li>
+        <li class="mission-item">
+          <button type="button" class="mission-btn locked" data-mission="3" disabled>
+            <span>MISSION 03</span>
+            <span class="mission-status-badge" id="badge-3">LOCKED</span>
+          </button>
+        </li>
+        <li class="mission-item">
+          <button type="button" class="mission-btn locked" data-mission="4" disabled>
+            <span>MISSION 04</span>
+            <span class="mission-status-badge" id="badge-4">LOCKED</span>
+          </button>
+        </li>
+        <li class="mission-item">
+          <button type="button" class="mission-btn locked" data-mission="5" disabled>
+            <span>MISSION 05</span>
+            <span class="mission-status-badge" id="badge-5">LOCKED</span>
+          </button>
+        </li>
+        <li class="mission-item final-hidden" id="final-mission-item">
+          <button type="button" class="mission-btn" data-mission="6" id="final-mission-btn">
+            <span>FINAL MISSION</span>
+            <span class="mission-status-badge" id="badge-6">PLAY</span>
+          </button>
+        </li>
+      </ul>
+
+      <!-- 隠しページで記憶したサイコロ・字牌・王牌の表示エリア（3回タップで切替） -->
+      <div id="mission-dice-memory-box" aria-label="記憶したサイコロと字牌">
+        <div class="mission-memory-col">
+          <span class="mission-dice-memory-value" id="mission-left-dice-number">-</span>
+          <div class="mission-memory-graphic-slot">
+            <div class="mini-dice-face" id="mission-left-dice-visual"></div>
+          </div>
+          <span class="mission-dice-memory-label">左のサイコロ</span>
+        </div>
+        <div class="mission-memory-col">
+          <span class="mission-dice-memory-value" id="mission-right-dice-number">-</span>
+          <div class="mission-memory-graphic-slot">
+            <div class="mini-dice-face" id="mission-right-dice-visual"></div>
+          </div>
+          <span class="mission-dice-memory-label">右のサイコロ</span>
+        </div>
+        <div class="mission-memory-col" id="mission-wind-memory-group">
+          <span class="mission-dice-memory-value" id="mission-wind-memory-value">-</span>
+          <div class="mission-memory-graphic-slot">
+            <div id="mission-wind-memory-visual"></div>
+          </div>
+          <span class="mission-dice-memory-label">選択した字牌</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MISSION 01 ページ ================= -->
+    <section id="mission01-page" class="page" aria-label="MISSION 01">
+      <!-- 画面上部左側：MISSION一覧に戻るボタン -->
+      <button id="m01-back-btn" class="icon-btn" type="button" aria-label="MISSION一覧に戻る" title="MISSION一覧に戻る">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path d="M19 12H5" />
+          <path d="M12 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <div class="m01-header">
+        <h2 class="m01-title">MISSION 01</h2>
+      </div>
+
+      <!-- 14個の麻雀牌ステージ -->
+      <div id="m01-stage" aria-label="麻雀牌ステージ">
+        <div id="m01-camera"></div>
+      </div>
+
+      <!-- 2つのタップ成功時のゲームクリアメッセージ -->
+      <div id="m01-clear-box" role="status" aria-live="polite">
+        <div id="m01-clear-title">MISSION 01 CLEAR</div>
+        <div id="m01-clear-sub">MISSION 02 が解放されました。</div>
+      </div>
+    </section>
+
+    <!-- MISSION 01〜04 導入メッセージボックス（最前面オーバーレイ） -->
+    <div id="m01-intro-box" role="dialog" aria-live="polite">
+      <p id="m01-intro-text">ここでは素早い動きが必要だ。</p>
+      <button type="button" id="m01-intro-next-btn" aria-label="次へ">▼</button>
+      <button type="button" id="m01-intro-close-btn" class="hidden" aria-label="メッセージを閉じる">×</button>
+    </div>
+
+    <!-- ================= MISSION 02 ページ ================= -->
+    <section id="mission02-page" class="page" aria-label="MISSION 02">
+      <!-- 左上：MISSION一覧に戻るボタン -->
+      <button id="m02-back-btn" class="icon-btn" type="button" aria-label="MISSION一覧に戻る" title="MISSION一覧に戻る">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path d="M19 12H5" />
+          <path d="M12 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <div class="m02-header">
+        <h2 class="m02-title">MISSION 02</h2>
+      </div>
+    </section>
+
+    <!-- ================= MISSION 03 ページ ================= -->
+    <section id="mission03-page" class="page" aria-label="MISSION 03">
+      <!-- 左上：MISSION一覧に戻るボタン -->
+      <button id="m03-back-btn" class="icon-btn" type="button" aria-label="MISSION一覧に戻る" title="MISSION一覧に戻る">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path d="M19 12H5" />
+          <path d="M12 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <div class="m03-header">
+        <h2 class="m03-title">MISSION 03</h2>
+      </div>
+    </section>
+
+    <!-- ================= MISSION 04 ページ ================= -->
+    <section id="mission04-page" class="page" aria-label="MISSION 04">
+      <!-- 左上：MISSION一覧に戻るボタン -->
+      <button id="m04-back-btn" class="icon-btn" type="button" aria-label="MISSION一覧に戻る" title="MISSION一覧に戻る">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path d="M19 12H5" />
+          <path d="M12 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <div class="m04-header">
+        <h2 class="m04-title">MISSION 04</h2>
+      </div>
+
+      <!-- 3つの古代中国青磁器の瓶（A・B・C）ステージ -->
+      <div id="m04-stage" aria-label="3つの古代中国の瓶">
+        <div id="m04-camera">
+          <div class="m04-jar-unit" data-jar="A" role="button" tabindex="0" aria-label="瓶A ラベル：マンズ">
+            <div class="m04-jar-top-label">A</div>
+          </div>
+          <div class="m04-jar-unit" data-jar="B" role="button" tabindex="0" aria-label="瓶B ラベル：マンズではない">
+            <div class="m04-jar-top-label">B</div>
+          </div>
+          <div class="m04-jar-unit" data-jar="C" role="button" tabindex="0" aria-label="瓶C ラベル：ソーズ">
+            <div class="m04-jar-top-label">C</div>
+          </div>
+        </div>
+
+        <!-- それぞれの瓶の下：3つの瓶の中の「麻雀牌を当てるための枠」 -->
+        <div class="m04-answer-section" aria-label="麻雀牌を当てるための枠">
+          <div class="m04-answer-caption">▼ それぞれの壺の中の麻雀牌を選択 ▼</div>
+          <div class="m04-tile-guess-row">
+            <button type="button" class="m04-tile-guess-slot" data-jar-slot="A" aria-label="壺Aの麻雀牌を選択">
+              <span class="m04-slot-sub">A</span>
+              <span class="m04-slot-main">未選択</span>
+            </button>
+            <button type="button" class="m04-tile-guess-slot" data-jar-slot="B" aria-label="壺Bの麻雀牌を選択">
+              <span class="m04-slot-sub">B</span>
+              <span class="m04-slot-main">未選択</span>
+            </button>
+            <button type="button" class="m04-tile-guess-slot" data-jar-slot="C" aria-label="壺Cの麻雀牌を選択">
+              <span class="m04-slot-sub">C</span>
+              <span class="m04-slot-main">未選択</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 「麻雀牌を当てるための枠」の下：「ウソが書いてあるラベルを当てるための枠」 -->
+        <div class="m04-lie-guess-box" aria-label="ウソが書いてあるラベルを当てるための枠">
+          <div class="m04-lie-caption">▼ ウソが書いてあるラベルを選択 ▼</div>
+          <div class="m04-lie-btn-row">
+            <button type="button" class="m04-lie-choice-btn" data-lie-jar="A">A</button>
+            <button type="button" class="m04-lie-choice-btn" data-lie-jar="B">B</button>
+            <button type="button" class="m04-lie-choice-btn" data-lie-jar="C">C</button>
+          </div>
+        </div>
+
+        <!-- 「送 信」ボタン・エラーメッセージ・クリア表示 -->
+        <button type="button" id="m04-submit-btn" class="m04-submit-btn">送 信</button>
+        <div id="m04-error-msg" role="status" aria-live="polite"></div>
+        <div id="m04-clear-box" role="status" aria-live="polite">
+          <div style="font-size:18px;font-weight:900;letter-spacing:0.14em;margin-bottom:6px;">MISSION 04 CLEAR</div>
+          <div style="font-size:12px;color:#f3f4f6;line-height:1.5;">MISSION 05 が解放されました。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MISSION 05 ページ（クリーン初期ベース状態） ================= -->
+    <section id="mission05-page" class="page" aria-label="MISSION 05">
+      <!-- 左上：MISSION一覧に戻るボタン -->
+      <button id="m05-back-btn" class="icon-btn" type="button" aria-label="MISSION一覧に戻る" title="MISSION一覧に戻る">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path d="M19 12H5" />
+          <path d="M12 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <div class="m05-header">
+        <h2 class="m05-title">MISSION 05</h2>
+      </div>
+    </section>
+
+    <!-- ================= 各ミッション詳細ページ（FINAL用） ================= -->
+    <section id="mission-detail-page" class="page" aria-label="ミッション詳細ページ">
+      <button id="detail-back-btn" class="icon-btn" type="button" aria-label="MISSION一覧に戻る" title="MISSION一覧に戻る">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path d="M19 12H5" />
+          <path d="M12 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <h2 id="detail-mission-title">FINAL MISSION</h2>
+      <p id="detail-mission-desc">このミッションの詳細は準備中です。</p>
     </section>
   </div>
 
   <script>
     (() => {
+      // =========================================================================
+      // 1. DOM要素の取得＆全体状態管理
+      // =========================================================================
+      const topPage = document.getElementById('top-page');
+      const secretPage = document.getElementById('secret-page');
+      const missionPage = document.getElementById('mission-page');
+      const mission01Page = document.getElementById('mission01-page');
+      const mission02Page = document.getElementById('mission02-page');
+      const mission03Page = document.getElementById('mission03-page');
+      const mission04Page = document.getElementById('mission04-page');
+      const mission05Page = document.getElementById('mission05-page');
+      const missionDetailPage = document.getElementById('mission-detail-page');
+
       const titleWrapper = document.getElementById('title-wrapper');
       const subTitleEl = document.getElementById('sub-title');
       const replayBtn = document.getElementById('replay-btn');
@@ -211,8 +2136,466 @@
       const soundIconOn = document.getElementById('sound-icon-on');
       const soundIconOff = document.getElementById('sound-icon-off');
       const swipeHint = document.getElementById('swipe-hint');
+      const topBgmAudio = document.getElementById('top-bgm-audio');
 
+      const backToTopBtn = document.getElementById('back-to-top-btn');
+      const secretIntroMsg = document.getElementById('secret-intro-msg');
+      const diceArea = document.getElementById('dice-area');
+      const dice1El = document.getElementById('dice-1');
+      const dice2El = document.getElementById('dice-2');
+      const mahjongContainer = document.getElementById('mahjong-container');
+      const tileMessageBox = document.getElementById('tile-message-box');
+      const tileMessageText = document.getElementById('tile-message-text');
+      const closeMsgBtn = document.getElementById('close-msg-btn');
+      const secretFeedback = document.getElementById('secret-feedback');
+      const tileButtons = document.querySelectorAll('.mahjong-tile');
+
+      const missionBackBtn = document.getElementById('mission-back-btn');
+      const missionButtons = document.querySelectorAll('.mission-btn');
+      const finalMissionItem = document.getElementById('final-mission-item');
+      const missionDiceMemoryBox = document.getElementById('mission-dice-memory-box');
+      const missionLeftDiceVisual = document.getElementById('mission-left-dice-visual');
+      const missionLeftDiceNumber = document.getElementById('mission-left-dice-number');
+      const missionRightDiceVisual = document.getElementById('mission-right-dice-visual');
+      const missionRightDiceNumber = document.getElementById('mission-right-dice-number');
+
+      const m01BackBtn = document.getElementById('m01-back-btn');
+      const m01Camera = document.getElementById('m01-camera');
+      const m01IntroBox = document.getElementById('m01-intro-box');
+      const m01IntroText = document.getElementById('m01-intro-text');
+      const m01IntroNextBtn = document.getElementById('m01-intro-next-btn');
+      const m01IntroCloseBtn = document.getElementById('m01-intro-close-btn');
+      const m01ClearBox = document.getElementById('m01-clear-box');
+
+      const m02BackBtn = document.getElementById('m02-back-btn');
+      const m03BackBtn = document.getElementById('m03-back-btn');
+      const m04BackBtn = document.getElementById('m04-back-btn');
+      const m04Stage = document.getElementById('m04-stage');
+      const m05BackBtn = document.getElementById('m05-back-btn');
+
+      const detailBackBtn = document.getElementById('detail-back-btn');
+      const detailMissionTitle = document.getElementById('detail-mission-title');
+      const detailMissionDesc = document.getElementById('detail-mission-desc');
+
+      const clearedMissions = {
+        1: false,
+        2: false,
+        3: false,
+        4: false,
+        5: false,
+        6: false
+      };
+
+      let selectedPlayerWind = null;
+      let rememberedLeftDice = null;
+      let rememberedRightDice = null;
+      let previousPageBeforeMissionList = 'top';
+
+      // localStorage 連携用キー（index2.html / mission05_test.html と共有）
+      const STORAGE_KEY_M05_CLEARED = 'fleague_mission05_cleared';
+      const STORAGE_KEY_MISSIONS_CLEARED = 'fleague_missions_cleared';
+
+      function syncClearedMissionsFromStorage() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY_MISSIONS_CLEARED);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              for (let i = 1; i <= 6; i++) {
+                if (parsed[i] === true) {
+                  clearedMissions[i] = true;
+                }
+              }
+            }
+          }
+          if (window.localStorage.getItem(STORAGE_KEY_M05_CLEARED) === 'true') {
+            clearedMissions[5] = true;
+          }
+        } catch (_) {}
+      }
+
+      function saveClearedMissionsToStorage() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY_MISSIONS_CLEARED, JSON.stringify(clearedMissions));
+          if (clearedMissions[5]) {
+            window.localStorage.setItem(STORAGE_KEY_M05_CLEARED, 'true');
+          }
+        } catch (_) {}
+      }
+
+      // =========================================================================
+      // 2. Web Audio API（重厚な弦楽アンサンブル和音BGM・サイコロ・全自動麻雀卓攪拌音・効果音）
+      // =========================================================================
+      let audioCtx = null;
       let isSoundEnabled = true;
+      let isBgmPlaying = false;
+      let bgmStopTimerId = null;
+      let activeBgmNodes = [];
+      let isAudioUnlocked = false;
+
+      function unlockIOSAudio() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (!audioCtx) return;
+
+        if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+          audioCtx.resume().catch(() => {});
+        }
+
+        if (!isAudioUnlocked && audioCtx.state === 'running') {
+          try {
+            const buffer = audioCtx.createBuffer(1, 1, 22050);
+            const source = audioCtx.createBufferSource();
+            source.buffer = buffer;
+            source.connect(audioCtx.destination);
+            source.start(0);
+            isAudioUnlocked = true;
+          } catch (_) {}
+        }
+      }
+
+      function initAudioContext() {
+        unlockIOSAudio();
+      }
+
+      function updateSoundButtonUI() {
+        if (isSoundEnabled) {
+          soundIconOn.style.display = 'block';
+          soundIconOff.style.display = 'none';
+        } else {
+          soundIconOn.style.display = 'none';
+          soundIconOff.style.display = 'block';
+        }
+      }
+
+      function playHeavyStringsEnsemble(duration = 10.0) {
+        if (!isSoundEnabled || !audioCtx || audioCtx.state !== 'running') return;
+
+        const now = audioCtx.currentTime;
+        const chordFreqs = [
+          { freq: 36.71, gain: 0.085, detuneCents: [-6, 0, 6] },
+          { freq: 55.00, gain: 0.070, detuneCents: [-7, 0, 7] },
+          { freq: 73.42, gain: 0.065, detuneCents: [-8, 0, 8] },
+          { freq: 87.31, gain: 0.055, detuneCents: [-9, 0, 9] },
+          { freq: 110.00, gain: 0.050, detuneCents: [-10, 0, 10] },
+          { freq: 130.81, gain: 0.042, detuneCents: [-11, 0, 11] },
+          { freq: 164.81, gain: 0.036, detuneCents: [-12, 0, 12] },
+          { freq: 220.00, gain: 0.028, detuneCents: [-10, 0, 10] }
+        ];
+
+        const masterGain = audioCtx.createGain();
+        const lowpass = audioCtx.createBiquadFilter();
+        const warmthFilter = audioCtx.createBiquadFilter();
+
+        lowpass.type = 'lowpass';
+        lowpass.frequency.setValueAtTime(520, now);
+        lowpass.frequency.linearRampToValueAtTime(920, now + 3.8);
+        lowpass.frequency.linearRampToValueAtTime(740, now + 8.0);
+        lowpass.frequency.linearRampToValueAtTime(360, now + duration);
+        lowpass.Q.setValueAtTime(1.1, now);
+
+        warmthFilter.type = 'peaking';
+        warmthFilter.frequency.setValueAtTime(220, now);
+        warmthFilter.gain.setValueAtTime(4.5, now);
+        warmthFilter.Q.setValueAtTime(0.9, now);
+
+        masterGain.gain.setValueAtTime(0.0001, now);
+        masterGain.gain.linearRampToValueAtTime(0.85, now + 1.4);
+        masterGain.gain.setValueAtTime(0.85, now + 7.6);
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        lowpass.connect(warmthFilter);
+        warmthFilter.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+
+        activeBgmNodes.push(masterGain, lowpass, warmthFilter);
+
+        const vibratoLfo = audioCtx.createOscillator();
+        const vibratoGain = audioCtx.createGain();
+        vibratoLfo.type = 'sine';
+        vibratoLfo.frequency.setValueAtTime(4.6, now);
+        vibratoGain.gain.setValueAtTime(2.8, now);
+        vibratoLfo.connect(vibratoGain);
+        vibratoLfo.start(now);
+        vibratoLfo.stop(now + duration + 0.05);
+        activeBgmNodes.push(vibratoLfo, vibratoGain);
+
+        chordFreqs.forEach((voice) => {
+          voice.detuneCents.forEach((cents) => {
+            const osc = audioCtx.createOscillator();
+            const voiceGain = audioCtx.createGain();
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(voice.freq, now);
+            osc.detune.setValueAtTime(cents, now);
+            vibratoGain.connect(osc.detune);
+
+            voiceGain.gain.setValueAtTime(voice.gain / voice.detuneCents.length, now);
+
+            osc.connect(voiceGain);
+            voiceGain.connect(lowpass);
+
+            osc.start(now);
+            osc.stop(now + duration + 0.05);
+            activeBgmNodes.push(osc, voiceGain);
+          });
+        });
+      }
+
+      function startBGM() {
+        if (topPage.classList.contains('hidden-slide')) return;
+        if (!isSoundEnabled) return;
+        stopBGM();
+        isBgmPlaying = true;
+
+        if (topBgmAudio) {
+          topBgmAudio.currentTime = 0;
+          topBgmAudio.volume = 1.0;
+          const playPromise = topBgmAudio.play();
+          if (playPromise !== undefined) {
+            playPromise
+              .then(() => {})
+              .catch(() => {
+                isBgmPlaying = false;
+                initAudioContext();
+                if (audioCtx && audioCtx.state === 'running') {
+                  isBgmPlaying = true;
+                  playHeavyStringsEnsemble(10.0);
+                  bgmStopTimerId = setTimeout(() => {
+                    isBgmPlaying = false;
+                    bgmStopTimerId = null;
+                    activeBgmNodes = [];
+                  }, 10000);
+                }
+              });
+          }
+          return;
+        }
+
+        initAudioContext();
+        playHeavyStringsEnsemble(10.0);
+        bgmStopTimerId = setTimeout(() => {
+          isBgmPlaying = false;
+          bgmStopTimerId = null;
+          activeBgmNodes = [];
+        }, 10000);
+      }
+
+      if (topBgmAudio) {
+        topBgmAudio.addEventListener('ended', () => {
+          isBgmPlaying = false;
+        });
+      }
+
+      function stopBGM() {
+        isBgmPlaying = false;
+        if (topBgmAudio) {
+          try {
+            topBgmAudio.pause();
+            topBgmAudio.currentTime = 0;
+          } catch (_) {}
+        }
+        if (bgmStopTimerId !== null) {
+          clearTimeout(bgmStopTimerId);
+          bgmStopTimerId = null;
+        }
+        activeBgmNodes.forEach((node) => {
+          try {
+            if (typeof node.stop === 'function') {
+              node.stop();
+            }
+            node.disconnect();
+          } catch (_) {}
+        });
+        activeBgmNodes = [];
+      }
+
+      function renderSFXNodes(type) {
+        if (!isSoundEnabled || !audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+
+        if (type === 'dice') {
+          for (let i = 0; i < 6; i++) {
+            const t = now + i * 0.14;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(320 + Math.random() * 240, t);
+            osc.frequency.exponentialRampToValueAtTime(120, t + 0.05);
+            gain.gain.setValueAtTime(0.05, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.065);
+          }
+        } else if (type === 'shuffle') {
+          const motorOsc = audioCtx.createOscillator();
+          const motorFilter = audioCtx.createBiquadFilter();
+          const motorGain = audioCtx.createGain();
+          motorOsc.type = 'sawtooth';
+          motorOsc.frequency.setValueAtTime(42, now);
+          motorOsc.frequency.linearRampToValueAtTime(46, now + 0.3);
+          motorOsc.frequency.setValueAtTime(44, now + 1.7);
+          motorOsc.frequency.linearRampToValueAtTime(32, now + 2.0);
+
+          motorFilter.type = 'lowpass';
+          motorFilter.frequency.setValueAtTime(115, now);
+
+          motorGain.gain.setValueAtTime(0.001, now);
+          motorGain.gain.linearRampToValueAtTime(0.075, now + 0.14);
+          motorGain.gain.setValueAtTime(0.07, now + 1.72);
+          motorGain.gain.exponentialRampToValueAtTime(0.001, now + 2.02);
+
+          motorOsc.connect(motorFilter);
+          motorFilter.connect(motorGain);
+          motorGain.connect(audioCtx.destination);
+          motorOsc.start(now);
+          motorOsc.stop(now + 2.04);
+
+          let tOffset = 0.02;
+          while (tOffset < 1.95) {
+            const t = now + tOffset;
+            const osc = audioCtx.createOscillator();
+            const filter = audioCtx.createBiquadFilter();
+            const gain = audioCtx.createGain();
+
+            osc.type = Math.random() > 0.5 ? 'triangle' : 'sawtooth';
+            const baseFreq = 420 + Math.random() * 580;
+            osc.frequency.setValueAtTime(baseFreq, t);
+            osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.42, t + 0.032);
+
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(480 + Math.random() * 440, t);
+            filter.Q.setValueAtTime(2.6, t);
+
+            const vol = (0.045 + Math.random() * 0.045) * (tOffset > 1.7 ? (2.0 - tOffset) * 3 : 1);
+            gain.gain.setValueAtTime(Math.max(0.002, vol), t);
+            gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.038);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.042);
+
+            tOffset += 0.015 + Math.random() * 0.026;
+          }
+        } else if (type === 'tile') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(760, now);
+          osc.frequency.exponentialRampToValueAtTime(260, now + 0.08);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'typewriter') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(640 + Math.random() * 120, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.025);
+          gain.gain.setValueAtTime(0.028, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.028);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.03);
+        } else if (type === 'success') {
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const t = now + idx * 0.09;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.08, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.36);
+          });
+        } else if (type === 'error') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.linearRampToValueAtTime(110, now + 0.22);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      }
+
+      function playSFX(type) {
+        initAudioContext();
+        if (!isSoundEnabled || !audioCtx) return;
+
+        if (audioCtx.state !== 'running') {
+          audioCtx.resume()
+            .then(() => {
+              unlockIOSAudio();
+              renderSFXNodes(type);
+            })
+            .catch(() => {});
+          return;
+        }
+
+        renderSFXNodes(type);
+      }
+
+      soundBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        isSoundEnabled = !isSoundEnabled;
+        updateSoundButtonUI();
+        if (isSoundEnabled) {
+          initAudioContext();
+          if (!topPage.classList.contains('hidden-slide')) {
+            startBGM();
+          }
+        } else {
+          stopBGM();
+        }
+      });
+
+      ['touchstart', 'touchend', 'pointerdown', 'click', 'keydown'].forEach((evt) => {
+        window.addEventListener(evt, () => {
+          unlockIOSAudio();
+          if (isSoundEnabled && !isBgmPlaying && !topPage.classList.contains('hidden-slide')) {
+            startBGM();
+          }
+        }, { passive: true });
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && isSoundEnabled) {
+          unlockIOSAudio();
+        }
+      });
+
+      ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
+        window.addEventListener(evt, () => {
+          initAudioContext();
+          if (isSoundEnabled && !isBgmPlaying && !topPage.classList.contains('hidden-slide')) {
+            startBGM();
+          }
+        }, { once: true });
+      });
+
+      // =========================================================================
+      // 3. トップページ：タイトルズームアニメーション＆60秒後ヒント表示
+      // =========================================================================
       let currentScale = 1.0;
       let zoomTimerId = null;
       let hintTimerId = null;
@@ -220,10 +2603,22 @@
       let subTitleCharTimerId = null;
 
       function clearTopTimers() {
-        if (zoomTimerId) { clearInterval(zoomTimerId); zoomTimerId = null; }
-        if (hintTimerId) { clearTimeout(hintTimerId); hintTimerId = null; }
-        if (subTitleStartTimerId) { clearTimeout(subTitleStartTimerId); subTitleStartTimerId = null; }
-        if (subTitleCharTimerId) { clearInterval(subTitleCharTimerId); subTitleCharTimerId = null; }
+        if (zoomTimerId) {
+          clearInterval(zoomTimerId);
+          zoomTimerId = null;
+        }
+        if (hintTimerId) {
+          clearTimeout(hintTimerId);
+          hintTimerId = null;
+        }
+        if (subTitleStartTimerId) {
+          clearTimeout(subTitleStartTimerId);
+          subTitleStartTimerId = null;
+        }
+        if (subTitleCharTimerId) {
+          clearInterval(subTitleCharTimerId);
+          subTitleCharTimerId = null;
+        }
       }
 
       function startSubTitleSequence() {
@@ -265,7 +2660,10 @@
             zoomTimerId = null;
 
             hintTimerId = setTimeout(() => {
-              swipeHint.classList.add('visible');
+              if (!topPage.classList.contains('hidden-slide')) {
+                swipeHint.classList.add('visible');
+                stopBGM();
+              }
             }, 60000);
           } else {
             titleWrapper.style.transform = `scale(${currentScale.toFixed(4)})`;
@@ -273,20 +2671,2578 @@
         }, 10);
       }
 
-      soundBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        isSoundEnabled = !isSoundEnabled;
-        soundIconOn.style.display = isSoundEnabled ? 'block' : 'none';
-        soundIconOff.style.display = isSoundEnabled ? 'none' : 'block';
-      });
-
       replayBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        initAudioContext();
+        stopBGM();
+        if (isSoundEnabled) {
+          startBGM();
+        }
         startTopTitleAnimation();
       });
 
-      window.addEventListener('load', () => {
+      // =========================================================================
+      // 4. トップページのスワイプ操作（上スワイプで隠しページ）
+      // =========================================================================
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let isDraggingTop = false;
+      let topPageShownAt = 0;
+      const TOP_SWIPE_LOCK_MS = 5000;
+
+      function isTopSwipeUnlocked() {
+        return performance.now() - topPageShownAt >= TOP_SWIPE_LOCK_MS;
+      }
+
+      function hideAllOverlayPages() {
+        secretPage.classList.remove('active');
+        missionPage.classList.remove('active');
+        mission01Page.classList.remove('active');
+        mission02Page.classList.remove('active');
+        mission03Page.classList.remove('active');
+        mission04Page.classList.remove('active');
+        mission05Page.classList.remove('active');
+        missionDetailPage.classList.remove('active');
+        stopM01IntroTimer();
+        if (m01IntroBox) {
+          m01IntroBox.classList.remove('active');
+        }
+        stopM01Animation();
+        stopM02Timers();
+      }
+
+      function openSecretPage() {
+        clearTopTimers();
+        stopBGM();
+        swipeHint.classList.remove('visible');
+        hideAllOverlayPages();
+        topPage.classList.remove('swiping');
+        topPage.style.transform = '';
+        topPage.classList.add('hidden-slide');
+        secretPage.classList.add('active');
+        startFlameAnimation();
+        resetSecretPage();
+      }
+
+      function openMissionListPage(fromPage = 'top') {
+        previousPageBeforeMissionList = fromPage;
+        clearTopTimers();
+        stopBGM();
+        swipeHint.classList.remove('visible');
+        stopFlameAnimation();
+        stopDiceIdleAnimation();
+        hideAllOverlayPages();
+        topPage.classList.remove('swiping');
+        topPage.style.transform = '';
+        topPage.classList.add('hidden-slide');
+        missionPageTapCount = 0;
+        if (missionDiceMemoryBox) {
+          missionDiceMemoryBox.classList.remove('visible');
+        }
+        renderMissionList();
+        missionPage.classList.add('active');
+      }
+
+      let lastMissionPageTapTime = 0;
+      let missionPageTapCount = 0;
+      missionPage.addEventListener('pointerup', (e) => {
+        if (e.target.closest('button')) return;
+        const now = performance.now();
+        if (now - lastMissionPageTapTime <= 400) {
+          missionPageTapCount += 1;
+        } else {
+          missionPageTapCount = 1;
+        }
+        lastMissionPageTapTime = now;
+
+        if (missionPageTapCount >= 3) {
+          missionPageTapCount = 0;
+          lastMissionPageTapTime = 0;
+          if (missionDiceMemoryBox) {
+            missionDiceMemoryBox.classList.toggle('visible');
+            playSFX('tile');
+          }
+        }
+      });
+
+      function returnToTopPage() {
+        stopFlameAnimation();
+        stopDiceIdleAnimation();
+        hideAllOverlayPages();
+        topPage.classList.remove('hidden-slide', 'swiping');
+        topPage.style.transform = '';
+        topPageShownAt = performance.now();
+        if (isSoundEnabled) {
+          startBGM();
+        }
         startTopTitleAnimation();
+      }
+
+      let activePointerId = null;
+
+      topPage.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('#top-controls')) return;
+        isDraggingTop = true;
+        activePointerId = e.pointerId;
+        touchStartX = e.clientX;
+        touchStartY = e.clientY;
+        topPage.classList.add('swiping');
+        try {
+          topPage.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      });
+
+      topPage.addEventListener('pointermove', (e) => {
+        if (!isDraggingTop) return;
+        e.preventDefault();
+      });
+
+      function handleTopPointerEnd(e) {
+        if (!isDraggingTop) return;
+        isDraggingTop = false;
+        topPage.classList.remove('swiping');
+
+        if (activePointerId !== null) {
+          try {
+            topPage.releasePointerCapture(activePointerId);
+          } catch (_) {}
+          activePointerId = null;
+        }
+
+        const deltaX = e.clientX - touchStartX;
+        const deltaY = e.clientY - touchStartY;
+
+        if (deltaY < -40 && Math.abs(deltaY) >= Math.abs(deltaX)) {
+          if (isTopSwipeUnlocked()) {
+            openSecretPage();
+          }
+        } else {
+          topPage.style.transform = '';
+          if (Math.abs(deltaX) < 12 && Math.abs(deltaY) < 12 && isSoundEnabled) {
+            initAudioContext();
+            startBGM();
+          }
+        }
+      }
+
+      topPage.addEventListener('pointerup', handleTopPointerEnd);
+      topPage.addEventListener('pointercancel', (e) => {
+        if (!isDraggingTop) return;
+        const deltaX = e.clientX - touchStartX;
+        const deltaY = e.clientY - touchStartY;
+        isDraggingTop = false;
+        activePointerId = null;
+        topPage.classList.remove('swiping');
+
+        if (deltaY < -40 && Math.abs(deltaY) >= Math.abs(deltaX)) {
+          if (isTopSwipeUnlocked()) {
+            openSecretPage();
+          }
+        } else {
+          topPage.style.transform = '';
+        }
+      });
+
+      backToTopBtn.addEventListener('click', () => {
+        returnToTopPage();
+      });
+
+      missionBackBtn.addEventListener('click', () => {
+        if (previousPageBeforeMissionList === 'secret') {
+          openSecretPage();
+        } else {
+          returnToTopPage();
+        }
+      });
+
+      detailBackBtn.addEventListener('click', () => {
+        openMissionListPage(previousPageBeforeMissionList);
+      });
+
+      // =========================================================================
+      // 5. MISSION一覧ページの描画・ロック制御・遷移処理
+      // =========================================================================
+      function renderSingleMiniDice(visualEl, numberEl, val) {
+        if (!visualEl || !numberEl) return;
+
+        if (val === null || val < 1 || val > 6) {
+          visualEl.innerHTML = '<span class="mini-dice-empty">?</span>';
+          numberEl.textContent = '未記録';
+          return;
+        }
+
+        const pipLayouts = {
+          1: [0, 0, 0, 0, 2, 0, 0, 0, 0],
+          2: [1, 0, 0, 0, 0, 0, 0, 0, 1],
+          3: [1, 0, 0, 0, 1, 0, 0, 0, 1],
+          4: [1, 0, 1, 0, 0, 0, 1, 0, 1],
+          5: [1, 0, 1, 0, 1, 0, 1, 0, 1],
+          6: [1, 0, 1, 1, 0, 1, 1, 0, 1]
+        };
+
+        const cells = pipLayouts[val] || [];
+        visualEl.innerHTML = cells
+          .map((cell) => {
+            if (cell === 2) return '<span class="mini-pip red"></span>';
+            if (cell === 1) return '<span class="mini-pip"></span>';
+            return '<span></span>';
+          })
+          .join('');
+        numberEl.textContent = `${val}`;
+      }
+
+      function renderMiniDiceVisual(leftVal, rightVal) {
+        renderSingleMiniDice(missionLeftDiceVisual, missionLeftDiceNumber, leftVal);
+        renderSingleMiniDice(missionRightDiceVisual, missionRightDiceNumber, rightVal);
+
+        const windValueEl = document.getElementById('mission-wind-memory-value');
+        const windVisualEl = document.getElementById('mission-wind-memory-visual');
+        if (!windValueEl || !windVisualEl) return;
+
+        const hasWind = Boolean(selectedPlayerWind);
+        windValueEl.textContent = hasWind ? selectedPlayerWind : '未記録';
+        windVisualEl.innerHTML = `
+          <div style="width:34px;height:44px;flex-shrink:0;background:linear-gradient(180deg,#ffffff 0%,#f3efe6 82%,#d8d0c1 100%);border:1px solid #e2ddd2;border-bottom:4px solid #2b6cb0;border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:'Noto Serif JP',serif;font-weight:900;font-size:${hasWind ? '20px' : '15px'};color:${hasWind ? '#111111' : '#64748b'};box-shadow:0 2px 6px rgba(0,0,0,0.65);">
+            ${hasWind ? selectedPlayerWind : '?'}
+          </div>
+        `;
+
+        if (!missionDiceMemoryBox) return;
+        missionDiceMemoryBox.style.flexWrap = 'wrap';
+        const topCols = missionDiceMemoryBox.querySelectorAll(':scope > .mission-memory-col');
+        topCols.forEach((col) => {
+          col.style.flex = '0 0 33.3333%';
+        });
+
+        let row2Container = document.getElementById('mission-m01-memory-row');
+        if (!row2Container) {
+          row2Container = document.createElement('div');
+          row2Container.id = 'mission-m01-memory-row';
+          row2Container.style.cssText = 'width:100%;display:flex;align-items:stretch;justify-content:space-between;border-top:1px solid #ffffff;margin-top:8px;padding-top:8px;';
+          missionDiceMemoryBox.appendChild(row2Container);
+        }
+
+        const m01MemoryItems = [
+          {
+            label: '嶺上牌',
+            tile: window.rememberedRinshanTile || null,
+            num: window.rememberedRinshanNum ?? null
+          },
+          {
+            label: 'ドラ表示牌',
+            tile: window.rememberedDoraIndicatorTile || null,
+            num: window.rememberedDoraIndicatorNum ?? null
+          },
+          {
+            label: 'ドラ牌',
+            tile: window.rememberedDoraTile || null,
+            num: window.rememberedDoraNum ?? null
+          }
+        ];
+
+        row2Container.innerHTML = m01MemoryItems
+          .map((item) => {
+            const hasTile = Boolean(item.tile);
+            const topText = hasTile && item.num !== null ? `${item.num}` : '未記録';
+            const tileInner = hasTile
+              ? getMahjongTileSVG(item.tile, { blackManzuKanji: true })
+              : '<span style="font-family:\'Noto Serif JP\',serif;font-weight:900;font-size:15px;color:#64748b;">?</span>';
+            return `
+              <div class="mission-memory-col" style="flex:0 0 33.3333%;">
+                <span class="mission-dice-memory-value">${topText}</span>
+                <div class="mission-memory-graphic-slot">
+                  <div style="width:34px;height:44px;flex-shrink:0;background:linear-gradient(180deg,#ffffff 0%,#f3efe6 82%,#d8d0c1 100%);border:1px solid #e2ddd2;border-bottom:4px solid #b87728;border-radius:5px;padding:2px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.65);">
+                    ${tileInner}
+                  </div>
+                </div>
+                <span class="mission-dice-memory-label">${item.label}</span>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderMissionList() {
+        syncClearedMissionsFromStorage();
+        renderMiniDiceVisual(rememberedLeftDice, rememberedRightDice);
+
+        missionButtons.forEach((btn) => {
+          const mNum = Number(btn.dataset.mission);
+          const badge = document.getElementById(`badge-${mNum}`);
+
+          if (mNum === 6) {
+            if (clearedMissions[5]) {
+              finalMissionItem.classList.remove('final-hidden');
+              btn.disabled = false;
+              btn.classList.remove('locked');
+              if (badge) badge.textContent = clearedMissions[6] ? 'CLEARED' : 'PLAY';
+            } else {
+              finalMissionItem.classList.add('final-hidden');
+              btn.disabled = true;
+            }
+            return;
+          }
+
+          const isUnlocked = mNum === 1 || clearedMissions[mNum - 1] === true;
+          if (isUnlocked) {
+            btn.disabled = false;
+            btn.classList.remove('locked');
+            if (badge) {
+              badge.textContent = clearedMissions[mNum] ? 'CLEARED' : 'PLAY';
+            }
+          } else {
+            btn.disabled = true;
+            btn.classList.add('locked');
+            if (badge) {
+              badge.textContent = 'LOCKED';
+            }
+          }
+        });
+      }
+
+      missionButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mNum = Number(btn.dataset.mission);
+          if (mNum === 6 && !clearedMissions[5]) return;
+          if (mNum > 1 && mNum < 6 && !clearedMissions[mNum - 1]) return;
+
+          playSFX('tile');
+          openMissionDetail(mNum);
+        });
+      });
+
+      function openMissionDetail(mNum) {
+        hideAllOverlayPages();
+
+        if (mNum === 1) {
+          mission01Page.classList.add('active');
+          initMission01();
+          return;
+        }
+
+        if (mNum === 2) {
+          mission02Page.classList.add('active');
+          initMission02();
+          return;
+        }
+
+        if (mNum === 3) {
+          mission03Page.classList.add('active');
+          initMission03();
+          return;
+        }
+
+        if (mNum === 4) {
+          mission04Page.classList.add('active');
+          initMission04();
+          return;
+        }
+
+        if (mNum === 5) {
+          saveClearedMissionsToStorage();
+          try {
+            window.location.href = './index2.html';
+          } catch (_) {
+            mission05Page.classList.add('active');
+            initMission05();
+          }
+          return;
+        }
+
+        const label = mNum === 6 ? 'FINAL MISSION' : `MISSION 0${mNum}`;
+        detailMissionTitle.textContent = label;
+        const windText = selectedPlayerWind ? `（選択した自風：${selectedPlayerWind}）` : '';
+        detailMissionDesc.textContent = `${label} の詳細仕様を待機中です。${windText}`;
+        missionDetailPage.classList.add('active');
+      }
+
+      // =========================================================================
+      // 6. 隠しページ：背景の青白く光る炎アニメーション（Canvas）
+      // =========================================================================
+      const flameCanvas = document.getElementById('flame-canvas');
+      const fCtx = flameCanvas.getContext('2d');
+      let flameAnimId = null;
+      let particles = [];
+
+      function resizeFlameCanvas() {
+        const rect = secretPage.getBoundingClientRect();
+        flameCanvas.width = rect.width || 412;
+        flameCanvas.height = rect.height || 844;
+      }
+
+      class FlameParticle {
+        constructor(w, h) {
+          this.reset(w, h, true);
+        }
+
+        reset(w, h, initial = false) {
+          this.x = w * 0.5 + (Math.random() - 0.5) * w * 0.75;
+          this.y = initial ? h - Math.random() * h * 0.7 : h + 20;
+          this.vx = (Math.random() - 0.5) * 0.9;
+          this.vy = -(1.4 + Math.random() * 2.6);
+          this.radius = 18 + Math.random() * 42;
+          this.life = 0;
+          this.maxLife = 70 + Math.random() * 80;
+          this.wobbleSpeed = 0.03 + Math.random() * 0.04;
+          this.wobbleOffset = Math.random() * Math.PI * 2;
+        }
+
+        update(w, h) {
+          this.life++;
+          this.x += this.vx + Math.sin(this.life * this.wobbleSpeed + this.wobbleOffset) * 0.65;
+          this.y += this.vy;
+          this.radius *= 0.992;
+
+          if (this.life >= this.maxLife || this.y < -60 || this.radius < 2) {
+            this.reset(w, h, false);
+          }
+        }
+
+        draw(ctx) {
+          const progress = this.life / this.maxLife;
+          const alpha = Math.sin(progress * Math.PI) * 0.36;
+          if (alpha <= 0.005) return;
+
+          const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.radius);
+          grad.addColorStop(0, `rgba(225, 248, 255, ${alpha})`);
+          grad.addColorStop(0.4, `rgba(75, 185, 255, ${alpha * 0.75})`);
+          grad.addColorStop(0.75, `rgba(15, 95, 220, ${alpha * 0.35})`);
+          grad.addColorStop(1, 'rgba(0, 20, 60, 0)');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function startFlameAnimation() {
+        resizeFlameCanvas();
+        if (particles.length === 0) {
+          for (let i = 0; i < 65; i++) {
+            particles.push(new FlameParticle(flameCanvas.width, flameCanvas.height));
+          }
+        }
+        if (flameAnimId) return;
+
+        function loop() {
+          const w = flameCanvas.width;
+          const h = flameCanvas.height;
+          fCtx.globalCompositeOperation = 'source-over';
+          fCtx.fillStyle = 'rgba(0, 2, 8, 0.24)';
+          fCtx.fillRect(0, 0, w, h);
+
+          fCtx.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < particles.length; i++) {
+            particles[i].update(w, h);
+            particles[i].draw(fCtx);
+          }
+
+          flameAnimId = requestAnimationFrame(loop);
+        }
+        loop();
+      }
+
+      function stopFlameAnimation() {
+        if (flameAnimId) {
+          cancelAnimationFrame(flameAnimId);
+          flameAnimId = null;
+        }
+      }
+
+      window.addEventListener('resize', () => {
+        if (secretPage.classList.contains('active')) {
+          resizeFlameCanvas();
+        }
+      });
+
+      // =========================================================================
+      // 7. 隠しページ：3Dサイコロ回転＆麻雀牌（東・南・西・北）ギミック
+      // =========================================================================
+      let isDiceRolling = false;
+      let isDiceRevealed = false;
+      let diceRollAnimId = null;
+      let diceIdleAnimId = null;
+      let secretPageShownAt = 0;
+      const SECRET_DICE_LOCK_MS = 5000;
+      let currentCorrectWind = '東';
+      let guideTypewriterTimerId = null;
+      let feedbackTypewriterTimerId = null;
+      let m01IntroTypewriterTimerId = null;
+
+      function stopTypewriterTimers() {
+        if (guideTypewriterTimerId) {
+          clearInterval(guideTypewriterTimerId);
+          guideTypewriterTimerId = null;
+        }
+        if (feedbackTypewriterTimerId) {
+          clearInterval(feedbackTypewriterTimerId);
+          feedbackTypewriterTimerId = null;
+        }
+        if (m01IntroTypewriterTimerId) {
+          clearInterval(m01IntroTypewriterTimerId);
+          m01IntroTypewriterTimerId = null;
+        }
+        if (tileMessageText) tileMessageText.classList.remove('typewriter-cursor');
+        if (secretFeedback) secretFeedback.classList.remove('typewriter-cursor');
+        if (m01IntroText) m01IntroText.classList.remove('typewriter-cursor');
+      }
+
+      function runM01Typewriter(targetEl, fullText, speedMs = 120, onComplete = null) {
+        if (m01IntroTypewriterTimerId) {
+          clearInterval(m01IntroTypewriterTimerId);
+          m01IntroTypewriterTimerId = null;
+        }
+        targetEl.textContent = '';
+        targetEl.classList.add('typewriter-cursor');
+        let index = 0;
+
+        m01IntroTypewriterTimerId = setInterval(() => {
+          if (index < fullText.length) {
+            targetEl.textContent += fullText.charAt(index);
+            index++;
+          } else {
+            clearInterval(m01IntroTypewriterTimerId);
+            m01IntroTypewriterTimerId = null;
+            targetEl.classList.remove('typewriter-cursor');
+            if (typeof onComplete === 'function') {
+              onComplete();
+            }
+          }
+        }, speedMs);
+      }
+
+      function runTypewriter(targetEl, fullText, isGuide = true, speedMs = 55) {
+        if (isGuide) {
+          if (guideTypewriterTimerId) {
+            clearInterval(guideTypewriterTimerId);
+            guideTypewriterTimerId = null;
+          }
+        } else {
+          if (feedbackTypewriterTimerId) {
+            clearInterval(feedbackTypewriterTimerId);
+            feedbackTypewriterTimerId = null;
+          }
+        }
+
+        targetEl.textContent = '';
+        targetEl.classList.add('typewriter-cursor');
+        let index = 0;
+
+        const timerId = setInterval(() => {
+          if (index < fullText.length) {
+            targetEl.textContent += fullText.charAt(index);
+            index++;
+          } else {
+            clearInterval(timerId);
+            if (isGuide) {
+              guideTypewriterTimerId = null;
+            } else {
+              feedbackTypewriterTimerId = null;
+            }
+            targetEl.classList.remove('typewriter-cursor');
+          }
+        }, speedMs);
+
+        if (isGuide) {
+          guideTypewriterTimerId = timerId;
+        } else {
+          feedbackTypewriterTimerId = timerId;
+        }
+      }
+
+      const faceRotations = {
+        1: { x: 0, y: 0 },
+        2: { x: -90, y: 0 },
+        3: { x: 0, y: -90 },
+        4: { x: 0, y: 90 },
+        5: { x: 90, y: 0 },
+        6: { x: 0, y: 180 }
+      };
+
+      const windBySum = {
+        2: '南', 6: '南', 10: '南',
+        3: '西', 7: '西', 11: '西',
+        4: '北', 8: '北', 12: '北',
+        5: '東', 9: '東'
+      };
+
+      function stopDiceIdleAnimation() {
+        if (diceIdleAnimId) {
+          cancelAnimationFrame(diceIdleAnimId);
+          diceIdleAnimId = null;
+        }
+      }
+
+      function startDiceIdleAnimation() {
+        stopDiceIdleAnimation();
+        let rot1 = { x: -22, y: 32, z: 0 };
+        let rot2 = { x: 24, y: -38, z: 0 };
+        let lastTime = performance.now();
+
+        function loop(now) {
+          if (isDiceRolling || isDiceRevealed || !secretPage.classList.contains('active')) {
+            diceIdleAnimId = null;
+            return;
+          }
+          const dt = (now - lastTime) / 1000;
+          lastTime = now;
+
+          rot1.x = (rot1.x + 28 * dt) % 360;
+          rot1.y = (rot1.y + 42 * dt) % 360;
+          rot1.z = (rot1.z + 16 * dt) % 360;
+
+          rot2.x = (rot2.x - 32 * dt) % 360;
+          rot2.y = (rot2.y + 36 * dt) % 360;
+          rot2.z = (rot2.z - 20 * dt) % 360;
+
+          dice1El.style.transform = `rotateX(${rot1.x}deg) rotateY(${rot1.y}deg) rotateZ(${rot1.z}deg)`;
+          dice2El.style.transform = `rotateX(${rot2.x}deg) rotateY(${rot2.y}deg) rotateZ(${rot2.z}deg)`;
+
+          diceIdleAnimId = requestAnimationFrame(loop);
+        }
+
+        diceIdleAnimId = requestAnimationFrame(loop);
+      }
+
+      function resetSecretPage() {
+        stopDiceIdleAnimation();
+        stopTypewriterTimers();
+        [dice1El, dice2El].forEach((cube) => {
+          if (cube && cube.children.length === 0) {
+            const faces = [
+              { cls: 'face-1', pips: [0,0,0,0,2,0,0,0,0] },
+              { cls: 'face-6', pips: [1,0,1,1,0,1,1,0,1] },
+              { cls: 'face-3', pips: [1,0,0,0,1,0,0,0,1] },
+              { cls: 'face-4', pips: [1,0,1,0,0,0,1,0,1] },
+              { cls: 'face-2', pips: [1,0,0,0,0,0,0,0,1] },
+              { cls: 'face-5', pips: [1,0,1,0,1,0,1,0,1] }
+            ];
+            cube.innerHTML = faces.map((f) =>
+              `<div class="dice-face ${f.cls}">${f.pips.map((p) => p === 2 ? '<span class="pip red"></span>' : p === 1 ? '<span class="pip"></span>' : '<span></span>').join('')}</div>`
+            ).join('');
+          }
+        });
+        secretPageShownAt = performance.now();
+        if (diceRollAnimId) {
+          cancelAnimationFrame(diceRollAnimId);
+          diceRollAnimId = null;
+        }
+        isDiceRolling = false;
+        isDiceRevealed = false;
+        mahjongContainer.classList.remove('visible');
+        tileMessageBox.classList.remove('closed');
+        tileMessageText.textContent = '';
+        secretFeedback.classList.remove('show');
+        secretFeedback.textContent = '';
+        if (secretIntroMsg) {
+          secretIntroMsg.classList.remove('play');
+          void secretIntroMsg.offsetWidth;
+          secretIntroMsg.classList.add('play');
+        }
+        startDiceIdleAnimation();
+      }
+
+      function rollDice() {
+        if (performance.now() - secretPageShownAt < SECRET_DICE_LOCK_MS) return;
+        if (isDiceRolling) return;
+        stopDiceIdleAnimation();
+        stopTypewriterTimers();
+        isDiceRolling = true;
+        isDiceRevealed = false;
+        mahjongContainer.classList.remove('visible');
+        secretFeedback.classList.remove('show');
+        playSFX('dice');
+
+        const val1 = Math.floor(Math.random() * 6) + 1;
+        const val2 = Math.floor(Math.random() * 6) + 1;
+        rememberedLeftDice = val1;
+        rememberedRightDice = val2;
+        const sum = val1 + val2;
+        currentCorrectWind = windBySum[sum];
+
+        const target1 = faceRotations[val1];
+        const target2 = faceRotations[val2];
+
+        const endX1 = target1.x + 1080;
+        const endY1 = target1.y + 1440;
+        const endX2 = target2.x + 1440;
+        const endY2 = target2.y + 1080;
+
+        const duration = 1100;
+        const startTime = performance.now();
+
+        function animateRoll(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(elapsed / duration, 1);
+          const ease = 1 - Math.pow(1 - t, 3);
+
+          const curX1 = -22 + (endX1 + 22) * ease;
+          const curY1 = 32 + (endY1 - 32) * ease;
+          const curX2 = 24 + (endX2 - 24) * ease;
+          const curY2 = -38 + (endY2 + 38) * ease;
+
+          dice1El.style.transform = `rotateX(${curX1}deg) rotateY(${curY1}deg)`;
+          dice2El.style.transform = `rotateX(${curX2}deg) rotateY(${curY2}deg)`;
+
+          if (t < 1) {
+            diceRollAnimId = requestAnimationFrame(animateRoll);
+          } else {
+            dice1El.style.transform = `rotateX(${target1.x}deg) rotateY(${target1.y}deg)`;
+            dice2El.style.transform = `rotateX(${target2.x}deg) rotateY(${target2.y}deg)`;
+            isDiceRolling = false;
+            isDiceRevealed = true;
+            tileMessageBox.classList.remove('closed');
+            mahjongContainer.classList.add('visible');
+            runTypewriter(tileMessageText, '4つの麻雀牌のどれか1枚をタップせよ！', true, 150);
+          }
+        }
+
+        diceRollAnimId = requestAnimationFrame(animateRoll);
+      }
+
+      diceArea.addEventListener('click', () => {
+        rollDice();
+      });
+
+      diceArea.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          rollDice();
+        }
+      });
+
+      closeMsgBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (guideTypewriterTimerId) {
+          clearInterval(guideTypewriterTimerId);
+          guideTypewriterTimerId = null;
+        }
+        tileMessageBox.classList.add('closed');
+      });
+
+      tileButtons.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!isDiceRevealed) return;
+
+          const chosenWind = btn.dataset.wind;
+          playSFX('tile');
+
+          if (chosenWind === currentCorrectWind) {
+            selectedPlayerWind = chosenWind;
+            stopTypewriterTimers();
+            secretFeedback.classList.remove('show');
+            playSFX('success');
+            setTimeout(() => {
+              openMissionListPage('secret');
+            }, 350);
+          } else {
+            playSFX('error');
+            if (feedbackTypewriterTimerId) {
+              clearInterval(feedbackTypewriterTimerId);
+              feedbackTypewriterTimerId = null;
+            }
+            secretFeedback.classList.remove('typewriter-cursor');
+            secretFeedback.textContent = `｢${chosenWind}｣は違うようだ。振り直すこともできるが･･･。`;
+            secretFeedback.classList.add('show');
+          }
+        });
+      });
+
+      // =========================================================================
+      // 8. 麻雀牌全34種類の伝統的SVG図柄生成ユーティリティ（MISSION 01 & 02共通）
+      // =========================================================================
+      const KANJI_NUMS = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
+
+      const ALL_MAHJONG_TILES = [
+        ...Array.from({ length: 9 }, (_, i) => ({ id: `m${i + 1}`, suit: 'm', num: i + 1, label: `${KANJI_NUMS[i]}萬` })),
+        ...Array.from({ length: 9 }, (_, i) => ({ id: `p${i + 1}`, suit: 'p', num: i + 1, label: `${i + 1}筒` })),
+        ...Array.from({ length: 9 }, (_, i) => ({ id: `s${i + 1}`, suit: 's', num: i + 1, label: `${i + 1}索` })),
+        { id: 'z1', suit: 'z', num: 1, label: '東', char: '東', color: '#111111' },
+        { id: 'z2', suit: 'z', num: 2, label: '南', char: '南', color: '#111111' },
+        { id: 'z3', suit: 'z', num: 3, label: '西', char: '西', color: '#111111' },
+        { id: 'z4', suit: 'z', num: 4, label: '北', char: '北', color: '#111111' },
+        { id: 'z5', suit: 'z', num: 5, label: '白', char: '', color: '#1e3a8a' },
+        { id: 'z6', suit: 'z', num: 6, label: '發', char: '發', color: '#0b7a3e' },
+        { id: 'z7', suit: 'z', num: 7, label: '中', char: '中', color: '#d90429' }
+      ];
+
+      function renderPinCircle(cx, cy, r, color) {
+        return `
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+          <circle cx="${cx}" cy="${cy}" r="${r * 0.86}" fill="${color}"/>
+          <circle cx="${cx}" cy="${cy}" r="${r * 0.62}" fill="none" stroke="#ffffff" stroke-width="1.15" stroke-dasharray="2.4 1.8"/>
+          <circle cx="${cx}" cy="${cy}" r="${r * 0.36}" fill="#ffffff"/>
+          <circle cx="${cx}" cy="${cy}" r="${r * 0.16}" fill="${color}"/>
+        `;
+      }
+
+      function renderOnePinWheel(cx, cy) {
+        let petals = '';
+        for (let i = 0; i < 12; i++) {
+          const deg = i * 30;
+          petals += `<ellipse cx="${cx}" cy="${cy - 14.5}" rx="2.3" ry="5.2" fill="#163d66" stroke="#0d233a" stroke-width="0.45" transform="rotate(${deg} ${cx} ${cy})"/>`;
+        }
+        let innerDots = '';
+        for (let i = 0; i < 8; i++) {
+          const deg = i * 45;
+          innerDots += `<circle cx="${cx}" cy="${cy - 7.8}" r="1.45" fill="#d90429" transform="rotate(${deg} ${cx} ${cy})"/>`;
+        }
+        return `
+          <circle cx="${cx}" cy="${cy}" r="22.5" fill="#163d66" stroke="#0d233a" stroke-width="1.2"/>
+          <circle cx="${cx}" cy="${cy}" r="20.2" fill="#ffffff"/>
+          ${petals}
+          <circle cx="${cx}" cy="${cy}" r="10.8" fill="#d90429" stroke="#111111" stroke-width="0.8"/>
+          <circle cx="${cx}" cy="${cy}" r="9.4" fill="#ffffff"/>
+          ${innerDots}
+          <circle cx="${cx}" cy="${cy}" r="4.6" fill="#d90429" stroke="#111111" stroke-width="0.7"/>
+          <circle cx="${cx}" cy="${cy}" r="1.6" fill="#ffffff"/>
+        `;
+      }
+
+      function renderSouStick(cx, cy, h, color) {
+        const w = 9.4;
+        const hw = w / 2;
+        const hh = h / 2;
+        const strokeColor = color === '#d90429' ? '#7f0000' : '#063d1f';
+        return `
+          <g transform="translate(${cx} ${cy})">
+            <path d="M ${-hw * 0.92} ${-hh + 2.4}
+                     C ${-hw * 1.15} ${-hh - 0.5}, ${hw * 1.15} ${-hh - 0.5}, ${hw * 0.92} ${-hh + 2.4}
+                     Q ${hw * 0.52} ${-hh * 0.45} ${hw * 0.88} 0
+                     Q ${hw * 0.52} ${hh * 0.45} ${hw * 0.92} ${hh - 2.4}
+                     C ${hw * 1.15} ${hh + 0.5}, ${-hw * 1.15} ${hh + 0.5}, ${-hw * 0.92} ${hh - 2.4}
+                     Q ${-hw * 0.52} ${hh * 0.45} ${-hw * 0.88} 0
+                     Q ${-hw * 0.52} ${-hh * 0.45} ${-hw * 0.92} ${-hh + 2.4} Z"
+                  fill="${color}" stroke="${strokeColor}" stroke-width="0.6"/>
+            <line x1="0" y1="${-hh + 2.8}" x2="0" y2="-1.8" stroke="#ffffff" stroke-width="0.95" stroke-linecap="round"/>
+            <line x1="0" y1="1.8" x2="0" y2="${hh - 2.8}" stroke="#ffffff" stroke-width="0.95" stroke-linecap="round"/>
+            <path d="M ${-hw * 0.72} -1.1 Q 0 -2.1 ${hw * 0.72} -1.1" fill="none" stroke="#ffffff" stroke-width="0.85" stroke-linecap="round"/>
+            <path d="M ${-hw * 0.72} 1.1 Q 0 2.1 ${hw * 0.72} 1.1" fill="none" stroke="#ffffff" stroke-width="0.85" stroke-linecap="round"/>
+          </g>
+        `;
+      }
+
+      function renderSouStickRotated(cx, cy, h, color, angleDeg) {
+        return `<g transform="rotate(${angleDeg} ${cx} ${cy})">${renderSouStick(cx, cy, h, color)}</g>`;
+      }
+
+      function renderOneSouPeacock() {
+        return `
+          <g>
+            <!-- 扇状の放射尾羽（緑の繊細な線画） -->
+            <g stroke="#0b7a3e" stroke-width="1.05" stroke-linecap="round" opacity="0.92">
+              <line x1="30" y1="44" x2="10" y2="20"/>
+              <line x1="30" y1="44" x2="14" y2="14"/>
+              <line x1="30" y1="44" x2="20" y2="10"/>
+              <line x1="30" y1="44" x2="26" y2="8"/>
+              <line x1="30" y1="44" x2="32" y2="8"/>
+              <line x1="30" y1="44" x2="38" y2="10"/>
+              <line x1="30" y1="44" x2="44" y2="14"/>
+              <line x1="30" y1="44" x2="49" y2="20"/>
+              <line x1="30" y1="44" x2="52" y2="28"/>
+              <line x1="30" y1="44" x2="50" y2="36"/>
+              <line x1="30" y1="44" x2="8" y2="28"/>
+              <line x1="30" y1="44" x2="10" y2="36"/>
+            </g>
+            <!-- 尾羽の丸模様（緑のリング群） -->
+            <g fill="#ffffff" stroke="#0b7a3e" stroke-width="1.35">
+              <circle cx="21" cy="24" r="3.4"/><circle cx="21" cy="24" r="1.1" fill="#0b7a3e" stroke="none"/>
+              <circle cx="29" cy="21" r="3.6"/><circle cx="29" cy="21" r="1.2" fill="#0b7a3e" stroke="none"/>
+              <circle cx="38" cy="23" r="3.4"/><circle cx="38" cy="23" r="1.1" fill="#0b7a3e" stroke="none"/>
+              <circle cx="17" cy="33" r="3.5"/><circle cx="17" cy="33" r="1.1" fill="#0b7a3e" stroke="none"/>
+              <circle cx="25" cy="31" r="3.6"/><circle cx="25" cy="31" r="1.2" fill="#0b7a3e" stroke="none"/>
+              <circle cx="34" cy="30" r="3.6"/><circle cx="34" cy="30" r="1.2" fill="#0b7a3e" stroke="none"/>
+              <circle cx="42" cy="32" r="3.5"/><circle cx="42" cy="32" r="1.1" fill="#0b7a3e" stroke="none"/>
+              <circle cx="21" cy="40" r="3.5"/><circle cx="21" cy="40" r="1.1" fill="#0b7a3e" stroke="none"/>
+              <circle cx="30" cy="39" r="3.7"/><circle cx="30" cy="39" r="1.2" fill="#0b7a3e" stroke="none"/>
+              <circle cx="39" cy="40" r="3.5"/><circle cx="39" cy="40" r="1.1" fill="#0b7a3e" stroke="none"/>
+            </g>
+            <!-- 左の翼（下向き扇形） -->
+            <path d="M23 51 C14 52, 9 60, 8 69 C15 67, 21 63, 25 56 Z" fill="#ffffff" stroke="#0b7a3e" stroke-width="1.35"/>
+            <g stroke="#0b7a3e" stroke-width="0.9">
+              <line x1="23" y1="53" x2="11" y2="66"/>
+              <line x1="23" y1="55" x2="15" y2="65"/>
+              <line x1="24" y1="57" x2="19" y2="64"/>
+            </g>
+            <!-- 右の翼（広がった線画） -->
+            <path d="M35 50 C44 50, 50 56, 52 66 C45 64, 38 61, 34 55 Z" fill="#ffffff" stroke="#0b7a3e" stroke-width="1.35"/>
+            <g stroke="#0b7a3e" stroke-width="0.9">
+              <line x1="36" y1="52" x2="49" y2="56"/>
+              <line x1="36" y1="54" x2="50" y2="60"/>
+              <line x1="35" y1="56" x2="49" y2="64"/>
+            </g>
+            <!-- 赤い冠羽・くちばし飾り -->
+            <path d="M22 46 Q14 40 10 38" fill="none" stroke="#d90429" stroke-width="1.25" stroke-linecap="round"/>
+            <path d="M21 48 Q13 46 8 46" fill="none" stroke="#d90429" stroke-width="1.25" stroke-linecap="round"/>
+            <path d="M22 50 Q15 51 11 53" fill="none" stroke="#d90429" stroke-width="1.15" stroke-linecap="round"/>
+            <!-- 孔雀の体と首（白地・緑輪郭） -->
+            <path d="M24 50 C20 50, 19 56, 22 61 C25 65, 32 66, 36 62 C39 58, 38 51, 33 49 C29 48, 28 53, 25 53 C23 53, 22 51, 24 50 Z" fill="#ffffff" stroke="#0b7a3e" stroke-width="1.45"/>
+            <circle cx="23.5" cy="50.5" r="3.4" fill="#ffffff" stroke="#0b7a3e" stroke-width="1.35"/>
+            <circle cx="22.5" cy="49.8" r="0.95" fill="#0b7a3e"/>
+            <!-- 赤い脚 -->
+            <path d="M27 65 L26 74 M26 74 L22 76 M26 74 L28 76" fill="none" stroke="#d90429" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M33 64 L34 74 M34 74 L31 76 M34 74 L37 76" fill="none" stroke="#d90429" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        `;
+      }
+
+      function renderSouStickRotated(cx, cy, h, color, angleDeg) {
+        return `<g transform="rotate(${angleDeg} ${cx} ${cy})">${renderSouStick(cx, cy, h, color)}</g>`;
+      }
+
+      // 一索（添付画像「一索.png」準拠：上部の緑の尾羽＋12個の二重丸模様＋白地と濃紺線画の体・翼＋赤いクチバシ・脚）
+      function renderOneSouPeacock() {
+        return `
+          <g>
+            <!-- 上部の緑色の尾羽シルエット（もこもこ＋放射状の房） -->
+            <path d="M16 44 C10 40, 8 31, 13 24 C14 15, 22 9, 30 11 C38 9, 46 15, 47 24 C52 31, 50 40, 44 44 C41 49, 36 51, 30 50 C24 51, 19 49, 16 44 Z" fill="#18834d" stroke="#18834d" stroke-width="1"/>
+            <!-- 尾羽の外周に飛び出す放射状の房 -->
+            <g stroke="#18834d" stroke-width="2" stroke-linecap="round">
+              <line x1="13" y1="29" x2="7" y2="24"/>
+              <line x1="15" y1="22" x2="10" y2="16"/>
+              <line x1="20" y1="15" x2="17" y2="9"/>
+              <line x1="27" y1="12" x2="26" y2="5"/>
+              <line x1="33" y1="12" x2="34" y2="5"/>
+              <line x1="40" y1="15" x2="43" y2="9"/>
+              <line x1="45" y1="22" x2="50" y2="16"/>
+              <line x1="47" y1="29" x2="53" y2="24"/>
+            </g>
+            <!-- 尾羽の中の12個の二重丸模様（上から 2・3・4・3 の配置） -->
+            <g>
+              <!-- 1段目（2個） -->
+              <circle cx="25.5" cy="18" r="3.4" fill="#ffffff"/><circle cx="25.5" cy="18" r="1.45" fill="#18834d"/>
+              <circle cx="34.5" cy="18" r="3.4" fill="#ffffff"/><circle cx="34.5" cy="18" r="1.45" fill="#18834d"/>
+              <!-- 2段目（3個） -->
+              <circle cx="21" cy="26.5" r="3.4" fill="#ffffff"/><circle cx="21" cy="26.5" r="1.45" fill="#18834d"/>
+              <circle cx="30" cy="26.5" r="3.4" fill="#ffffff"/><circle cx="30" cy="26.5" r="1.45" fill="#18834d"/>
+              <circle cx="39" cy="26.5" r="3.4" fill="#ffffff"/><circle cx="39" cy="26.5" r="1.45" fill="#18834d"/>
+              <!-- 3段目（4個） -->
+              <circle cx="17" cy="35.5" r="3.3" fill="#ffffff"/><circle cx="17" cy="35.5" r="1.4" fill="#18834d"/>
+              <circle cx="25.5" cy="35.5" r="3.3" fill="#ffffff"/><circle cx="25.5" cy="35.5" r="1.4" fill="#18834d"/>
+              <circle cx="34.5" cy="35.5" r="3.3" fill="#ffffff"/><circle cx="34.5" cy="35.5" r="1.4" fill="#18834d"/>
+              <circle cx="43" cy="35.5" r="3.3" fill="#ffffff"/><circle cx="43" cy="35.5" r="1.4" fill="#18834d"/>
+              <!-- 4段目（3個） -->
+              <circle cx="21.5" cy="44" r="3.2" fill="#ffffff"/><circle cx="21.5" cy="44" r="1.35" fill="#18834d"/>
+              <circle cx="30" cy="44.5" r="3.2" fill="#ffffff"/><circle cx="30" cy="44.5" r="1.35" fill="#18834d"/>
+              <circle cx="38.5" cy="44" r="3.2" fill="#ffffff"/><circle cx="38.5" cy="44" r="1.35" fill="#18834d"/>
+            </g>
+
+            <!-- 赤いクチバシ・冠羽（左上向き） -->
+            <path d="M21 53.5 L9.5 47.5 L19.5 55.5 Z" fill="#d90429" stroke="#d90429" stroke-width="0.6" stroke-linejoin="round"/>
+            <line x1="19" y1="56.5" x2="11.5" y2="57.5" stroke="#d90429" stroke-width="1.2" stroke-linecap="round"/>
+
+            <!-- 左の広げた翼（濃紺線画・格子模様） -->
+            <path d="M22 57 C14 57, 8 63, 7 69 C13 69, 19 67, 24 62 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round"/>
+            <g stroke="#1e293b" stroke-width="1">
+              <line x1="21" y1="59" x2="10" y2="68"/>
+              <line x1="22" y1="61" x2="15" y2="67"/>
+              <path d="M13 61 Q16 64 19 66" fill="none"/>
+            </g>
+
+            <!-- 右の広げた翼（濃紺線画・格子模様） -->
+            <path d="M36 56 C44 56, 51 62, 53 69 C46 69, 39 67, 34 62 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round"/>
+            <g stroke="#1e293b" stroke-width="1">
+              <line x1="37" y1="58" x2="49" y2="68"/>
+              <line x1="36" y1="60" x2="44" y2="67"/>
+              <path d="M46 60 Q43 63 39 66" fill="none"/>
+            </g>
+
+            <!-- 背中の丸み（濃紺線画・放射線） -->
+            <path d="M26 53 C31 49, 39 51, 41 58 C39 62, 34 64, 28 62 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+            <g stroke="#1e293b" stroke-width="1">
+              <line x1="30" y1="59" x2="31" y2="51"/>
+              <line x1="32" y1="59" x2="36" y2="52"/>
+              <line x1="34" y1="60" x2="39" y2="55"/>
+            </g>
+
+            <!-- 赤い脚（2本＋後ろ爪・足指） -->
+            <g stroke="#d90429" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+              <path d="M25.5 67 L25.5 76.5 M25.5 73 L28 73.5 M25.5 76.5 L21 78.5 M25.5 76.5 L25.5 79.5 M25.5 76.5 L29.5 78.5"/>
+              <path d="M35.5 67 L35.5 76.5 M35.5 73 L38 73.5 M35.5 76.5 L31 78.5 M35.5 76.5 L35.5 79.5 M35.5 76.5 L39.5 78.5"/>
+            </g>
+
+            <!-- 孔雀の頭・首・ふっくらした胴体（白地＋濃紺線画） -->
+            <path d="M22.5 52 C18.5 52, 16.5 56, 18.5 60 C20 63, 19 67, 23 68.5 C26 69.5, 29 68.5, 30 67.5 C31 68.5, 34 69.5, 37.5 68 C41.5 66.5, 42 62, 39 59.5 C36 57.5, 31 59.5, 27 59.5 C25 59.5, 25 57.5, 26.5 56 C27.5 54, 25.5 52, 22.5 52 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+            <!-- 瞳 -->
+            <circle cx="22.5" cy="55.8" r="1.45" fill="#1e293b"/>
+          </g>
+        `;
+      }
+
+      function getMahjongTileSVG(tile, options = {}) {
+        if (tile.suit === 'm') {
+          const k = KANJI_NUMS[tile.num - 1];
+          const numColor = options.blackManzuKanji ? '#111111' : (tile.num === 1 ? '#d90429' : '#111111');
+          return `
+            <svg viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg">
+              <text x="30" y="34" text-anchor="middle" font-family="'Noto Serif JP', serif" font-weight="900" font-size="30" fill="${numColor}" stroke="${numColor}" stroke-width="0.45">${k}</text>
+              <text x="30" y="72" text-anchor="middle" font-family="'Noto Serif JP', serif" font-weight="900" font-size="32" fill="#d90429" stroke="#99000d" stroke-width="0.45" letter-spacing="-1">萬</text>
+            </svg>
+          `;
+        }
+
+        if (tile.suit === 'p') {
+          const n = tile.num;
+          let shapes = '';
+          const B = '#1e3a8a', R = '#d90429';
+          if (n === 1) {
+            shapes = renderOnePinWheel(30, 42);
+          } else if (n === 2) {
+            shapes = renderPinCircle(30, 24, 12.5, B) + renderPinCircle(30, 60, 12.5, B);
+          } else if (n === 3) {
+            shapes = renderPinCircle(18, 20, 9.5, B) + renderPinCircle(30, 42, 9.5, R) + renderPinCircle(42, 64, 9.5, B);
+          } else if (n === 4) {
+            shapes = renderPinCircle(20, 25, 10.5, B) + renderPinCircle(40, 25, 10.5, B) +
+                     renderPinCircle(20, 59, 10.5, B) + renderPinCircle(40, 59, 10.5, B);
+          } else if (n === 5) {
+            shapes = renderPinCircle(18, 21, 8.8, B) + renderPinCircle(42, 21, 8.8, B) +
+                     renderPinCircle(30, 42, 9.2, R) +
+                     renderPinCircle(18, 63, 8.8, B) + renderPinCircle(42, 63, 8.8, B);
+          } else if (n === 6) {
+            shapes = renderPinCircle(20, 19, 8.4, B) + renderPinCircle(40, 19, 8.4, B) +
+                     renderPinCircle(20, 44, 8.4, R) + renderPinCircle(40, 44, 8.4, R) +
+                     renderPinCircle(20, 65, 8.4, R) + renderPinCircle(40, 65, 8.4, R);
+          } else if (n === 7) {
+            shapes = renderPinCircle(16, 17, 7.2, B) + renderPinCircle(30, 23, 7.2, B) + renderPinCircle(44, 29, 7.2, B) +
+                     renderPinCircle(20, 48, 8.2, R) + renderPinCircle(40, 48, 8.2, R) +
+                     renderPinCircle(20, 68, 8.2, R) + renderPinCircle(40, 68, 8.2, R);
+          } else if (n === 8) {
+            [16, 33, 51, 68].forEach((y) => {
+              shapes += renderPinCircle(20, y, 7.5, B) + renderPinCircle(40, y, 7.5, B);
+            });
+          } else if (n === 9) {
+            const cols = [16, 30, 44];
+            const rows = [
+              { y: 18, c: B },
+              { y: 42, c: R },
+              { y: 66, c: B }
+            ];
+            rows.forEach((r) => {
+              cols.forEach((x) => {
+                shapes += renderPinCircle(x, r.y, 6.7, r.c);
+              });
+            });
+          }
+          return `<svg viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg">${shapes}</svg>`;
+        }
+
+        if (tile.suit === 's') {
+          const n = tile.num;
+          const G = '#0b7a3e', R = '#d90429', B = '#1e3a8a';
+          let shapes = '';
+          if (n === 1) {
+            shapes = renderOneSouPeacock();
+          } else if (n === 2) {
+            shapes = renderSouStick(30, 25, 26, G) + renderSouStick(30, 59, 26, G);
+          } else if (n === 3) {
+            shapes = renderSouStick(30, 24, 24, G) + renderSouStick(20, 58, 24, G) + renderSouStick(40, 58, 24, G);
+          } else if (n === 4) {
+            shapes = renderSouStick(20, 25, 25, G) + renderSouStick(40, 25, 25, G) +
+                     renderSouStick(20, 59, 25, G) + renderSouStick(40, 59, 25, G);
+          } else if (n === 5) {
+            shapes = renderSouStick(17, 25, 24, G) + renderSouStick(43, 25, 24, G) +
+                     renderSouStick(30, 42, 24, R) +
+                     renderSouStick(17, 59, 24, G) + renderSouStick(43, 59, 24, G);
+          } else if (n === 6) {
+            [18, 30, 42].forEach((x) => {
+              shapes += renderSouStick(x, 25, 25, G) + renderSouStick(x, 59, 25, G);
+            });
+          } else if (n === 7) {
+            shapes = renderSouStick(30, 16, 18, R);
+            [18, 30, 42].forEach((x) => {
+              shapes += renderSouStick(x, 42, 20, G) + renderSouStick(x, 67, 20, G);
+            });
+          } else if (n === 8) {
+            shapes =
+              renderSouStick(14.5, 23, 25, G) +
+              renderSouStickRotated(23.5, 23, 24, G, 25) +
+              renderSouStickRotated(36.5, 23, 24, G, -25) +
+              renderSouStick(45.5, 23, 25, G) +
+              renderSouStick(14.5, 61, 25, G) +
+              renderSouStickRotated(23.5, 61, 24, G, -25) +
+              renderSouStickRotated(36.5, 61, 24, G, 25) +
+              renderSouStick(45.5, 61, 25, G);
+          } else if (n === 9) {
+            [18, 30, 42].forEach((x, idx) => {
+              const c = idx === 1 ? R : G;
+              shapes += renderSouStick(x, 18, 19, c) + renderSouStick(x, 42, 19, c) + renderSouStick(x, 66, 19, c);
+            });
+          }
+          return `<svg viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg">${shapes}</svg>`;
+        }
+
+        if (tile.id === 'z5') {
+          return `<svg viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg"></svg>`;
+        }
+
+        return `
+          <svg viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg">
+            <text x="30" y="57" text-anchor="middle" font-family="'Noto Serif JP', serif" font-weight="900" font-size="45" fill="${tile.color}" stroke="${tile.color}" stroke-width="0.6">${tile.char}</text>
+          </svg>
+        `;
+      }
+
+      // =========================================================================
+      // 9. MISSION 01 ページ：14個の直方体麻雀牌の浮遊・王牌整列・2段階ギミック
+      // =========================================================================
+      let m01Tiles = [];
+      let m01AnimId = null;
+      let m01State = 'idle'; // 'idle' | 'shuffling' | 'arranged' | 'cleared'
+      let m01ShuffleStart = 0;
+      let m01Left3TopRevealed = false;
+      let m01Left1TopMoved = false;
+
+      function stopM01IntroTimer() {
+        if (m01IntroTypewriterTimerId) {
+          clearInterval(m01IntroTypewriterTimerId);
+          m01IntroTypewriterTimerId = null;
+        }
+        if (m01IntroText) {
+          m01IntroText.classList.remove('typewriter-cursor');
+        }
+      }
+
+      function stopM01Animation() {
+        if (m01AnimId) {
+          cancelAnimationFrame(m01AnimId);
+          m01AnimId = null;
+        }
+      }
+
+      let m01IntroStep = 0;
+      let activeIntroMessages = [
+        'ここでは素早い動きが必要だ。',
+        'だが焦ってはいけない。',
+        'いつもの手順で進めてくれ！'
+      ];
+
+      function setupIntroMessages(messages) {
+        activeIntroMessages = messages;
+        stopM01IntroTimer();
+        m01IntroStep = 0;
+        m01IntroBox.classList.add('active');
+        m01IntroNextBtn.classList.add('hidden');
+        m01IntroCloseBtn.classList.add('hidden');
+        runM01Typewriter(m01IntroText, activeIntroMessages[0], 120, () => {
+          if (activeIntroMessages.length > 1) {
+            m01IntroNextBtn.classList.remove('hidden');
+          } else {
+            m01IntroCloseBtn.classList.remove('hidden');
+          }
+        });
+      }
+
+      function setupM01IntroBox() {
+        setupIntroMessages([
+          'ここでは素早い動きが必要だ。',
+          'だが焦ってはいけない。',
+          'いつもの手順で進めてくれ！'
+        ]);
+      }
+
+      m01IntroNextBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playSFX('tile');
+        m01IntroNextBtn.classList.add('hidden');
+        m01IntroCloseBtn.classList.add('hidden');
+
+        m01IntroStep += 1;
+        const isLast = m01IntroStep >= activeIntroMessages.length - 1;
+        runM01Typewriter(m01IntroText, activeIntroMessages[m01IntroStep], 120, () => {
+          if (isLast) {
+            m01IntroCloseBtn.classList.remove('hidden');
+          } else {
+            m01IntroNextBtn.classList.remove('hidden');
+          }
+        });
+      });
+
+      m01IntroCloseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playSFX('tile');
+        if (m01IntroTypewriterTimerId) {
+          clearInterval(m01IntroTypewriterTimerId);
+          m01IntroTypewriterTimerId = null;
+        }
+        m01IntroText.classList.remove('typewriter-cursor');
+        m01IntroBox.classList.remove('active');
+      });
+
+      function checkM01ClearCondition() {
+        if (m01State !== 'arranged') return;
+        if (m01Left3TopRevealed && m01Left1TopMoved) {
+          m01State = 'cleared';
+          clearedMissions[1] = true;
+          playSFX('success');
+          m01ClearBox.classList.add('visible');
+        }
+      }
+
+      function initMission01() {
+        stopM01Animation();
+
+        if (clearedMissions[1] && m01Tiles.length === 14 && m01Camera.children.length === 14) {
+          m01State = 'cleared';
+          m01IntroBox.classList.remove('active');
+          m01Camera.classList.add('wanpai-view');
+          m01ClearBox.classList.add('visible');
+          startM01Loop();
+          return;
+        }
+
+        m01State = 'idle';
+        m01Left3TopRevealed = false;
+        m01Left1TopMoved = false;
+        m01ClearBox.classList.remove('visible');
+        m01Camera.classList.remove('wanpai-view');
+        m01Camera.innerHTML = '';
+
+        const numberTiles = ALL_MAHJONG_TILES.filter((t) => t.suit !== 'z').sort(() => Math.random() - 0.5);
+        const rinshanTile = numberTiles[0];
+        const doraIndicatorTile = numberTiles[1];
+        const remainingPool = ALL_MAHJONG_TILES
+          .filter((t) => t.id !== rinshanTile.id && t.id !== doraIndicatorTile.id)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 12);
+        const pool = [rinshanTile, remainingPool[0], doraIndicatorTile, ...remainingPool.slice(1)];
+
+        let nextDoraNum = doraIndicatorTile.num + 1;
+        if (doraIndicatorTile.suit === 'z') {
+          if (doraIndicatorTile.num === 4) nextDoraNum = 1;
+          else if (doraIndicatorTile.num === 7) nextDoraNum = 5;
+        } else if (nextDoraNum > 9) {
+          nextDoraNum = 1;
+        }
+        const doraTile = ALL_MAHJONG_TILES.find(
+          (t) => t.suit === doraIndicatorTile.suit && t.num === nextDoraNum
+        ) || doraIndicatorTile;
+
+        window.rememberedDoraIndicatorTile = doraIndicatorTile;
+        window.rememberedDoraIndicatorNum = doraIndicatorTile.num;
+        window.rememberedDoraTile = doraTile;
+        window.rememberedDoraNum = doraTile.num;
+        window.rememberedRinshanTile = rinshanTile;
+        window.rememberedRinshanNum = rinshanTile.num;
+
+        m01Tiles = [];
+
+        const startX = 64;
+        const stepX = 36;
+        const baseY = 74;
+
+        pool.forEach((tileData, idx) => {
+          const colFromLeft = idx % 7;
+          const isTop = idx < 7;
+
+          const targetX = startX + colFromLeft * stepX;
+          const targetY = baseY;
+          const targetZ = isTop ? 28 : 0;
+
+          const slotEl = document.createElement('div');
+          slotEl.className = 'm01-tile-slot';
+
+          const innerEl = document.createElement('div');
+          innerEl.className = 'm01-tile-inner';
+
+          innerEl.innerHTML = `
+            <div class="m01-face m01-back"></div>
+            <div class="m01-face m01-front">${getMahjongTileSVG(tileData, { blackManzuKanji: true })}</div>
+            <div class="m01-face m01-side-top"></div>
+            <div class="m01-face m01-side-bottom"></div>
+            <div class="m01-face m01-side-right"></div>
+            <div class="m01-face m01-side-left"></div>
+          `;
+
+          slotEl.appendChild(innerEl);
+          m01Camera.appendChild(slotEl);
+
+          const tileObj = {
+            idx,
+            colFromLeft,
+            isTop,
+            tileData,
+            slotEl,
+            innerEl,
+            x: (Math.random() - 0.5) * 240 + 150,
+            y: (Math.random() - 0.5) * 380 + 70,
+            z: 20 + Math.random() * 80,
+            vx: (Math.random() - 0.5) * 1.6,
+            vy: (Math.random() - 0.5) * 1.6,
+            rotX: Math.random() * 360,
+            rotY: Math.random() * 360,
+            rotZ: Math.random() * 360,
+            vRotX: (Math.random() - 0.5) * 45,
+            vRotY: (Math.random() - 0.5) * 45,
+            vRotZ: (Math.random() - 0.5) * 45,
+            targetX,
+            targetY,
+            targetZ,
+            curRotX: 0,
+            curRotY: 0,
+            curRotZ: 0,
+            goalRotX: 0,
+            goalRotY: 0,
+            goalRotZ: 0,
+            isFlippingOpen: false,
+            isMovingLeft: false,
+            isPeeking: false,
+            peekResetTimerId: null
+          };
+
+          slotEl.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (m01IntroBox.classList.contains('active')) return;
+
+            if (m01State === 'idle') {
+              startM01Shuffle();
+              return;
+            }
+
+            if (m01State === 'cleared') {
+              if (tileObj.isMovingLeft && !tileObj.isPeeking) {
+                playSFX('tile');
+                tileObj.isPeeking = true;
+                tileObj.isFlippingOpen = true;
+                tileObj.goalRotX = 180;
+              } else {
+                playSFX('tile');
+              }
+              return;
+            }
+
+            if (m01State !== 'arranged') return;
+
+            if (tileObj.colFromLeft === 2 && tileObj.isTop && !m01Left3TopRevealed) {
+              playSFX('tile');
+              tileObj.isFlippingOpen = true;
+              tileObj.goalRotX = 180;
+              m01Left3TopRevealed = true;
+              checkM01ClearCondition();
+              return;
+            }
+
+            if (tileObj.colFromLeft === 0 && tileObj.isTop && !m01Left1TopMoved) {
+              playSFX('tile');
+              const leftBottomTile = m01Tiles.find((t) => t.colFromLeft === 0 && !t.isTop);
+              if (leftBottomTile) {
+                tileObj.targetX = leftBottomTile.targetX - 36;
+                tileObj.targetY = leftBottomTile.targetY;
+                tileObj.targetZ = leftBottomTile.targetZ;
+              }
+              tileObj.isMovingLeft = true;
+              m01Left1TopMoved = true;
+              checkM01ClearCondition();
+              return;
+            }
+
+            playSFX('tile');
+          });
+
+          m01Tiles.push(tileObj);
+        });
+
+        setupM01IntroBox();
+        startM01Loop();
+      }
+
+      function startM01Loop() {
+        stopM01Animation();
+        let lastTime = performance.now();
+
+        function loop(now) {
+          if (!mission01Page.classList.contains('active')) {
+            m01AnimId = null;
+            return;
+          }
+          const dt = Math.min((now - lastTime) / 1000, 0.05);
+          lastTime = now;
+
+          if (m01State === 'idle') {
+            m01Tiles.forEach((t) => {
+              t.x += t.vx * 60 * dt;
+              t.y += t.vy * 60 * dt;
+
+              if (t.x < -10) { t.x = -10; t.vx = Math.abs(t.vx); }
+              if (t.x > 318) { t.x = 318; t.vx = -Math.abs(t.vx); }
+              if (t.y < -190) { t.y = -190; t.vy = Math.abs(t.vy); }
+              if (t.y > 260) { t.y = 260; t.vy = -Math.abs(t.vy); }
+
+              t.rotX = (t.rotX + t.vRotX * dt) % 360;
+              t.rotY = (t.rotY + t.vRotY * dt) % 360;
+              t.rotZ = (t.rotZ + t.vRotZ * dt) % 360;
+
+              t.slotEl.style.transform = `translate3d(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px, ${t.z.toFixed(1)}px)`;
+              t.innerEl.style.transform = `rotateX(${t.rotX.toFixed(1)}deg) rotateY(${t.rotY.toFixed(1)}deg) rotateZ(${t.rotZ.toFixed(1)}deg)`;
+            });
+          } else if (m01State === 'shuffling') {
+            const elapsed = (now - m01ShuffleStart) / 1000;
+            const progress = Math.min(elapsed / 2.0, 1);
+
+            m01Tiles.forEach((t) => {
+              if (progress < 0.75) {
+                t.rotX += 780 * dt;
+                t.rotY += 920 * dt;
+                t.rotZ += 640 * dt;
+                t.x += (t.targetX - t.x) * 4.5 * dt;
+                t.y += (t.targetY - t.y) * 4.5 * dt;
+                t.z += (t.targetZ - t.z) * 4.5 * dt;
+              } else {
+                t.x += (t.targetX - t.x) * 12 * dt;
+                t.y += (t.targetY - t.y) * 12 * dt;
+                t.z += (t.targetZ - t.z) * 12 * dt;
+                t.rotX += (0 - (t.rotX % 360)) * 12 * dt;
+                t.rotY += (0 - (t.rotY % 360)) * 12 * dt;
+                t.rotZ += (0 - (t.rotZ % 360)) * 12 * dt;
+              }
+              t.slotEl.style.transform = `translate3d(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px, ${t.z.toFixed(1)}px)`;
+              t.innerEl.style.transform = `rotateX(${t.rotX.toFixed(1)}deg) rotateY(${t.rotY.toFixed(1)}deg) rotateZ(${t.rotZ.toFixed(1)}deg)`;
+            });
+
+            if (progress >= 1) {
+              m01State = 'arranged';
+              m01Camera.classList.add('wanpai-view');
+              m01Tiles.forEach((t) => {
+                t.x = t.targetX;
+                t.y = t.targetY;
+                t.z = t.targetZ;
+                t.curRotX = 0;
+                t.curRotY = 0;
+                t.curRotZ = 0;
+              });
+            }
+          } else {
+            m01Tiles.forEach((t) => {
+              t.x += (t.targetX - t.x) * 7.5 * dt;
+              t.y += (t.targetY - t.y) * 7.5 * dt;
+              t.z += (t.targetZ - t.z) * 7.5 * dt;
+
+              if (t.isFlippingOpen) {
+                if (t.curRotX < t.goalRotX) {
+                  t.curRotX = Math.min(t.goalRotX, t.curRotX + 150 * dt);
+                  if (t.curRotX >= 180 && t.isPeeking && !t.peekResetTimerId) {
+                    t.peekResetTimerId = setTimeout(() => {
+                      t.peekResetTimerId = null;
+                      t.goalRotX = 0;
+                    }, 1000);
+                  }
+                } else if (t.curRotX > t.goalRotX) {
+                  t.curRotX = Math.max(t.goalRotX, t.curRotX - 150 * dt);
+                  if (t.curRotX <= 0 && t.isPeeking) {
+                    t.isPeeking = false;
+                    t.isFlippingOpen = false;
+                  }
+                }
+              }
+
+              t.slotEl.style.transform = `translate3d(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px, ${t.z.toFixed(1)}px)`;
+              t.innerEl.style.transform = `rotateX(${t.curRotX.toFixed(1)}deg) rotateY(0deg) rotateZ(0deg)`;
+            });
+          }
+
+          m01AnimId = requestAnimationFrame(loop);
+        }
+
+        m01AnimId = requestAnimationFrame(loop);
+      }
+
+      function startM01Shuffle() {
+        if (m01State !== 'idle') return;
+        m01State = 'shuffling';
+        m01ShuffleStart = performance.now();
+        playSFX('shuffle');
+      }
+
+      mission01Page.addEventListener('click', (e) => {
+        if (e.target.closest('#m01-back-btn') || e.target.closest('#m01-intro-box')) return;
+        if (m01IntroBox.classList.contains('active')) return;
+        if (m01State === 'idle') {
+          startM01Shuffle();
+        }
+      });
+
+      m01BackBtn.addEventListener('click', () => {
+        openMissionListPage(previousPageBeforeMissionList);
+      });
+
+      // =========================================================================
+      // 10. MISSION 02 ページ
+      // =========================================================================
+      let m02ErrorTypewriterTimerId = null;
+
+      function stopM02ErrorTypewriter() {
+        if (m02ErrorTypewriterTimerId) {
+          clearInterval(m02ErrorTypewriterTimerId);
+          m02ErrorTypewriterTimerId = null;
+        }
+        const errEl = document.getElementById('m02-code-error');
+        if (errEl) {
+          errEl.classList.remove('typewriter-cursor');
+        }
+      }
+
+      function stopM02Timers() {
+        stopM01IntroTimer();
+        stopM02ErrorTypewriter();
+      }
+
+      function initMission02() {
+        stopM02Timers();
+
+        let parkingLot = document.getElementById('m02-parking-lot');
+        if (!parkingLot) {
+          parkingLot = document.createElement('div');
+          parkingLot.id = 'm02-parking-lot';
+          parkingLot.setAttribute('aria-label', 'クルマ6台分の駐車場白線');
+          Object.assign(parkingLot.style, {
+            width: '100%',
+            maxWidth: '348px',
+            height: '104px',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(6, 1fr)',
+            borderBottom: '3px solid #ffffff',
+            borderLeft: '3px solid #ffffff',
+            boxSizing: 'border-box',
+            marginTop: '-36px'
+          });
+
+          for (let i = 0; i < 6; i++) {
+            const bay = document.createElement('div');
+            bay.className = 'm02-parking-bay';
+            bay.dataset.bayIndex = String(i);
+            Object.assign(bay.style, {
+              height: '100%',
+              borderRight: '3px solid #ffffff',
+              boxSizing: 'border-box',
+              position: 'relative',
+              display: 'flex',
+              alignItems: 'flex-end',
+              justifyContent: 'center',
+              gap: '0px',
+              padding: '0 0 4.25px 0'
+            });
+            parkingLot.appendChild(bay);
+          }
+
+          const bayTilePairs = {
+            0: ['m1', 'm6'], // 16
+            1: ['z5', 'p6'], // 06
+            2: ['s6', 's8'], // 68
+            3: ['m8', 'p8'], // 88
+            5: ['m9', 's8']  // 98
+          };
+
+          const bayNumberLabels = {
+            0: '16',
+            1: '06',
+            2: '68',
+            3: '88',
+            5: '98'
+          };
+
+          let isShowingNumbers = false;
+          let isCarTapEnabled = false;
+
+          function renderParkingBays() {
+            Object.entries(bayTilePairs).forEach(([bayIdxStr, pairIds]) => {
+              const bayEl = parkingLot.children[Number(bayIdxStr)];
+              if (!bayEl) return;
+              bayEl.innerHTML = '';
+
+              if (isShowingNumbers) {
+                const numEl = document.createElement('div');
+                Object.assign(numEl.style, {
+                  color: '#ffffff',
+                  fontFamily: "'Noto Sans JP', sans-serif",
+                  fontSize: '22px',
+                  fontWeight: '900',
+                  letterSpacing: '0.06em',
+                  lineHeight: '1',
+                  paddingBottom: '4px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  textShadow: '0 0 8px rgba(255, 255, 255, 0.35)'
+                });
+                const labelText = bayNumberLabels[bayIdxStr] || '';
+                if (labelText === '16') {
+                  numEl.innerHTML = `<svg width="11" height="22" viewBox="0 0 11 22" style="display:inline-block;margin-right:1.5px;filter:drop-shadow(0 0 6px rgba(255,255,255,0.35));" aria-hidden="true"><rect x="3.5" y="3.5" width="4.2" height="16.2" rx="1" fill="#ffffff"/></svg><span style="line-height:1;">6</span>`;
+                } else {
+                  numEl.textContent = labelText;
+                }
+                bayEl.appendChild(numEl);
+                return;
+              }
+
+              pairIds.forEach((tileId) => {
+                const tileData = ALL_MAHJONG_TILES.find((t) => t.id === tileId);
+                if (!tileData) return;
+                const tileWrap = document.createElement('div');
+                Object.assign(tileWrap.style, {
+                  width: '23px',
+                  height: '33px',
+                  flexShrink: '0',
+                  background: 'linear-gradient(180deg, #ffffff 0%, #f5f1e8 85%, #dcd5c7 100%)',
+                  border: '1px solid #d6d0c4',
+                  borderBottom: '3px solid #b87728',
+                  borderRadius: '3px',
+                  padding: '1px',
+                  boxSizing: 'border-box',
+                  boxShadow: '0 2px 5px rgba(0, 0, 0, 0.7)'
+                });
+                tileWrap.innerHTML = getMahjongTileSVG(tileData, { blackManzuKanji: true });
+                bayEl.appendChild(tileWrap);
+              });
+            });
+          }
+
+          parkingLot._resetToTiles = () => {
+            isShowingNumbers = false;
+            isCarTapEnabled = false;
+            renderParkingBays();
+          };
+          parkingLot._enableCarTap = () => {
+            isCarTapEnabled = true;
+          };
+
+          renderParkingBays();
+
+          const carBayEl = parkingLot.children[4];
+          if (carBayEl) {
+            const carWrap = document.createElement('div');
+            Object.assign(carWrap.style, {
+              width: '48px',
+              height: '92px',
+              flexShrink: '0',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              webkitTapHighlightColor: 'transparent',
+              filter: 'drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85))'
+            });
+            carWrap.innerHTML = `
+              <svg viewBox="0 0 60 124" width="48" height="92" xmlns="http://www.w3.org/2000/svg" aria-label="クルマ">
+                <defs>
+                  <linearGradient id="m02SilverBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#cbd5e1"/>
+                    <stop offset="30%" stop-color="#f8fafc"/>
+                    <stop offset="70%" stop-color="#e2e8f0"/>
+                    <stop offset="100%" stop-color="#94a3b8"/>
+                  </linearGradient>
+                  <linearGradient id="m02SilverRoof" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="100%" stop-color="#cbd5e1"/>
+                  </linearGradient>
+                </defs>
+                <rect x="3" y="20" width="5" height="20" rx="2" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+                <rect x="52" y="20" width="5" height="20" rx="2" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+                <rect x="3" y="84" width="5" height="20" rx="2" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+                <rect x="52" y="84" width="5" height="20" rx="2" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+                <path d="M8 38 L2 35 L2 40 L8 42 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="0.6"/>
+                <path d="M52 38 L58 35 L58 40 L52 42 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="0.6"/>
+                <rect x="7" y="5" width="46" height="114" rx="14" fill="url(#m02SilverBody)" stroke="#ffffff" stroke-width="1.4"/>
+                <path d="M12 36 Q30 27 48 36 L44 51 Q30 46 16 51 Z" fill="#0f172a" stroke="#475569" stroke-width="1.1"/>
+                <rect x="14" y="52" width="32" height="33" rx="6" fill="url(#m02SilverRoof)" stroke="#94a3b8" stroke-width="1"/>
+                <path d="M16 86 Q30 90 44 86 L47 99 Q30 105 13 99 Z" fill="#0f172a" stroke="#475569" stroke-width="1.1"/>
+                <rect x="11" y="7" width="10" height="4.2" rx="2" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.6"/>
+                <rect x="39" y="7" width="10" height="4.2" rx="2" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.6"/>
+                <rect x="11" y="113" width="11" height="3.8" rx="1.5" fill="#ef4444"/>
+                <rect x="38" y="113" width="11" height="3.8" rx="1.5" fill="#ef4444"/>
+              </svg>
+            `;
+            carWrap.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (!isCarTapEnabled || m01IntroBox.classList.contains('active')) return;
+              playSFX('tile');
+              isShowingNumbers = !isShowingNumbers;
+              renderParkingBays();
+            });
+            carBayEl.appendChild(carWrap);
+          }
+
+          mission02Page.appendChild(parkingLot);
+
+          const formWrap = document.createElement('div');
+          formWrap.id = 'm02-code-form';
+          Object.assign(formWrap.style, {
+            marginTop: '72px',
+            display: 'flex',
+            visibility: 'hidden',
+            pointerEvents: 'none',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '12px',
+            width: '100%',
+            maxWidth: '240px',
+            minHeight: '132px'
+          });
+
+          const codeInput = document.createElement('input');
+          codeInput.id = 'm02-code-input';
+          codeInput.type = 'text';
+          codeInput.setAttribute('inputmode', 'text');
+          codeInput.setAttribute('autocapitalize', 'off');
+          codeInput.setAttribute('autocorrect', 'off');
+          codeInput.setAttribute('spellcheck', 'false');
+          codeInput.placeholder = 'コード入力';
+          codeInput.maxLength = 8;
+          Object.assign(codeInput.style, {
+            width: '100%',
+            height: '44px',
+            backgroundColor: '#ffffff',
+            border: '2px solid #38bdf8',
+            borderRadius: '8px',
+            color: '#111111',
+            fontFamily: "'Noto Sans JP', sans-serif",
+            fontSize: '22px',
+            fontWeight: '400',
+            textAlign: 'center',
+            letterSpacing: '0.12em',
+            outline: 'none'
+          });
+
+          const submitBtn = document.createElement('button');
+          submitBtn.id = 'm02-code-submit';
+          submitBtn.type = 'button';
+          submitBtn.textContent = '送 信';
+          Object.assign(submitBtn.style, {
+            width: '100%',
+            height: '42px',
+            backgroundColor: '#38bdf8',
+            border: '1px solid #7dd3fc',
+            borderRadius: '8px',
+            color: '#111111',
+            fontFamily: "'Noto Sans JP', sans-serif",
+            fontSize: '18px',
+            fontWeight: '400',
+            letterSpacing: '0.14em',
+            cursor: 'pointer',
+            boxShadow: '0 0 12px rgba(56, 189, 248, 0.35)'
+          });
+
+          const errorMsg = document.createElement('div');
+          errorMsg.id = 'm02-code-error';
+          Object.assign(errorMsg.style, {
+            fontSize: '13px',
+            fontWeight: '700',
+            color: '#e60012',
+            textAlign: 'center',
+            minHeight: '18px',
+            lineHeight: '1.4',
+            whiteSpace: 'nowrap',
+            width: 'max-content',
+            alignSelf: 'center',
+            visibility: 'hidden'
+          });
+          errorMsg.textContent = '';
+
+          const clearBox = document.createElement('div');
+          clearBox.id = 'm02-clear-box';
+          Object.assign(clearBox.style, {
+            marginTop: '14px',
+            width: '88%',
+            maxWidth: '310px',
+            padding: '16px 18px',
+            backgroundColor: '#0a0a0a',
+            border: '1px solid #e60012',
+            borderRadius: '10px',
+            color: '#e60012',
+            textAlign: 'center',
+            boxShadow: '0 0 22px rgba(230, 0, 18, 0.35)',
+            visibility: 'hidden',
+            pointerEvents: 'none'
+          });
+          clearBox.innerHTML = '<div style="font-size:18px;font-weight:900;letter-spacing:0.14em;margin-bottom:6px;">MISSION 02 CLEAR</div><div style="font-size:12px;color:#f3f4f6;line-height:1.5;">MISSION 03 が解放されました。</div>';
+
+          codeInput.addEventListener('input', () => {
+            codeInput.classList.remove('m02-input-error');
+            codeInput.style.color = '#111111';
+            codeInput.style.borderColor = '#38bdf8';
+          });
+
+          submitBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (clearedMissions[2]) return;
+            const normalized = codeInput.value.trim().replace(/[０-９]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+            if (normalized === '87') {
+              clearedMissions[2] = true;
+              stopM02ErrorTypewriter();
+              playSFX('success');
+              errorMsg.style.visibility = 'hidden';
+              errorMsg.textContent = '';
+              codeInput.classList.remove('m02-input-error');
+              codeInput.style.color = '#111111';
+              codeInput.style.borderColor = '#38bdf8';
+              codeInput.disabled = true;
+              submitBtn.disabled = true;
+              submitBtn.style.opacity = '0.5';
+              clearBox.style.visibility = 'visible';
+              clearBox.style.pointerEvents = 'auto';
+            } else {
+              playSFX('error');
+              codeInput.classList.remove('m02-input-error');
+              void codeInput.offsetWidth;
+              codeInput.classList.add('m02-input-error');
+              stopM02ErrorTypewriter();
+              errorMsg.textContent = 'コードが違うようだ。感覚を研ぎ澄ませ！';
+              errorMsg.style.visibility = 'visible';
+            }
+          });
+
+          formWrap.appendChild(codeInput);
+          formWrap.appendChild(submitBtn);
+          formWrap.appendChild(errorMsg);
+          mission02Page.appendChild(formWrap);
+          mission02Page.appendChild(clearBox);
+
+          m01IntroCloseBtn.addEventListener('click', () => {
+            if (mission02Page.classList.contains('active')) {
+              if (typeof parkingLot._enableCarTap === 'function') {
+                parkingLot._enableCarTap();
+              }
+              formWrap.style.visibility = 'visible';
+              formWrap.style.pointerEvents = 'auto';
+            }
+          });
+        }
+
+        const existingForm = document.getElementById('m02-code-form');
+        const existingInput = document.getElementById('m02-code-input');
+        const existingClear = document.getElementById('m02-clear-box');
+        const existingError = document.getElementById('m02-code-error');
+
+        if (clearedMissions[2]) {
+          m01IntroBox.classList.remove('active');
+          if (typeof parkingLot._enableCarTap === 'function') {
+            parkingLot._enableCarTap();
+          }
+          if (existingForm) {
+            existingForm.style.visibility = 'visible';
+            existingForm.style.pointerEvents = 'auto';
+          }
+          if (existingError) {
+            existingError.style.visibility = 'hidden';
+            existingError.textContent = '';
+          }
+          if (existingClear) {
+            existingClear.style.visibility = 'visible';
+            existingClear.style.pointerEvents = 'auto';
+          }
+          return;
+        }
+
+        if (typeof parkingLot._resetToTiles === 'function') {
+          parkingLot._resetToTiles();
+        }
+        if (existingInput) {
+          existingInput.value = '';
+          existingInput.placeholder = 'コード入力';
+          existingInput.classList.remove('m02-input-error');
+          existingInput.style.color = '#111111';
+          existingInput.style.borderColor = '#38bdf8';
+          existingInput.style.backgroundColor = '#ffffff';
+        }
+        if (existingForm) {
+          existingForm.style.visibility = 'hidden';
+          existingForm.style.pointerEvents = 'none';
+        }
+        if (existingError) {
+          existingError.style.visibility = 'hidden';
+          existingError.textContent = '';
+        }
+        if (existingClear) {
+          existingClear.style.visibility = 'hidden';
+          existingClear.style.pointerEvents = 'none';
+        }
+
+        setupIntroMessages([
+          'ここでは動物的直感力が必要だ。',
+          'ピンときた感覚を大事にして...',
+          '隠されたコードを発見せよ！'
+        ]);
+      }
+
+      m02BackBtn.addEventListener('click', () => {
+        openMissionListPage(previousPageBeforeMissionList);
+      });
+
+      // =========================================================================
+      // 11. MISSION 03 ページ
+      // =========================================================================
+      function evaluateKomachiSlots(slots) {
+        const opMap = { '＋': '+', '－': '-', '×': '*', '÷': '/' };
+        let expr = '';
+
+        for (let i = 0; i <= 9; i++) {
+          const tokens = slots[i] || [];
+          if (i >= 1 && i <= 8 && tokens.length === 0) {
+            return { ok: false, reason: 'すべての□に記号または「連 結」を選択してください。' };
+          }
+          tokens.forEach((tk) => {
+            if (tk === '連 結') {
+              // 数字連結
+            } else if (opMap[tk]) {
+              expr += opMap[tk];
+            } else if (tk === '(' || tk === ')') {
+              expr += tk;
+            }
+          });
+          if (i < 9) {
+            expr += String(i + 1);
+          }
+        }
+
+        if (!/^[0-9+\-*/()]+$/.test(expr)) {
+          return { ok: false, reason: '数式の形式が正しくありません。' };
+        }
+        if (/\d\(/.test(expr) || /\)\d/.test(expr) || /\)\(/.test(expr) || /\(\)/.test(expr)) {
+          return { ok: false, reason: '括弧と演算子の並びが正しくありません。' };
+        }
+
+        try {
+          const val = Function(`"use strict"; return (${expr});`)();
+          if (typeof val !== 'number' || !Number.isFinite(val)) {
+            return { ok: false, reason: '計算できない数式です。' };
+          }
+          if (Math.abs(val - 100) < 1e-9) {
+            return { ok: true, value: 100 };
+          }
+          return { ok: false, reason: `現在の計算結果は「${Number(val.toFixed(4))}」だ。100を目指せ！` };
+        } catch (_) {
+          return { ok: false, reason: '数式が完成していないようだ。記号や括弧を見直せ！' };
+        }
+      }
+
+      function buildKomachiPreviewRows(slots) {
+        function formatSlot(idx) {
+          const tokens = slots[idx] || [];
+          let seg = '';
+          tokens.forEach((tk) => {
+            if (tk === '連 結') {
+              // 数字連結
+            } else if (tk === '(' || tk === ')') {
+              seg += tk;
+            } else {
+              seg += ` ${tk} `;
+            }
+          });
+          return seg;
+        }
+
+        const row1Prefix = formatSlot(0).trim();
+        let row1Body = '1';
+        for (let i = 1; i <= 4; i++) {
+          row1Body += formatSlot(i) + String(i + 1);
+        }
+
+        const row2Prefix = formatSlot(5).trim();
+        let row2Body = '6';
+        for (let i = 6; i <= 9; i++) {
+          row2Body += formatSlot(i);
+          if (i < 9) {
+            row2Body += String(i + 1);
+          }
+        }
+        row2Body += ' = 100';
+
+        const row1 = `${row1Prefix ? row1Prefix + ' ' : ''}${row1Body}`;
+        const row2 = `${row2Prefix ? row2Prefix + ' ' : ''}${row2Body}`;
+
+        return {
+          row1,
+          row2
+        };
+      }
+
+      function initMission03() {
+        stopM01IntroTimer();
+
+        let puzzleArea = document.getElementById('m03-puzzle-area');
+        if (!puzzleArea) {
+          puzzleArea = document.createElement('div');
+          puzzleArea.id = 'm03-puzzle-area';
+
+          const slots = Array.from({ length: 10 }, () => []);
+          let selectedSlotIdx = -1;
+
+          const problemBox = document.createElement('div');
+          problemBox.className = 'm03-problem-box';
+          problemBox.innerHTML = '【問題】1から9までの数字を順番通りにならべ、数字の間に「四則演算記号・括弧・連結（数字の連結）」を入れて、答えを「100」にしてください。<br><span style="display:inline-block;margin-top:4px;font-size:12.5px;color:#bae6fd;">※連結の例：1 と 2 の間に「連 結」を入れると「12」になります。</span>';
+
+          const formulaBoard = document.createElement('div');
+          formulaBoard.className = 'm03-formula-board';
+
+          const formulaInner = document.createElement('div');
+          formulaInner.className = 'm03-formula-inner';
+
+          const formulaRow1 = document.createElement('div');
+          formulaRow1.className = 'm03-formula-row';
+          const formulaRow2 = document.createElement('div');
+          formulaRow2.className = 'm03-formula-row';
+          formulaInner.appendChild(formulaRow1);
+          formulaInner.appendChild(formulaRow2);
+          formulaBoard.appendChild(formulaInner);
+
+          const slotButtons = [];
+
+          const setErrorEl = document.createElement('div');
+          setErrorEl.id = 'm03-set-error';
+          setErrorEl.className = 'm03-error-msg';
+
+          const judgeErrorEl = document.createElement('div');
+          judgeErrorEl.id = 'm03-judge-error';
+          judgeErrorEl.className = 'm03-error-msg';
+
+          function clearAllErrors() {
+            setErrorEl.textContent = '';
+            setErrorEl.classList.remove('visible');
+            judgeErrorEl.textContent = '';
+            judgeErrorEl.classList.remove('visible');
+          }
+
+          function showSetError(msg) {
+            judgeErrorEl.textContent = '';
+            judgeErrorEl.classList.remove('visible');
+            setErrorEl.textContent = msg;
+            setErrorEl.classList.add('visible');
+          }
+
+          function showJudgeError(msg) {
+            setErrorEl.textContent = '';
+            setErrorEl.classList.remove('visible');
+            judgeErrorEl.textContent = msg;
+            judgeErrorEl.classList.add('visible');
+          }
+
+          function hideConfirmBox() {
+            const cBox = document.getElementById('m03-confirm-box');
+            if (cBox) cBox.classList.remove('visible');
+          }
+
+          function renderFormulaBoard() {
+            slotButtons.forEach((btn, idx) => {
+              const arr = slots[idx];
+              if (arr.length === 0) {
+                btn.textContent = idx === 0 || idx === 9 ? '( )' : '□';
+                btn.classList.remove('has-value');
+              } else {
+                btn.textContent = arr.join('');
+                btn.classList.add('has-value');
+              }
+              btn.classList.toggle('selected', idx === selectedSlotIdx);
+            });
+          }
+
+          for (let i = 0; i <= 9; i++) {
+            const targetRow = i <= 4 ? formulaRow1 : formulaRow2;
+
+            const sBtn = document.createElement('button');
+            sBtn.type = 'button';
+            sBtn.className = 'm03-slot-btn' + (i === 0 || i === 9 ? ' edge-slot' : '');
+            sBtn.setAttribute('aria-label', i === 0 ? '先頭の括弧スロット' : i === 9 ? '末尾の括弧スロット' : `${i}と${i + 1}の間のスロット`);
+            sBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (clearedMissions[3]) return;
+              playSFX('tile');
+              selectedSlotIdx = i;
+              renderFormulaBoard();
+            });
+            slotButtons.push(sBtn);
+            targetRow.appendChild(sBtn);
+
+            if (i < 9) {
+              const numSpan = document.createElement('span');
+              numSpan.className = 'm03-num-token';
+              numSpan.textContent = String(i + 1);
+              targetRow.appendChild(numSpan);
+            }
+          }
+
+          const equalsSpan = document.createElement('span');
+          equalsSpan.className = 'm03-num-token';
+          equalsSpan.style.color = '#38bdf8';
+          equalsSpan.textContent = '= 100';
+          formulaRow2.appendChild(equalsSpan);
+
+          const paletteGrid = document.createElement('div');
+          paletteGrid.className = 'm03-palette-grid';
+
+          const paletteItems = [
+            { label: '＋', val: '＋' },
+            { label: '－', val: '－' },
+            { label: '×', val: '×' },
+            { label: '÷', val: '÷' },
+            { label: '(', val: '(' },
+            { label: ')', val: ')' },
+            { label: '連 結', val: '連 結', isConcat: true },
+            { label: '1文字消', val: 'DEL', isClear: true }
+          ];
+
+          const arithmeticOps = ['＋', '－', '×', '÷'];
+          const parenOps = ['(', ')'];
+
+          paletteItems.forEach((item) => {
+            const opBtn = document.createElement('button');
+            opBtn.type = 'button';
+            opBtn.className = 'm03-op-btn' + (item.isClear ? ' action-clear' : '') + (item.isConcat ? ' op-concat' : '');
+            opBtn.textContent = item.label;
+            opBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (clearedMissions[3]) return;
+              if (selectedSlotIdx < 0) {
+                selectedSlotIdx = 1;
+              }
+              playSFX('tile');
+              hideConfirmBox();
+              clearAllErrors();
+              const curArr = slots[selectedSlotIdx];
+
+              if (item.val === 'DEL') {
+                if (curArr.length > 0) {
+                  curArr.pop();
+                }
+                renderFormulaBoard();
+                return;
+              }
+
+              if (selectedSlotIdx === 0 || selectedSlotIdx === 9) {
+                if (parenOps.includes(item.val)) {
+                  slots[selectedSlotIdx] = [item.val];
+                  renderFormulaBoard();
+                }
+                return;
+              }
+
+              if (item.val === '連 結') {
+                slots[selectedSlotIdx] = ['連 結'];
+              } else if (arithmeticOps.includes(item.val)) {
+                const base = curArr.filter((v) => v !== '連 結');
+                const existingOpIdx = base.findIndex((v) => arithmeticOps.includes(v));
+                if (existingOpIdx !== -1) {
+                  base[existingOpIdx] = item.val;
+                } else {
+                  base.push(item.val);
+                }
+                slots[selectedSlotIdx] = base;
+              } else if (parenOps.includes(item.val)) {
+                const base = curArr.filter((v) => v !== '連 結');
+                const existingParenIdx = base.findIndex((v) => parenOps.includes(v));
+                if (existingParenIdx !== -1) {
+                  base[existingParenIdx] = item.val;
+                } else {
+                  base.push(item.val);
+                }
+                slots[selectedSlotIdx] = base;
+              }
+              renderFormulaBoard();
+            });
+            paletteGrid.appendChild(opBtn);
+          });
+
+          const submitRow = document.createElement('div');
+          submitRow.className = 'm03-submit-row';
+
+          const submitBtn = document.createElement('button');
+          submitBtn.type = 'button';
+          submitBtn.className = 'm03-submit-btn';
+          submitBtn.textContent = 'セット';
+
+          const resetBtn = document.createElement('button');
+          resetBtn.type = 'button';
+          resetBtn.className = 'm03-reset-btn';
+          resetBtn.textContent = '全クリア';
+
+          const confirmBox = document.createElement('div');
+          confirmBox.id = 'm03-confirm-box';
+
+          const confirmLabel = document.createElement('div');
+          confirmLabel.className = 'm03-confirm-label';
+          confirmLabel.textContent = '【最終確認】入力された数式';
+
+          const confirmExprEl = document.createElement('div');
+          confirmExprEl.id = 'm03-confirm-expr';
+
+          const confirmInnerEl = document.createElement('div');
+          confirmInnerEl.className = 'm03-confirm-inner';
+
+          const confirmRow1El = document.createElement('div');
+          confirmRow1El.className = 'm03-confirm-row';
+          confirmRow1El.textContent = '1 2 3 4 5';
+
+          const confirmRow2El = document.createElement('div');
+          confirmRow2El.className = 'm03-confirm-row';
+          confirmRow2El.textContent = '6 7 8 9 = 100';
+
+          confirmInnerEl.appendChild(confirmRow1El);
+          confirmInnerEl.appendChild(confirmRow2El);
+          confirmExprEl.appendChild(confirmInnerEl);
+
+          const judgeBtn = document.createElement('button');
+          judgeBtn.type = 'button';
+          judgeBtn.className = 'm03-judge-btn';
+          judgeBtn.textContent = '判 定';
+
+          confirmBox.appendChild(confirmLabel);
+          confirmBox.appendChild(confirmExprEl);
+          confirmBox.appendChild(judgeBtn);
+          confirmBox.appendChild(judgeErrorEl);
+
+          const clearBox = document.createElement('div');
+          clearBox.id = 'm03-clear-box';
+          clearBox.innerHTML = '<div style="font-size:18px;font-weight:900;letter-spacing:0.14em;margin-bottom:6px;">MISSION 03 CLEAR</div><div style="font-size:12px;color:#f3f4f6;line-height:1.5;">MISSION 04 が解放されました。</div>';
+
+          resetBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (clearedMissions[3]) return;
+            playSFX('tile');
+            clearAllErrors();
+            hideConfirmBox();
+            for (let i = 0; i < slots.length; i++) slots[i] = [];
+            selectedSlotIdx = -1;
+            renderFormulaBoard();
+          });
+
+          submitBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (clearedMissions[3]) return;
+
+            for (let i = 1; i <= 8; i++) {
+              if (!slots[i] || slots[i].length === 0) {
+                playSFX('error');
+                hideConfirmBox();
+                showSetError('すべての□に記号または「連 結」を選択してください。');
+                return;
+              }
+            }
+
+            playSFX('tile');
+            clearAllErrors();
+            const rows = buildKomachiPreviewRows(slots);
+            confirmRow1El.textContent = rows.row1;
+            confirmRow2El.textContent = rows.row2;
+            confirmBox.classList.add('visible');
+          });
+
+          judgeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (clearedMissions[3]) return;
+            const res = evaluateKomachiSlots(slots);
+            if (res.ok) {
+              clearedMissions[3] = true;
+              clearAllErrors();
+              playSFX('success');
+              submitBtn.disabled = true;
+              submitBtn.style.opacity = '0.5';
+              resetBtn.disabled = true;
+              resetBtn.style.opacity = '0.5';
+              judgeBtn.disabled = true;
+              judgeBtn.style.opacity = '0.5';
+              clearBox.classList.add('visible');
+            } else {
+              playSFX('error');
+              showJudgeError(res.reason);
+            }
+          });
+
+          submitRow.appendChild(submitBtn);
+          submitRow.appendChild(resetBtn);
+
+          puzzleArea.appendChild(problemBox);
+          puzzleArea.appendChild(formulaBoard);
+          puzzleArea.appendChild(paletteGrid);
+          puzzleArea.appendChild(submitRow);
+          puzzleArea.appendChild(setErrorEl);
+          puzzleArea.appendChild(confirmBox);
+          puzzleArea.appendChild(clearBox);
+          mission03Page.appendChild(puzzleArea);
+
+          puzzleArea._resetPuzzle = () => {
+            for (let i = 0; i < slots.length; i++) slots[i] = [];
+            selectedSlotIdx = -1;
+            clearAllErrors();
+            hideConfirmBox();
+            clearBox.classList.remove('visible');
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = '1';
+            resetBtn.disabled = false;
+            resetBtn.style.opacity = '1';
+            judgeBtn.disabled = false;
+            judgeBtn.style.opacity = '1';
+            renderFormulaBoard();
+          };
+
+          renderFormulaBoard();
+
+          m01IntroCloseBtn.addEventListener('click', () => {
+            if (mission03Page.classList.contains('active')) {
+              puzzleArea.classList.add('visible');
+            }
+          });
+        }
+
+        if (clearedMissions[3]) {
+          m01IntroBox.classList.remove('active');
+          puzzleArea.classList.add('visible');
+          const clearBox = document.getElementById('m03-clear-box');
+          if (clearBox) clearBox.classList.add('visible');
+          return;
+        }
+
+        puzzleArea.classList.remove('visible');
+        if (typeof puzzleArea._resetPuzzle === 'function') {
+          puzzleArea._resetPuzzle();
+        }
+
+        setupIntroMessages([
+          'ここでは自由な発想力が必要だ。',
+          '記号と括弧を自在にあやつって...',
+          '計算式を完成させてくれ！'
+        ]);
+      }
+
+      m03BackBtn.addEventListener('click', () => {
+        openMissionListPage(previousPageBeforeMissionList);
+      });
+
+      // =========================================================================
+      // 12. MISSION 04 ページ
+      // =========================================================================
+      let m04ListenerBound = false;
+      const m04TileChoices = ['未選択', 'マンズ', 'ピンズ', 'ソーズ'];
+      const m04SelectedTiles = { A: 0, B: 0, C: 0 };
+      let m04SelectedLieJar = null;
+
+      function hideM04Error() {
+        const errEl = document.getElementById('m04-error-msg');
+        if (errEl) {
+          errEl.textContent = '';
+          errEl.classList.remove('visible');
+        }
+      }
+
+      function showM04Error(msg) {
+        const errEl = document.getElementById('m04-error-msg');
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.classList.add('visible');
+        }
+      }
+
+      function renderM04AnswerSlots() {
+        const slotBtns = document.querySelectorAll('.m04-tile-guess-slot');
+        slotBtns.forEach((btn) => {
+          const jar = btn.dataset.jarSlot;
+          const idx = m04SelectedTiles[jar] || 0;
+          const label = m04TileChoices[idx];
+          const mainEl = btn.querySelector('.m04-slot-main');
+          if (mainEl) {
+            mainEl.textContent = label;
+          }
+          btn.classList.toggle('selected', idx > 0);
+        });
+
+        const lieBtns = document.querySelectorAll('.m04-lie-choice-btn');
+        lieBtns.forEach((btn) => {
+          const jar = btn.dataset.lieJar;
+          btn.classList.toggle('selected', m04SelectedLieJar === jar);
+        });
+      }
+
+      function initMission04() {
+        stopM01IntroTimer();
+
+        const submitBtn = document.getElementById('m04-submit-btn');
+        const clearBox = document.getElementById('m04-clear-box');
+
+        if (!m04ListenerBound) {
+          m04ListenerBound = true;
+          const jarLabels = {
+            A: '<text x="60" y="136.5" text-anchor="middle" font-family="\'Noto Sans JP\', sans-serif" font-weight="900" font-size="15.5" transform="scale(1 1.35)" transform-origin="60 130" fill="#111111">マンズ</text>',
+            B: '<text x="60" y="136.5" text-anchor="middle" font-family="\'Noto Sans JP\', sans-serif" font-weight="900" font-size="15.5" transform="scale(1 1.35)" transform-origin="60 130" fill="#111111">マンズ</text><text x="60" y="160.5" text-anchor="middle" font-family="\'Noto Sans JP\', sans-serif" font-weight="900" font-size="10.8" transform="scale(1 1.35)" transform-origin="60 155" fill="#111111">ではない</text>',
+            C: '<text x="60" y="136.5" text-anchor="middle" font-family="\'Noto Sans JP\', sans-serif" font-weight="900" font-size="15.5" transform="scale(1 1.35)" transform-origin="60 130" fill="#111111">ソーズ</text>'
+          };
+          document.querySelectorAll('.m04-jar-unit').forEach((unit) => {
+            const id = unit.dataset.jar;
+            if (unit.querySelector('svg')) return;
+            unit.insertAdjacentHTML('beforeend', `
+              <svg viewBox="0 0 120 236" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="bronzeBody${id}" cx="38%" cy="38%" r="68%">
+                    <stop offset="0%" stop-color="#86bfaa"/><stop offset="45%" stop-color="#5a9480"/>
+                    <stop offset="82%" stop-color="#3b695a"/><stop offset="100%" stop-color="#223e35"/>
+                  </radialGradient>
+                  <linearGradient id="bronzeNeck${id}" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#3d6b5c"/><stop offset="35%" stop-color="#87c2ac"/>
+                    <stop offset="75%" stop-color="#538b78"/><stop offset="100%" stop-color="#29483e"/>
+                  </linearGradient>
+                  <linearGradient id="bronzeLid${id}" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#487b6a"/><stop offset="40%" stop-color="#98d1bc"/><stop offset="100%" stop-color="#2e5246"/>
+                  </linearGradient>
+                </defs>
+                <ellipse cx="60" cy="224" rx="40" ry="7" fill="rgba(0,0,0,0.72)"/>
+                <path d="M33,210 L87,210 L83,221 Q60,226 37,221 Z" fill="url(#bronzeNeck${id})" stroke="#1e362e" stroke-width="1.3"/>
+                <path d="M39,66 C39,82 9,98 9,142 C9,184 24,208 35,213 Q60,218 85,213 C96,208 111,184 111,142 C111,98 81,82 81,66 Z" fill="url(#bronzeBody${id})" stroke="#1e362e" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M16,108 Q60,114 104,108" fill="none" stroke="#28473d" stroke-width="1.2" opacity="0.7"/>
+                <path d="M11,174 Q60,180 109,174" fill="none" stroke="#28473d" stroke-width="1.2" opacity="0.7"/>
+                <circle cx="26" cy="96" r="2.2" fill="#29473d" opacity="0.45"/><circle cx="94" cy="100" r="2.6" fill="#29473d" opacity="0.45"/>
+                <circle cx="21" cy="186" r="3.2" fill="#1e342c" opacity="0.5"/><circle cx="97" cy="190" r="3.6" fill="#1e342c" opacity="0.55"/>
+                <path d="M22,198 Q62,206 100,193 C95,206 86,212 84,213 Q60,217 36,213 C30,209 25,204 22,198 Z" fill="#1b2d27" opacity="0.48"/>
+                <path d="M21,86 C14,82 9,87 11,94 C13,98 17,98 19,95" fill="#9bc2a8" stroke="#264238" stroke-width="1.2"/>
+                <ellipse cx="11.5" cy="102" rx="4.2" ry="11.5" transform="rotate(14 11.5 102)" fill="none" stroke="#7eb8a3" stroke-width="2.6"/>
+                <ellipse cx="11.5" cy="102" rx="4.2" ry="11.5" transform="rotate(14 11.5 102)" fill="none" stroke="#1e362e" stroke-width="0.9"/>
+                <path d="M99,86 C106,82 111,87 109,94 C107,98 103,98 101,95" fill="#9bc2a8" stroke="#264238" stroke-width="1.2"/>
+                <ellipse cx="108.5" cy="102" rx="4.2" ry="11.5" transform="rotate(-14 108.5 102)" fill="none" stroke="#7eb8a3" stroke-width="2.6"/>
+                <ellipse cx="108.5" cy="102" rx="4.2" ry="11.5" transform="rotate(-14 108.5 102)" fill="none" stroke="#1e362e" stroke-width="0.9"/>
+                <path d="M38,34 L82,34 L81,68 Q60,72 39,68 Z" fill="url(#bronzeNeck${id})" stroke="#1e362e" stroke-width="1.4"/>
+                <path d="M39,65 Q60,69 81,65" fill="none" stroke="#233f36" stroke-width="1.1" opacity="0.75"/>
+                <path d="M40,25 C40,14 49,14 49,25" fill="none" stroke="#7eb8a3" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M40,25 C40,14 49,14 49,25" fill="none" stroke="#1e362e" stroke-width="1" stroke-linecap="round"/>
+                <path d="M71,25 C71,14 80,14 80,25" fill="none" stroke="#7eb8a3" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M71,25 C71,14 80,14 80,25" fill="none" stroke="#1e362e" stroke-width="1" stroke-linecap="round"/>
+                <ellipse cx="60" cy="28" rx="23.5" ry="5.5" fill="url(#bronzeLid${id})" stroke="#1e362e" stroke-width="1.3"/>
+                <path d="M36.5,28 L36.5,34 Q60,39 83.5,34 L83.5,28 Q60,33 36.5,28 Z" fill="url(#bronzeNeck${id})" stroke="#1e362e" stroke-width="1.3"/>
+                <rect x="30" y="103" width="60" height="78" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+                ${jarLabels[id] || ''}
+              </svg>
+            `);
+          });
+          m01IntroCloseBtn.addEventListener('click', () => {
+            if (mission04Page.classList.contains('active') && m04Stage) {
+              m04Stage.classList.add('visible');
+            }
+          });
+
+          document.querySelectorAll('.m04-tile-guess-slot').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (clearedMissions[4]) return;
+              playSFX('tile');
+              hideM04Error();
+              const jar = btn.dataset.jarSlot;
+              m04SelectedTiles[jar] = ((m04SelectedTiles[jar] || 0) + 1) % m04TileChoices.length;
+              renderM04AnswerSlots();
+            });
+          });
+
+          document.querySelectorAll('.m04-lie-choice-btn').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (clearedMissions[4]) return;
+              playSFX('tile');
+              hideM04Error();
+              const jar = btn.dataset.lieJar;
+              m04SelectedLieJar = m04SelectedLieJar === jar ? null : jar;
+              renderM04AnswerSlots();
+            });
+          });
+
+          if (submitBtn) {
+            submitBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (clearedMissions[4]) return;
+
+              const choiceA = m04TileChoices[m04SelectedTiles.A || 0];
+              const choiceB = m04TileChoices[m04SelectedTiles.B || 0];
+              const choiceC = m04TileChoices[m04SelectedTiles.C || 0];
+
+              if (choiceA === '未選択' || choiceB === '未選択' || choiceC === '未選択' || !m04SelectedLieJar) {
+                playSFX('error');
+                showM04Error('すべての項目を選択してから送信せよ！');
+                return;
+              }
+
+              const isCorrect =
+                choiceA === 'マンズ' &&
+                choiceB === 'ソーズ' &&
+                choiceC === 'ピンズ' &&
+                m04SelectedLieJar === 'C';
+
+              if (isCorrect) {
+                clearedMissions[4] = true;
+                hideM04Error();
+                playSFX('success');
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = '0.5';
+                if (clearBox) {
+                  clearBox.classList.add('visible');
+                }
+              } else {
+                playSFX('error');
+                showM04Error('推理が間違っているようだ。ラベルの矛盾を見抜け！');
+              }
+            });
+          }
+        }
+
+        if (clearedMissions[4]) {
+          m01IntroBox.classList.remove('active');
+          hideM04Error();
+          if (m04Stage) {
+            m04Stage.classList.add('visible');
+          }
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.5';
+          }
+          if (clearBox) {
+            clearBox.classList.add('visible');
+          }
+          renderM04AnswerSlots();
+          return;
+        }
+
+        m04SelectedTiles.A = 0;
+        m04SelectedTiles.B = 0;
+        m04SelectedTiles.C = 0;
+        m04SelectedLieJar = null;
+        hideM04Error();
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.style.opacity = '1';
+        }
+        if (clearBox) {
+          clearBox.classList.remove('visible');
+        }
+        renderM04AnswerSlots();
+
+        if (m04Stage) {
+          m04Stage.classList.remove('visible');
+        }
+
+        setupIntroMessages([
+          'ここでは推理力が必要だ。',
+          '3つの壺にはマンズ牌・ピンズ牌・ソーズ牌のどれかが入っている。',
+          'ただし1つだけウソが書かれているラベルがある。',
+          '3つの壺のなかの麻雀牌と、ウソが書かれているラベルの壺を推理せよ！'
+        ]);
+      }
+
+      m04BackBtn.addEventListener('click', () => {
+        openMissionListPage(previousPageBeforeMissionList);
+      });
+
+      // =========================================================================
+      // 13. MISSION 05 ページ（クリーン初期ベース状態）
+      // =========================================================================
+      function initMission05() {
+        stopM01IntroTimer();
+      }
+
+      m05BackBtn.addEventListener('click', () => {
+        openMissionListPage(previousPageBeforeMissionList);
+      });
+
+      // =========================================================================
+      // 14. 初期起動処理（トップページを表示し、アニメーション＆BGMを開始）
+      // =========================================================================
+      window.addEventListener('load', () => {
+        syncClearedMissionsFromStorage();
+        topPageShownAt = performance.now();
+        updateSoundButtonUI();
+        startTopTitleAnimation();
+        startBGM();
       });
     })();
   </script>

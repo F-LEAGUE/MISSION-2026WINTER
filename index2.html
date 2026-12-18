@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MISSION 05 - index2.html</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #050505;
+      font-family: 'Noto Sans JP', "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* スマホ縦画面基準コンテナ（412 × 844 比率） */
+    #phone-frame {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 412px;
+      max-height: 844px;
+      background-color: #000000;
+      color: #e60012;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 58px 12px 18px;
+    }
+
+    /* 左上：戻るボタン */
+    .icon-btn {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      width: 24px;
+      height: 24px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #ffffff;
+      opacity: 0.9;
+      z-index: 30;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: #ffffff;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .m05-header {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .m05-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #e60012;
+      letter-spacing: 0.16em;
+      white-space: nowrap;
+    }
+
+    /* 導入メッセージボックス */
+    #m05-intro-box {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 88%;
+      max-width: 320px;
+      min-height: 62px;
+      background: rgba(10, 10, 10, 0.96);
+      border: 1px solid #ffffff;
+      border-radius: 10px;
+      padding: 14px 36px 14px 16px;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.55;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 18px rgba(255, 255, 255, 0.25);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    #m05-intro-box.active {
+      display: flex;
+    }
+
+    .typewriter-cursor::after {
+      content: '▌';
+      display: inline-block;
+      margin-left: 2px;
+      animation: cursorBlink 0.7s steps(2, start) infinite;
+    }
+
+    @keyframes cursorBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    #m05-intro-next-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      width: 26px;
+      height: 26px;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      animation: m05ArrowBlink 0.9s infinite ease-in-out;
+    }
+
+    #m05-intro-next-btn.hidden,
+    #m05-intro-close-btn.hidden {
+      display: none;
+    }
+
+    @keyframes m05ArrowBlink {
+      0%, 100% { opacity: 1; transform: translateY(0); }
+      50% { opacity: 0.25; transform: translateY(2px); }
+    }
+
+    #m05-intro-close-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 1px solid #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* 麻雀マインスイーパステージ（9×9・全81マス・危険牌18枚） */
+    #m05-stage {
+      width: 100%;
+      max-width: 364px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      margin-top: 2px;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    #m05-stage.visible {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .m05-status-bar {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #e2e8f0;
+    }
+
+    .m05-stat-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .m05-stat-val {
+      color: #38bdf8;
+      font-size: 14.5px;
+    }
+
+    .m05-stat-val.danger {
+      color: #facc15;
+    }
+
+    .m05-reset-mini-btn {
+      padding: 4px 9px;
+      background: #1e293b;
+      border: 1px solid #64748b;
+      border-radius: 6px;
+      color: #f8fafc;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 13.0px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .m05-reset-mini-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 9 × 9 グリッド盤面 */
+    #m05-board {
+      position: relative;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 3px;
+      padding: 6px;
+      background: #0a0f18;
+      border: 1.5px solid #38bdf8;
+      border-radius: 10px;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+      overflow: hidden;
+    }
+
+    /* レーダー走査線オーバーレイ（緑色・円形回転） */
+    #m05-radar-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0;
+    }
+
+    #m05-radar-overlay.active {
+      opacity: 1;
+    }
+
+    .m05-radar-sweep {
+      position: relative;
+      width: 175%;
+      flex-shrink: 0;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(34, 197, 94, 0) 0deg,
+        rgba(34, 197, 94, 0) 270deg,
+        rgba(34, 197, 94, 0.12) 310deg,
+        rgba(74, 222, 128, 0.55) 358deg,
+        rgba(134, 239, 172, 0.95) 360deg
+      );
+      border: 1.5px solid rgba(74, 222, 128, 0.35);
+      box-shadow: inset 0 0 24px rgba(34, 197, 94, 0.2);
+      opacity: 0;
+      animation: none;
+      will-change: transform, opacity;
+    }
+
+    #m05-radar-overlay.active .m05-radar-sweep {
+      animation: m05RadarSpin 3.0s linear 1 forwards;
+    }
+
+    /* 赤色のレーダー走査線（「危マーク切替」トリプルタップ用） */
+    #m05-radar-overlay.cyan .m05-radar-sweep {
+      background: conic-gradient(
+        from 0deg,
+        rgba(239, 68, 68, 0) 0deg,
+        rgba(239, 68, 68, 0) 270deg,
+        rgba(239, 68, 68, 0.16) 310deg,
+        rgba(248, 113, 113, 0.65) 358deg,
+        rgba(254, 202, 202, 0.95) 360deg
+      );
+      border: 1.5px solid rgba(248, 113, 113, 0.45);
+      box-shadow: inset 0 0 24px rgba(239, 68, 68, 0.28);
+    }
+
+    @keyframes m05RadarSpin {
+      0% { transform: rotate(0deg); opacity: 0; }
+      8% { transform: rotate(28.8deg); opacity: 1; }
+      65% { transform: rotate(234deg); opacity: 1; }
+      85% { transform: rotate(306deg); opacity: 0.4; }
+      100% { transform: rotate(360deg); opacity: 0; }
+    }
+
+    /* レーダー走査後の危険反応（赤い輝点） */
+    .m05-cell.radar-danger-blip::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fecaca 0%, #ef4444 45%, rgba(239, 68, 68, 0) 75%);
+      box-shadow: 0 0 12px 4px rgba(239, 68, 68, 0.9);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 15;
+      animation: m05DangerBlip 0.3s ease-out forwards;
+    }
+
+    @keyframes m05DangerBlip {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+      60% { opacity: 0.95; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+    }
+
+    .m05-cell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 36 / 47;
+      border-radius: 4px;
+      border: 1px solid #e6b46c;
+      border-bottom: 2.5px solid #8a5112;
+      background: linear-gradient(160deg, #d89b48 0%, #b87728 65%, #945a16 100%);
+      box-shadow: inset 0 0 4px rgba(255, 232, 195, 0.45), 0 1.5px 3px rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.1s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .m05-cell:active {
+      transform: scale(0.93);
+    }
+
+    .m05-cell.revealed {
+      background: linear-gradient(180deg, #ffffff 0%, #f5f1e8 85%, #dcd5c7 100%);
+      border: 1px solid #cbd5e1;
+      border-bottom: 2px solid #94a3b8;
+      box-shadow: inset 0 1px 1px #ffffff;
+      cursor: default;
+    }
+
+    .m05-cell.mine-hit {
+      background: linear-gradient(180deg, #fee2e2 0%, #fecaca 100%);
+      border-color: #ef4444;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+    }
+
+    /* 数字牌タップ時の枠線ハイライト */
+    .m05-cell.hint-highlight-center {
+      box-shadow: 0 0 0 2px rgba(251, 146, 60, 0.95), inset 0 0 6px rgba(251, 146, 60, 0.35);
+      border-color: rgba(251, 146, 60, 0.95);
+      z-index: 2;
+      transition: box-shadow 0.55s ease, border-color 0.55s ease;
+    }
+
+    .m05-cell.hint-highlight-neighbor {
+      box-shadow: 0 0 0 2px rgba(251, 146, 60, 0.85), inset 0 0 8px rgba(251, 146, 60, 0.25);
+      border-color: rgba(251, 146, 60, 0.85);
+      z-index: 2;
+      transition: box-shadow 0.55s ease, border-color 0.55s ease;
+    }
+
+    .m05-cell.hint-highlight-center.hint-fade-out,
+    .m05-cell.hint-highlight-neighbor.hint-fade-out {
+      box-shadow: none;
+      border-color: #cbd5e1;
+    }
+
+    .m05-cell:not(.revealed).hint-highlight-neighbor.hint-fade-out {
+      border-color: #e6b46c;
+    }
+
+    /* 隠しヒント①：危険牌（中）透過 */
+    .m05-cell.hint-mine-peek .m05-peek-svg {
+      position: absolute;
+      inset: 1px;
+      opacity: 0.55;
+      pointer-events: none;
+      filter: drop-shadow(0 0 3px rgba(239, 68, 68, 0.9));
+      transition: opacity 0.6s ease;
+    }
+
+    .m05-cell.hint-mine-peek.hint-fade-out .m05-peek-svg {
+      opacity: 0;
+    }
+
+    /* 隠しヒント②：安全牌発光 */
+    .m05-cell.hint-safe-glow {
+      border-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.95), inset 0 0 10px rgba(56, 189, 248, 0.65);
+      animation: m05SafeGlowPulse 1.2s ease-in-out infinite;
+      transition: border-color 0.6s ease, box-shadow 0.6s ease;
+    }
+
+    .m05-cell.hint-safe-glow.hint-fade-out {
+      animation: none;
+      border-color: #e6b46c;
+      box-shadow: inset 0 0 4px rgba(255, 232, 195, 0.45), 0 1.5px 3px rgba(0, 0, 0, 0.7);
+    }
+
+    @keyframes m05SafeGlowPulse {
+      0%, 100% { box-shadow: 0 0 8px rgba(56, 189, 248, 0.75), inset 0 0 6px rgba(56, 189, 248, 0.45); }
+      50% { box-shadow: 0 0 16px rgba(56, 189, 248, 1), inset 0 0 12px rgba(125, 211, 252, 0.85); }
+    }
+
+    .m05-cell svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .m05-flag-badge {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #e60012;
+      border: 1.5px solid #ffffff;
+      color: #ffffff;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 10.5px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    .m05-flag-badge.overlay {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 14px;
+      height: 14px;
+      font-size: 8.5px;
+      border-width: 1px;
+      background: rgba(230, 0, 18, 0.92);
+      pointer-events: none;
+    }
+
+    /* 操作モード切替ボタン */
+    .m05-mode-row {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+    }
+
+    .m05-mode-btn {
+      flex: 1;
+      height: 38px;
+      background: #0f172a;
+      border: 1.5px solid #64748b;
+      border-radius: 8px;
+      color: #cbd5e1;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 14.5px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .m05-mode-btn.active-open {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+    }
+
+    .m05-mode-btn.active-flag {
+      background: rgba(230, 0, 18, 0.22);
+      border-color: #e60012;
+      color: #fca5a5;
+      box-shadow: 0 0 10px rgba(230, 0, 18, 0.35);
+    }
+
+    /* クリア条件進捗インジケータ */
+    .m05-condition-bar {
+      width: 100%;
+      background: rgba(10, 15, 24, 0.9);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    .m05-cond-item.done {
+      color: #4ade80;
+    }
+
+    #m05-status-msg {
+      min-height: 18px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e60012;
+      text-align: center;
+      line-height: 1.4;
+      visibility: hidden;
+    }
+
+    #m05-status-msg.visible {
+      visibility: visible;
+    }
+
+    #m05-clear-box {
+      width: 92%;
+      max-width: 310px;
+      padding: 11px 14px;
+      background-color: #0a0a0a;
+      border: 1px solid #e60012;
+      border-radius: 10px;
+      color: #e60012;
+      text-align: center;
+      box-shadow: 0 0 22px rgba(230, 0, 18, 0.35);
+      display: none;
+    }
+
+    #m05-clear-box.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div id="phone-frame" aria-label="MISSION 05（index2.html）">
+    <button id="m05-back-btn" class="icon-btn" type="button" aria-label="戻る" title="戻る">
+      <svg viewBox="0 0 24 24" width="16" height="16">
+        <path d="M19 12H5" />
+        <path d="M12 19l-7-7 7-7" />
+      </svg>
+    </button>
+
+    <div class="m05-header">
+      <h2 class="m05-title">MISSION 05</h2>
+    </div>
+
+    <div id="m05-stage" aria-label="麻雀マインスイーパステージ">
+      <div class="m05-status-bar">
+        <div class="m05-stat-item" id="m05-flag-stat-btn" style="cursor:pointer;">
+          <span>残り危マーク:</span>
+          <span class="m05-stat-val danger" id="m05-flag-remain">18</span>
+        </div>
+        <div class="m05-stat-item" id="m05-safe-stat-btn" style="cursor:pointer;">
+          <span>安全牌残り:</span>
+          <span class="m05-stat-val" id="m05-safe-remain">63</span>
+        </div>
+        <button type="button" id="m05-reset-btn" class="m05-reset-mini-btn">再配置</button>
+      </div>
+
+      <div id="m05-board" role="grid" aria-label="9×9の麻雀牌盤面"></div>
+
+      <div class="m05-mode-row">
+        <button type="button" id="m05-mode-flag-btn" class="m05-mode-btn">危マーク切替</button>
+        <button type="button" id="m05-mode-open-btn" class="m05-mode-btn active-open">牌をめくる</button>
+      </div>
+
+      <div class="m05-condition-bar">
+        <div id="m05-cond-safe" class="m05-cond-item">① 安全牌 63枚 をすべて開く（0 / 63）</div>
+        <div id="m05-cond-flag" class="m05-cond-item">② 危険牌 18枚 にすべて正しく『危マーク』を立てる</div>
+      </div>
+
+      <div id="m05-status-msg" role="status" aria-live="polite"></div>
+
+      <div id="m05-clear-box" role="status" aria-live="polite">
+        <div style="font-size:17px;font-weight:900;letter-spacing:0.14em;margin-bottom:4px;">MISSION 05 CLEAR</div>
+        <div style="font-size:12px;color:#f3f4f6;line-height:1.45;">FINAL MISSION が解放されました。</div>
+      </div>
+    </div>
+
+    <div id="m05-intro-box" role="dialog" aria-live="polite">
+      <p id="m05-intro-text"></p>
+      <button type="button" id="m05-intro-next-btn" aria-label="次へ">▼</button>
+      <button type="button" id="m05-intro-close-btn" class="hidden" aria-label="メッセージを閉じる">×</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY_M05_CLEARED = 'fleague_mission05_cleared';
+      const STORAGE_KEY_MISSIONS_CLEARED = 'fleague_missions_cleared';
+
+      function loadClearedMissionsState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY_MISSIONS_CLEARED);
+          const parsed = raw ? JSON.parse(raw) : {};
+          const state = (parsed && typeof parsed === 'object') ? parsed : {};
+          if (window.localStorage.getItem(STORAGE_KEY_M05_CLEARED) === 'true') {
+            state[5] = true;
+          }
+          return state;
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveM05ClearedFlag() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY_M05_CLEARED, 'true');
+          const nextState = loadClearedMissionsState();
+          nextState[5] = true;
+          window.localStorage.setItem(STORAGE_KEY_MISSIONS_CLEARED, JSON.stringify(nextState));
+        } catch (_) {}
+      }
+
+      // =========================================================================
+      // 1. 効果音ユーティリティ（Web Audio API）
+      // =========================================================================
+      let audioCtx = null;
+      function playSFX(type) {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+
+          if (type === 'tile') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(760, now);
+            osc.frequency.exponentialRampToValueAtTime(260, now + 0.08);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          } else if (type === 'success') {
+            [523.25, 659.25, 783.99].forEach((freq, idx) => {
+              const t = now + idx * 0.09;
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, t);
+              gain.gain.setValueAtTime(0.08, t);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(t);
+              osc.stop(t + 0.36);
+            });
+          } else if (type === 'error') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(140, now);
+            osc.frequency.linearRampToValueAtTime(110, now + 0.22);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.25);
+          }
+        } catch (_) {}
+      }
+
+      // =========================================================================
+      // 2. 麻雀牌SVG描画（白・1筒〜8筒・中）
+      // =========================================================================
+      function renderPinCircle(cx, cy, r, color) {
+        return `
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+          <circle cx="${cx}" cy="${cy}" r="${r * 0.86}" fill="${color}"/>
+          <circle cx="${cx}" cy="${cy}" r="${r * 0.62}" fill="none" stroke="#ffffff" stroke-width="1.15" stroke-dasharray="2.4 1.8"/>
+          <circle cx="${cx}" cy="${cy}" r="${r * 0.36}" fill="#ffffff"/>
+          <circle cx="${cx}" cy="${cy}" r="${r * 0.16}" fill="${color}"/>
+        `;
+      }
+
+      function renderOnePinWheel(cx, cy) {
+        let petals = '';
+        for (let i = 0; i < 12; i++) {
+          petals += `<ellipse cx="${cx}" cy="${cy - 14.5}" rx="2.3" ry="5.2" fill="#163d66" stroke="#0d233a" stroke-width="0.45" transform="rotate(${i * 30} ${cx} ${cy})"/>`;
+        }
+        let innerDots = '';
+        for (let i = 0; i < 8; i++) {
+          innerDots += `<circle cx="${cx}" cy="${cy - 7.8}" r="1.45" fill="#d90429" transform="rotate(${i * 45} ${cx} ${cy})"/>`;
+        }
+        return `
+          <circle cx="${cx}" cy="${cy}" r="22.5" fill="#163d66" stroke="#0d233a" stroke-width="1.2"/>
+          <circle cx="${cx}" cy="${cy}" r="20.2" fill="#ffffff"/>
+          ${petals}
+          <circle cx="${cx}" cy="${cy}" r="10.8" fill="#d90429" stroke="#111111" stroke-width="0.8"/>
+          <circle cx="${cx}" cy="${cy}" r="9.4" fill="#ffffff"/>
+          ${innerDots}
+          <circle cx="${cx}" cy="${cy}" r="4.6" fill="#d90429" stroke="#111111" stroke-width="0.7"/>
+          <circle cx="${cx}" cy="${cy}" r="1.6" fill="#ffffff"/>
+        `;
+      }
+
+      function getM05TileSVG(adj, isMine) {
+        if (isMine) {
+          return `
+            <svg viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg">
+              <text x="30" y="57" text-anchor="middle" font-family="'Noto Serif JP', serif" font-weight="900" font-size="45" fill="#d90429" stroke="#d90429" stroke-width="0.6">中</text>
+            </svg>
+          `;
+        }
+        if (adj === 0) {
+          return `<svg viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg"></svg>`;
+        }
+        const B = '#1e3a8a', R = '#d90429';
+        let shapes = '';
+        if (adj === 1) {
+          shapes = renderOnePinWheel(30, 42);
+        } else if (adj === 2) {
+          shapes = renderPinCircle(30, 24, 12.5, B) + renderPinCircle(30, 60, 12.5, B);
+        } else if (adj === 3) {
+          shapes = renderPinCircle(18, 20, 9.5, B) + renderPinCircle(30, 42, 9.5, R) + renderPinCircle(42, 64, 9.5, B);
+        } else if (adj === 4) {
+          shapes = renderPinCircle(20, 25, 10.5, B) + renderPinCircle(40, 25, 10.5, B) +
+                   renderPinCircle(20, 59, 10.5, B) + renderPinCircle(40, 59, 10.5, B);
+        } else if (adj === 5) {
+          shapes = renderPinCircle(18, 21, 8.8, B) + renderPinCircle(42, 21, 8.8, B) +
+                   renderPinCircle(30, 42, 9.2, R) +
+                   renderPinCircle(18, 63, 8.8, B) + renderPinCircle(42, 63, 8.8, B);
+        } else if (adj === 6) {
+          shapes = renderPinCircle(20, 19, 8.4, B) + renderPinCircle(40, 19, 8.4, B) +
+                   renderPinCircle(20, 44, 8.4, R) + renderPinCircle(40, 44, 8.4, R) +
+                   renderPinCircle(20, 65, 8.4, R) + renderPinCircle(40, 65, 8.4, R);
+        } else if (adj === 7) {
+          shapes = renderPinCircle(16, 17, 7.2, B) + renderPinCircle(30, 23, 7.2, B) + renderPinCircle(44, 29, 7.2, B) +
+                   renderPinCircle(20, 48, 8.2, R) + renderPinCircle(40, 48, 8.2, R) +
+                   renderPinCircle(20, 68, 8.2, R) + renderPinCircle(40, 68, 8.2, R);
+        } else if (adj === 8) {
+          [16, 33, 51, 68].forEach((y) => {
+            shapes += renderPinCircle(20, y, 7.5, B) + renderPinCircle(40, y, 7.5, B);
+          });
+        }
+        return `<svg viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg">${shapes}</svg>`;
+      }
+
+      // =========================================================================
+      // 3. 導入メッセージボックス制御
+      // =========================================================================
+      const introBox = document.getElementById('m05-intro-box');
+      const introText = document.getElementById('m05-intro-text');
+      const introNextBtn = document.getElementById('m05-intro-next-btn');
+      const introCloseBtn = document.getElementById('m05-intro-close-btn');
+      const stageEl = document.getElementById('m05-stage');
+
+      const introMessages = [
+        'ここでは徹底した危険察知力が必要だ。',
+        '9×9の牌のなかに「危険牌（中）」が18枚潜んでいる。',
+        '白は周囲に危険牌なし（0枚）。1筒〜8筒の「丸の数」が、その周囲8マスに潜む危険牌（中）の枚数を示しているぞ！',
+        'すべての安全牌をめくり、すべての危険牌に「危マーク」を立てて完全クリアせよ！'
+      ];
+      let introStep = 0;
+      let typewriterTimer = null;
+
+      function runTypewriter(text, onDone) {
+        if (typewriterTimer) clearInterval(typewriterTimer);
+        introText.textContent = '';
+        introText.classList.add('typewriter-cursor');
+        let idx = 0;
+        typewriterTimer = setInterval(() => {
+          if (idx < text.length) {
+            introText.textContent += text.charAt(idx++);
+          } else {
+            clearInterval(typewriterTimer);
+            typewriterTimer = null;
+            introText.classList.remove('typewriter-cursor');
+            if (onDone) onDone();
+          }
+        }, 120);
+      }
+
+      function showIntro() {
+        introStep = 0;
+        stageEl.classList.remove('visible');
+        introBox.classList.add('active');
+        introNextBtn.classList.add('hidden');
+        introCloseBtn.classList.add('hidden');
+        runTypewriter(introMessages[0], () => {
+          introNextBtn.classList.remove('hidden');
+        });
+      }
+
+      introNextBtn.addEventListener('click', () => {
+        playSFX('tile');
+        introNextBtn.classList.add('hidden');
+        introStep++;
+        const isLast = introStep >= introMessages.length - 1;
+        runTypewriter(introMessages[introStep], () => {
+          if (isLast) {
+            introCloseBtn.classList.remove('hidden');
+          } else {
+            introNextBtn.classList.remove('hidden');
+          }
+        });
+      });
+
+      introCloseBtn.addEventListener('click', () => {
+        playSFX('tile');
+        if (typewriterTimer) clearInterval(typewriterTimer);
+        introText.classList.remove('typewriter-cursor');
+        introBox.classList.remove('active');
+        stageEl.classList.add('visible');
+      });
+
+      // =========================================================================
+      // 4. 麻雀マインスイーパ ロジック
+      // =========================================================================
+      const M05_SIZE = 9;
+      const M05_TOTAL_MINES = 18;
+      const M05_TOTAL_SAFE = M05_SIZE * M05_SIZE - M05_TOTAL_MINES;
+
+      let grid = [];
+      let firstClickDone = false;
+      let gameOver = false;
+      let cleared = false;
+      let inputMode = 'open';
+
+      let flagHintUsed = false;
+      let safeHintUsed = false;
+      let flagStatTapCount = 0;
+      let flagStatLastTapTime = 0;
+      let safeStatTapCount = 0;
+      let safeStatLastTapTime = 0;
+      let openBtnTapCount = 0;
+      let openBtnLastTapTime = 0;
+      let flagBtnTapCount = 0;
+      let flagBtnLastTapTime = 0;
+      let radarUsed = false;
+      let greenRadarUsed = false;
+      let redRadarUsed = false;
+      let radarOverlayEl = null;
+      let radarFadeTimer = null;
+      let radarBlipTimer = null;
+      let radarBlipClearTimer = null;
+      let cyanScanTimer = null;
+      let highlightCenter = null;
+      let highlightFadeTimer = null;
+      let highlightClearTimer = null;
+
+      const boardEl = document.getElementById('m05-board');
+      const flagStatBtn = document.getElementById('m05-flag-stat-btn');
+      const safeStatBtn = document.getElementById('m05-safe-stat-btn');
+      const flagRemainEl = document.getElementById('m05-flag-remain');
+      const safeRemainEl = document.getElementById('m05-safe-remain');
+      const condSafeEl = document.getElementById('m05-cond-safe');
+      const condFlagEl = document.getElementById('m05-cond-flag');
+      const statusMsgEl = document.getElementById('m05-status-msg');
+      const clearBoxEl = document.getElementById('m05-clear-box');
+      const openBtn = document.getElementById('m05-mode-open-btn');
+      const flagBtn = document.getElementById('m05-mode-flag-btn');
+      const resetBtn = document.getElementById('m05-reset-btn');
+      const backBtn = document.getElementById('m05-back-btn');
+
+      function setStatusMsg(text) {
+        if (!text) {
+          statusMsgEl.textContent = '';
+          statusMsgEl.classList.remove('visible');
+        } else {
+          statusMsgEl.textContent = text;
+          statusMsgEl.classList.add('visible');
+        }
+      }
+
+      function updateCounters() {
+        let flagCount = 0;
+        let revealedSafeCount = 0;
+        let correctFlags = 0;
+        let wrongFlags = 0;
+
+        for (let r = 0; r < M05_SIZE; r++) {
+          for (let c = 0; c < M05_SIZE; c++) {
+            const cell = grid[r][c];
+            if (cell.flagged) {
+              flagCount++;
+              if (cell.isMine) correctFlags++;
+              else wrongFlags++;
+            }
+            if (cell.revealed && !cell.isMine) {
+              revealedSafeCount++;
+            }
+          }
+        }
+
+        flagRemainEl.textContent = String(M05_TOTAL_MINES - flagCount);
+        safeRemainEl.textContent = String(M05_TOTAL_SAFE - revealedSafeCount);
+
+        condSafeEl.textContent = `① 安全牌 ${M05_TOTAL_SAFE}枚 をすべて開く（${revealedSafeCount} / ${M05_TOTAL_SAFE}）`;
+        condSafeEl.classList.toggle('done', revealedSafeCount === M05_TOTAL_SAFE);
+
+        const allFlagsCorrect = (correctFlags === M05_TOTAL_MINES && wrongFlags === 0);
+        condFlagEl.textContent = allFlagsCorrect
+          ? `② 危険牌 ${M05_TOTAL_MINES}枚 にすべて正しく『危マーク』を立てる（達成！）`
+          : `② 危険牌 ${M05_TOTAL_MINES}枚 にすべて正しく『危マーク』を立てる（設置数: ${flagCount} / ${M05_TOTAL_MINES}）`;
+        condFlagEl.classList.toggle('done', allFlagsCorrect);
+      }
+
+      function clearHighlightTimers() {
+        if (highlightFadeTimer) { clearTimeout(highlightFadeTimer); highlightFadeTimer = null; }
+        if (highlightClearTimer) { clearTimeout(highlightClearTimer); highlightClearTimer = null; }
+      }
+
+      function renderBoard() {
+        for (let r = 0; r < M05_SIZE; r++) {
+          for (let c = 0; c < M05_SIZE; c++) {
+            const cell = grid[r][c];
+            const el = cell.el;
+            el.className = 'm05-cell';
+            el.innerHTML = '';
+
+            if (highlightCenter) {
+              const dr = Math.abs(r - highlightCenter.r);
+              const dc = Math.abs(c - highlightCenter.c);
+              if (dr === 0 && dc === 0) el.classList.add('hint-highlight-center');
+              else if (dr <= 1 && dc <= 1) el.classList.add('hint-highlight-neighbor');
+            }
+
+            if (cell.revealed) {
+              el.classList.add('revealed');
+              if (cell.hit) el.classList.add('mine-hit');
+              el.innerHTML = getM05TileSVG(cell.adj, cell.isMine);
+              if (cell.flagged) {
+                el.innerHTML += '<span class="m05-flag-badge overlay">危</span>';
+              }
+            } else {
+              if (cell.hintMinePeek && cell.isMine) {
+                el.classList.add('hint-mine-peek');
+                el.innerHTML += `<div class="m05-peek-svg">${getM05TileSVG(0, true)}</div>`;
+              }
+              if (cell.hintSafeGlow && !cell.isMine) {
+                el.classList.add('hint-safe-glow');
+              }
+              if (cell.flagged) {
+                el.innerHTML += '<span class="m05-flag-badge">危</span>';
+              }
+            }
+          }
+        }
+        updateCounters();
+      }
+
+      function placeMinesAvoiding(safeR, safeC) {
+        const candidates = [];
+        for (let r = 0; r < M05_SIZE; r++) {
+          for (let c = 0; c < M05_SIZE; c++) {
+            if (Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1) continue;
+            candidates.push([r, c]);
+          }
+        }
+        candidates.sort(() => Math.random() - 0.5);
+        for (let i = 0; i < M05_TOTAL_MINES && i < candidates.length; i++) {
+          const [mr, mc] = candidates[i];
+          grid[mr][mc].isMine = true;
+        }
+
+        for (let r = 0; r < M05_SIZE; r++) {
+          for (let c = 0; c < M05_SIZE; c++) {
+            if (grid[r][c].isMine) continue;
+            let count = 0;
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                const nr = r + dr;
+                const nc = c + dc;
+                if (nr >= 0 && nr < M05_SIZE && nc >= 0 && nc < M05_SIZE && grid[nr][nc].isMine) {
+                  count++;
+                }
+              }
+            }
+            grid[r][c].adj = count;
+          }
+        }
+      }
+
+      function revealAreaBFS(startR, startC) {
+        const queue = [[startR, startC]];
+        const visited = Array.from({ length: M05_SIZE }, () => Array(M05_SIZE).fill(false));
+        visited[startR][startC] = true;
+
+        while (queue.length > 0) {
+          const [r, c] = queue.shift();
+          const cell = grid[r][c];
+          if (cell.isMine || cell.flagged) continue;
+
+          cell.revealed = true;
+          if (cell.adj === 0) {
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                const nr = r + dr;
+                const nc = c + dc;
+                if (
+                  nr >= 0 && nr < M05_SIZE &&
+                  nc >= 0 && nc < M05_SIZE &&
+                  !visited[nr][nc] &&
+                  !grid[nr][nc].revealed &&
+                  !grid[nr][nc].isMine &&
+                  !grid[nr][nc].flagged
+                ) {
+                  visited[nr][nc] = true;
+                  queue.push([nr, nc]);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      function checkWinCondition() {
+        if (gameOver || cleared || !firstClickDone) return;
+
+        let revealedSafe = 0;
+        let correctFlags = 0;
+        let wrongFlags = 0;
+
+        for (let r = 0; r < M05_SIZE; r++) {
+          for (let c = 0; c < M05_SIZE; c++) {
+            const cell = grid[r][c];
+            if (!cell.isMine && cell.revealed) revealedSafe++;
+            if (cell.isMine && cell.flagged) correctFlags++;
+            if (!cell.isMine && cell.flagged) wrongFlags++;
+          }
+        }
+
+        if (revealedSafe === M05_TOTAL_SAFE && correctFlags === M05_TOTAL_MINES && wrongFlags === 0) {
+          cleared = true;
+          gameOver = true;
+          saveM05ClearedFlag();
+          setStatusMsg('');
+          playSFX('success');
+          clearBoxEl.classList.add('visible');
+        }
+      }
+
+      function handleCellClick(r, c) {
+        if (introBox.classList.contains('active') || gameOver || cleared) return;
+
+        const cell = grid[r][c];
+        if (cell.revealed) {
+          if (!cell.isMine && cell.adj > 0) {
+            playSFX('tile');
+            clearHighlightTimers();
+            highlightCenter = { r, c };
+            renderBoard();
+
+            highlightFadeTimer = setTimeout(() => {
+              const highlightedEls = boardEl.querySelectorAll('.hint-highlight-center, .hint-highlight-neighbor');
+              highlightedEls.forEach((el) => el.classList.add('hint-fade-out'));
+              highlightClearTimer = setTimeout(() => {
+                highlightCenter = null;
+                renderBoard();
+              }, 550);
+            }, 1000);
+          } else if (highlightCenter) {
+            clearHighlightTimers();
+            highlightCenter = null;
+            renderBoard();
+          }
+          return;
+        }
+
+        clearHighlightTimers();
+        highlightCenter = null;
+
+        if (inputMode === 'flag') {
+          playSFX('tile');
+          cell.flagged = !cell.flagged;
+          setStatusMsg('');
+          renderBoard();
+          checkWinCondition();
+          return;
+        }
+
+        if (cell.flagged) {
+          playSFX('error');
+          setStatusMsg('「危マーク」がついた牌はめくれない。');
+          return;
+        }
+
+        if (!firstClickDone) {
+          firstClickDone = true;
+          placeMinesAvoiding(r, c);
+        }
+
+        if (cell.isMine) {
+          gameOver = true;
+          cell.hit = true;
+          for (let rr = 0; rr < M05_SIZE; rr++) {
+            for (let cc = 0; cc < M05_SIZE; cc++) {
+              if (grid[rr][cc].isMine || grid[rr][cc].flagged) grid[rr][cc].revealed = true;
+            }
+          }
+          playSFX('error');
+          renderBoard();
+          setStatusMsg('危険牌（中）にロンされた！「再配置」でやり直せ！');
+          return;
+        }
+
+        playSFX('tile');
+        setStatusMsg('');
+        revealAreaBFS(r, c);
+        renderBoard();
+        checkWinCondition();
+      }
+
+      function updateModeButtons() {
+        openBtn.classList.toggle('active-open', inputMode === 'open');
+        flagBtn.classList.toggle('active-flag', inputMode === 'flag');
+      }
+
+      function resetGame() {
+        clearHighlightTimers();
+        if (radarFadeTimer) { clearTimeout(radarFadeTimer); radarFadeTimer = null; }
+        if (radarBlipTimer) { clearTimeout(radarBlipTimer); radarBlipTimer = null; }
+        if (radarBlipClearTimer) { clearTimeout(radarBlipClearTimer); radarBlipClearTimer = null; }
+        if (cyanScanTimer) { clearTimeout(cyanScanTimer); cyanScanTimer = null; }
+
+        firstClickDone = false;
+        gameOver = false;
+        cleared = false;
+        inputMode = 'open';
+        highlightCenter = null;
+
+        flagHintUsed = false;
+        safeHintUsed = false;
+        flagStatTapCount = 0;
+        flagStatLastTapTime = 0;
+        safeStatTapCount = 0;
+        safeStatLastTapTime = 0;
+        openBtnTapCount = 0;
+        openBtnLastTapTime = 0;
+        flagBtnTapCount = 0;
+        flagBtnLastTapTime = 0;
+        radarUsed = false;
+        greenRadarUsed = false;
+        redRadarUsed = false;
+
+        setStatusMsg('');
+        clearBoxEl.classList.remove('visible');
+        boardEl.innerHTML = '';
+        grid = [];
+
+        for (let r = 0; r < M05_SIZE; r++) {
+          const row = [];
+          for (let c = 0; c < M05_SIZE; c++) {
+            const cellEl = document.createElement('button');
+            cellEl.type = 'button';
+            cellEl.className = 'm05-cell';
+            cellEl.setAttribute('aria-label', `${r + 1}行${c + 1}列の牌`);
+            cellEl.addEventListener('click', (e) => {
+              e.stopPropagation();
+              handleCellClick(r, c);
+            });
+            boardEl.appendChild(cellEl);
+            row.push({
+              r, c, isMine: false, adj: 0, revealed: false, flagged: false, hit: false,
+              hintMinePeek: false, hintSafeGlow: false, el: cellEl
+            });
+          }
+          grid.push(row);
+        }
+
+        updateModeButtons();
+        renderBoard();
+      }
+
+      function triggerGreenRadar() {
+        if (!firstClickDone || radarUsed || greenRadarUsed || gameOver || cleared || statusMsgEl.classList.contains('visible')) {
+          return;
+        }
+        radarUsed = true;
+        greenRadarUsed = true;
+
+        if (!radarOverlayEl) {
+          radarOverlayEl = document.createElement('div');
+          radarOverlayEl.id = 'm05-radar-overlay';
+          radarOverlayEl.innerHTML = '<div class="m05-radar-sweep"></div>';
+        }
+        if (radarOverlayEl.parentElement !== boardEl) {
+          boardEl.appendChild(radarOverlayEl);
+        }
+        if (radarFadeTimer) { clearTimeout(radarFadeTimer); radarFadeTimer = null; }
+
+        radarOverlayEl.classList.remove('active', 'cyan');
+        void radarOverlayEl.offsetWidth;
+        radarOverlayEl.classList.add('active');
+
+        radarFadeTimer = setTimeout(() => {
+          if (radarOverlayEl) radarOverlayEl.classList.remove('active');
+          radarFadeTimer = null;
+        }, 3150);
+
+        if (radarBlipTimer) { clearTimeout(radarBlipTimer); radarBlipTimer = null; }
+        if (radarBlipClearTimer) { clearTimeout(radarBlipClearTimer); radarBlipClearTimer = null; }
+
+        radarBlipTimer = setTimeout(() => {
+          radarBlipTimer = null;
+          if (!firstClickDone || gameOver || cleared) return;
+
+          const candidates = [];
+          for (let r = 0; r < M05_SIZE; r++) {
+            for (let c = 0; c < M05_SIZE; c++) {
+              const cell = grid[r][c];
+              if (cell.isMine && !cell.revealed && !cell.flagged && cell.el) candidates.push(cell);
+            }
+          }
+          if (candidates.length > 0) {
+            const target = candidates[Math.floor(Math.random() * candidates.length)];
+            target.el.classList.remove('radar-danger-blip');
+            void target.el.offsetWidth;
+            target.el.classList.add('radar-danger-blip');
+            radarBlipClearTimer = setTimeout(() => {
+              if (target.el) target.el.classList.remove('radar-danger-blip');
+              radarBlipClearTimer = null;
+            }, 320);
+          }
+        }, 3000);
+      }
+
+      function triggerCyanFlagScan() {
+        if (!firstClickDone || redRadarUsed || gameOver || cleared || statusMsgEl.classList.contains('visible')) return;
+        redRadarUsed = true;
+
+        if (!radarOverlayEl) {
+          radarOverlayEl = document.createElement('div');
+          radarOverlayEl.id = 'm05-radar-overlay';
+          radarOverlayEl.innerHTML = '<div class="m05-radar-sweep"></div>';
+        }
+        if (radarOverlayEl.parentElement !== boardEl) {
+          boardEl.appendChild(radarOverlayEl);
+        }
+        if (radarFadeTimer) { clearTimeout(radarFadeTimer); radarFadeTimer = null; }
+        if (radarBlipTimer) { clearTimeout(radarBlipTimer); radarBlipTimer = null; }
+        if (cyanScanTimer) { clearTimeout(cyanScanTimer); cyanScanTimer = null; }
+
+        radarOverlayEl.classList.remove('active', 'cyan');
+        void radarOverlayEl.offsetWidth;
+        radarOverlayEl.classList.add('cyan', 'active');
+
+        radarFadeTimer = setTimeout(() => {
+          if (radarOverlayEl) radarOverlayEl.classList.remove('active', 'cyan');
+          radarFadeTimer = null;
+        }, 3150);
+
+        cyanScanTimer = setTimeout(() => {
+          cyanScanTimer = null;
+          if (!firstClickDone || gameOver || cleared) return;
+
+          let totalFlags = 0;
+          let wrongFlags = 0;
+          for (let r = 0; r < M05_SIZE; r++) {
+            for (let c = 0; c < M05_SIZE; c++) {
+              const cell = grid[r][c];
+              if (cell.flagged) {
+                totalFlags++;
+                if (!cell.isMine) wrongFlags++;
+              }
+            }
+          }
+
+          if (totalFlags === 0) {
+            playSFX('tile');
+            setStatusMsg('スキャン完了：危マークが設置されていません');
+          } else if (wrongFlags > 0) {
+            playSFX('error');
+            setStatusMsg('スキャン完了：現在の危マークに誤りあり！');
+          } else {
+            playSFX('success');
+            setStatusMsg('スキャン完了：現在の危マークはすべて正確！');
+          }
+        }, 3000);
+      }
+
+      if (flagStatBtn) {
+        flagStatBtn.addEventListener('click', () => {
+          if (introBox.classList.contains('active') || gameOver || cleared || !firstClickDone || flagHintUsed) return;
+          const now = performance.now();
+          flagStatTapCount = (now - flagStatLastTapTime <= 500) ? flagStatTapCount + 1 : 1;
+          flagStatLastTapTime = now;
+
+          if (flagStatTapCount >= 3) {
+            flagStatTapCount = 0;
+            const candidates = [];
+            for (let r = 0; r < M05_SIZE; r++) {
+              for (let c = 0; c < M05_SIZE; c++) {
+                const cell = grid[r][c];
+                if (cell.isMine && !cell.revealed && !cell.flagged) candidates.push(cell);
+              }
+            }
+            if (candidates.length > 0) {
+              const target = candidates[Math.floor(Math.random() * candidates.length)];
+              target.hintMinePeek = true;
+              flagHintUsed = true;
+              playSFX('tile');
+              renderBoard();
+
+              setTimeout(() => {
+                if (target.el && target.hintMinePeek) target.el.classList.add('hint-fade-out');
+                setTimeout(() => {
+                  target.hintMinePeek = false;
+                  renderBoard();
+                }, 650);
+              }, 1000);
+            }
+          }
+        });
+      }
+
+      if (safeStatBtn) {
+        safeStatBtn.addEventListener('click', () => {
+          if (introBox.classList.contains('active') || gameOver || cleared || !firstClickDone || safeHintUsed) return;
+          const now = performance.now();
+          safeStatTapCount = (now - safeStatLastTapTime <= 500) ? safeStatTapCount + 1 : 1;
+          safeStatLastTapTime = now;
+
+          if (safeStatTapCount >= 3) {
+            safeStatTapCount = 0;
+            const candidates = [];
+            for (let r = 0; r < M05_SIZE; r++) {
+              for (let c = 0; c < M05_SIZE; c++) {
+                const cell = grid[r][c];
+                if (!cell.isMine && !cell.revealed && !cell.flagged) candidates.push(cell);
+              }
+            }
+            if (candidates.length > 0) {
+              const target = candidates[Math.floor(Math.random() * candidates.length)];
+              target.hintSafeGlow = true;
+              safeHintUsed = true;
+              playSFX('tile');
+              renderBoard();
+
+              setTimeout(() => {
+                if (target.el && target.hintSafeGlow) target.el.classList.add('hint-fade-out');
+                setTimeout(() => {
+                  target.hintSafeGlow = false;
+                  renderBoard();
+                }, 650);
+              }, 1000);
+            }
+          }
+        });
+      }
+
+      openBtn.addEventListener('click', () => {
+        if (introBox.classList.contains('active')) return;
+        playSFX('tile');
+        inputMode = 'open';
+        updateModeButtons();
+
+        if (!firstClickDone || radarUsed || greenRadarUsed || gameOver || cleared || statusMsgEl.classList.contains('visible')) {
+          openBtnTapCount = 0;
+          return;
+        }
+
+        const now = performance.now();
+        openBtnTapCount = (now - openBtnLastTapTime <= 500) ? openBtnTapCount + 1 : 1;
+        openBtnLastTapTime = now;
+
+        if (openBtnTapCount >= 3) {
+          openBtnTapCount = 0;
+          triggerGreenRadar();
+        }
+      });
+
+      flagBtn.addEventListener('click', () => {
+        if (introBox.classList.contains('active')) return;
+        playSFX('tile');
+        inputMode = 'flag';
+        updateModeButtons();
+
+        if (!firstClickDone || redRadarUsed || gameOver || cleared || statusMsgEl.classList.contains('visible')) {
+          flagBtnTapCount = 0;
+          return;
+        }
+
+        const now = performance.now();
+        flagBtnTapCount = (now - flagBtnLastTapTime <= 500) ? flagBtnTapCount + 1 : 1;
+        flagBtnLastTapTime = now;
+
+        if (flagBtnTapCount >= 3) {
+          flagBtnTapCount = 0;
+          triggerCyanFlagScan();
+        }
+      });
+
+      resetBtn.addEventListener('click', () => {
+        if (introBox.classList.contains('active')) return;
+        playSFX('tile');
+        resetGame();
+      });
+
+      backBtn.addEventListener('click', () => {
+        playSFX('tile');
+        try {
+          window.location.href = './index.html';
+        } catch (_) {
+          resetGame();
+          showIntro();
+        }
+      });
+
+      resetGame();
+      showIntro();
+    })();
+  </script>
+</body>
+</html>

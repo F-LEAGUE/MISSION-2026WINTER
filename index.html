@@ -2215,6 +2215,9 @@
       const STORAGE_KEY_M05_CLEARED = 'fleague_mission05_cleared';
       const STORAGE_KEY_MISSIONS_CLEARED = 'fleague_missions_cleared';
       const STORAGE_KEY_M01_MEMORY = 'fleague_m01_memory';
+      const STORAGE_KEY_M01_TILES = 'fleague_m01_tiles';
+      const STORAGE_KEY_M02_NUMBERS = 'fleague_m02_numbers';
+      const STORAGE_KEY_M03_SLOTS = 'fleague_m03_slots';
 
       function syncClearedMissionsFromStorage() {
         try {
@@ -2261,15 +2264,6 @@
             rinshanTile: window.rememberedRinshanTile || null,
             rinshanNum: window.rememberedRinshanNum ?? null
           }));
-        } catch (_) {}
-      }
-
-      function saveClearedMissionsToStorage() {
-        try {
-          window.localStorage.setItem(STORAGE_KEY_MISSIONS_CLEARED, JSON.stringify(clearedMissions));
-          if (clearedMissions[5]) {
-            window.localStorage.setItem(STORAGE_KEY_M05_CLEARED, 'true');
-          }
         } catch (_) {}
       }
 
@@ -3925,6 +3919,10 @@
         if (m01Left3TopRevealed && m01Left1TopMoved) {
           m01State = 'cleared';
           clearedMissions[1] = true;
+          try {
+            const tileIds = m01Tiles.map((t) => t.tileData.id);
+            window.localStorage.setItem(STORAGE_KEY_M01_TILES, JSON.stringify(tileIds));
+          } catch (_) {}
           saveClearedMissionsToStorage();
           playSFX('success');
           m01ClearBox.classList.add('visible');
@@ -3934,13 +3932,106 @@
       function initMission01() {
         stopM01Animation();
 
-        if (clearedMissions[1] && m01Tiles.length === 14 && m01Camera.children.length === 14) {
-          m01State = 'cleared';
-          m01IntroBox.classList.remove('active');
-          m01Camera.classList.add('wanpai-view');
-          m01ClearBox.classList.add('visible');
-          startM01Loop();
-          return;
+        if (clearedMissions[1]) {
+          let savedTileIds = null;
+          try {
+            const raw = window.localStorage.getItem(STORAGE_KEY_M01_TILES);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed) && parsed.length === 14) savedTileIds = parsed;
+            }
+          } catch (_) {}
+
+          if (m01Tiles.length === 14 && m01Camera.children.length === 14) {
+            m01State = 'cleared';
+            m01IntroBox.classList.remove('active');
+            m01Camera.classList.add('wanpai-view');
+            m01ClearBox.classList.add('visible');
+            startM01Loop();
+            return;
+          }
+
+          if (savedTileIds) {
+            const restoredPool = savedTileIds
+              .map((id) => ALL_MAHJONG_TILES.find((t) => t.id === id))
+              .filter(Boolean);
+            if (restoredPool.length === 14) {
+              m01State = 'cleared';
+              m01Left3TopRevealed = true;
+              m01Left1TopMoved = true;
+              m01IntroBox.classList.remove('active');
+              m01ClearBox.classList.add('visible');
+              m01Camera.classList.add('wanpai-view');
+              m01Camera.innerHTML = '';
+              m01Tiles = [];
+
+              const startX = 64;
+              const stepX = 36;
+              const baseY = 74;
+
+              restoredPool.forEach((tileData, idx) => {
+                const colFromLeft = idx % 7;
+                const isTop = idx < 7;
+                let targetX = startX + colFromLeft * stepX;
+                let targetY = baseY;
+                let targetZ = isTop ? 28 : 0;
+
+                if (colFromLeft === 0 && isTop) {
+                  targetX = startX - 36;
+                  targetZ = 0;
+                }
+
+                const isDoraInd = (colFromLeft === 2 && isTop);
+                const isRinshan = (colFromLeft === 0 && isTop);
+
+                const slotEl = document.createElement('div');
+                slotEl.className = 'm01-tile-slot';
+                const innerEl = document.createElement('div');
+                innerEl.className = 'm01-tile-inner';
+                innerEl.innerHTML = `
+                  <div class="m01-face m01-back"></div>
+                  <div class="m01-face m01-front">${getMahjongTileSVG(tileData, { blackManzuKanji: true })}</div>
+                  <div class="m01-face m01-side-top"></div>
+                  <div class="m01-face m01-side-bottom"></div>
+                  <div class="m01-face m01-side-right"></div>
+                  <div class="m01-face m01-side-left"></div>
+                `;
+                slotEl.appendChild(innerEl);
+                m01Camera.appendChild(slotEl);
+
+                const tileObj = {
+                  idx, colFromLeft, isTop, tileData, slotEl, innerEl,
+                  x: targetX, y: targetY, z: targetZ,
+                  vx: 0, vy: 0, rotX: 0, rotY: 0, rotZ: 0, vRotX: 0, vRotY: 0, vRotZ: 0,
+                  targetX, targetY, targetZ,
+                  curRotX: isDoraInd ? 180 : 0, curRotY: 0, curRotZ: 0,
+                  goalRotX: isDoraInd ? 180 : 0, goalRotY: 0, goalRotZ: 0,
+                  isFlippingOpen: isDoraInd,
+                  isMovingLeft: isRinshan,
+                  isPeeking: false,
+                  peekResetTimerId: null
+                };
+
+                slotEl.addEventListener('click', (e) => {
+                  e.stopPropagation();
+                  if (m01IntroBox.classList.contains('active')) return;
+                  if (tileObj.isMovingLeft && !tileObj.isPeeking) {
+                    playSFX('tile');
+                    tileObj.isPeeking = true;
+                    tileObj.isFlippingOpen = true;
+                    tileObj.goalRotX = 180;
+                  } else {
+                    playSFX('tile');
+                  }
+                });
+
+                m01Tiles.push(tileObj);
+              });
+
+              startM01Loop();
+              return;
+            }
+          }
         }
 
         m01State = 'idle';
@@ -4356,6 +4447,10 @@
           parkingLot._enableCarTap = () => {
             isCarTapEnabled = true;
           };
+          parkingLot._setShowingNumbers = (val) => {
+            isShowingNumbers = !!val;
+            renderParkingBays();
+          };
 
           renderParkingBays();
 
@@ -4408,6 +4503,9 @@
               if (!isCarTapEnabled || m01IntroBox.classList.contains('active')) return;
               playSFX('tile');
               isShowingNumbers = !isShowingNumbers;
+              try {
+                window.localStorage.setItem(STORAGE_KEY_M02_NUMBERS, isShowingNumbers ? 'true' : 'false');
+              } catch (_) {}
               renderParkingBays();
             });
             carBayEl.appendChild(carWrap);
@@ -4570,6 +4668,12 @@
           if (typeof parkingLot._enableCarTap === 'function') {
             parkingLot._enableCarTap();
           }
+          try {
+            const savedNum = window.localStorage.getItem(STORAGE_KEY_M02_NUMBERS) === 'true';
+            if (typeof parkingLot._setShowingNumbers === 'function') {
+              parkingLot._setShowingNumbers(savedNum);
+            }
+          } catch (_) {}
           if (existingInput) {
             existingInput.value = '87';
             existingInput.disabled = true;
@@ -4992,6 +5096,9 @@
             const res = evaluateKomachiSlots(slots);
             if (res.ok) {
               clearedMissions[3] = true;
+              try {
+                window.localStorage.setItem(STORAGE_KEY_M03_SLOTS, JSON.stringify(slots));
+              } catch (_) {}
               saveClearedMissionsToStorage();
               clearAllErrors();
               playSFX('success');
@@ -5020,6 +5127,28 @@
           puzzleArea.appendChild(clearBox);
           mission03Page.appendChild(puzzleArea);
 
+          puzzleArea._restoreCleared = (savedSlots) => {
+            if (Array.isArray(savedSlots) && savedSlots.length === 10) {
+              for (let i = 0; i < 10; i++) {
+                slots[i] = Array.isArray(savedSlots[i]) ? [...savedSlots[i]] : [];
+              }
+              selectedSlotIdx = -1;
+              renderFormulaBoard();
+              const rows = buildKomachiPreviewRows(slots);
+              confirmRow1El.textContent = rows.row1;
+              confirmRow2El.textContent = rows.row2;
+              confirmBox.classList.add('visible');
+            }
+            clearAllErrors();
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.5';
+            resetBtn.disabled = true;
+            resetBtn.style.opacity = '0.5';
+            judgeBtn.disabled = true;
+            judgeBtn.style.opacity = '0.5';
+            clearBox.classList.add('visible');
+          };
+
           puzzleArea._resetPuzzle = () => {
             for (let i = 0; i < slots.length; i++) slots[i] = [];
             selectedSlotIdx = -1;
@@ -5047,8 +5176,17 @@
         if (clearedMissions[3]) {
           m01IntroBox.classList.remove('active');
           puzzleArea.classList.add('visible');
-          const clearBox = document.getElementById('m03-clear-box');
-          if (clearBox) clearBox.classList.add('visible');
+          let savedSlots = null;
+          try {
+            const raw = window.localStorage.getItem(STORAGE_KEY_M03_SLOTS);
+            if (raw) savedSlots = JSON.parse(raw);
+          } catch (_) {}
+          if (typeof puzzleArea._restoreCleared === 'function') {
+            puzzleArea._restoreCleared(savedSlots);
+          } else {
+            const clearBox = document.getElementById('m03-clear-box');
+            if (clearBox) clearBox.classList.add('visible');
+          }
           return;
         }
 

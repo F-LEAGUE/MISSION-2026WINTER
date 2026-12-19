@@ -92,6 +92,11 @@
       transition: none;
     }
 
+    /* localStorage反映完了までリストを隠してちらつきを完全防止 */
+    html.start-mission-list #mission-list {
+      visibility: hidden;
+    }
+
     /* 画面上部右側：リプレイボタンとスピーカーボタンの配置 */
     #top-controls {
       position: absolute;
@@ -4386,6 +4391,8 @@
 
           let isShowingNumbers = false;
           let isCarTapEnabled = false;
+          let carTapCount = 0;
+          let lastCarTapTime = 0;
 
           function renderParkingBays() {
             Object.entries(bayTilePairs).forEach(([bayIdxStr, pairIds]) => {
@@ -4443,10 +4450,14 @@
           parkingLot._resetToTiles = () => {
             isShowingNumbers = false;
             isCarTapEnabled = false;
+            carTapCount = 0;
+            lastCarTapTime = 0;
             renderParkingBays();
           };
           parkingLot._enableCarTap = () => {
             isCarTapEnabled = true;
+            carTapCount = 0;
+            lastCarTapTime = 0;
           };
           parkingLot._setShowingNumbers = (val) => {
             isShowingNumbers = !!val;
@@ -4502,12 +4513,24 @@
             carWrap.addEventListener('click', (e) => {
               e.stopPropagation();
               if (!isCarTapEnabled || m01IntroBox.classList.contains('active')) return;
-              playSFX('tile');
-              isShowingNumbers = !isShowingNumbers;
-              try {
-                window.localStorage.setItem(STORAGE_KEY_M02_NUMBERS, isShowingNumbers ? 'true' : 'false');
-              } catch (_) {}
-              renderParkingBays();
+              const now = performance.now();
+              if (now - lastCarTapTime <= 500) {
+                carTapCount += 1;
+              } else {
+                carTapCount = 1;
+              }
+              lastCarTapTime = now;
+
+              if (carTapCount >= 3) {
+                carTapCount = 0;
+                lastCarTapTime = 0;
+                playSFX('tile');
+                isShowingNumbers = !isShowingNumbers;
+                try {
+                  window.localStorage.setItem(STORAGE_KEY_M02_NUMBERS, isShowingNumbers ? 'true' : 'false');
+                } catch (_) {}
+                renderParkingBays();
+              }
             });
             carBayEl.appendChild(carWrap);
           }
@@ -4725,7 +4748,7 @@
 
         setupIntroMessages([
           'ここでは動物的直感力が必要だ。',
-          'ピンときた感覚を大事にして...',
+          '感覚を研ぎ澄ませて...',
           '隠されたコードを発見せよ！'
         ]);
       }
@@ -5443,19 +5466,30 @@
       // =========================================================================
       // 14. 初期起動処理（トップページを表示し、アニメーション＆BGMを開始）
       // =========================================================================
-      window.addEventListener('load', () => {
+      // 14. 初期起動処理（?page=mission-list のときは外部リソース読込を待たずに即時反映）
+      // =========================================================================
+      function bootApp() {
         syncClearedMissionsFromStorage();
         topPageShownAt = performance.now();
         updateSoundButtonUI();
         const params = new URLSearchParams(window.location.search);
         if (params.get('page') === 'mission-list') {
-          openMissionListPage('top');
-          document.documentElement.classList.remove('start-mission-list');
+          try {
+            openMissionListPage('top');
+          } finally {
+            document.documentElement.classList.remove('start-mission-list');
+          }
         } else {
           startTopTitleAnimation();
           startBGM();
         }
-      });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootApp, { once: true });
+      } else {
+        bootApp();
+      }
     })();
   </script>
 </body>

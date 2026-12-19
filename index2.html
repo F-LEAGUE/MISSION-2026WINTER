@@ -81,7 +81,9 @@
       top: 22px;
       left: 50%;
       transform: translateX(-50%);
-      pointer-events: none;
+      pointer-events: auto;
+      cursor: pointer;
+      z-index: 30;
     }
 
     .m05-title {
@@ -562,6 +564,31 @@
     #m05-clear-box.visible {
       display: block;
     }
+
+    #m05-hint-toast {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 90%;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #22c55e;
+      background: #000000;
+      border: none;
+      border-radius: 6px;
+      text-align: center;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      z-index: 40;
+    }
+
+    #m05-hint-toast.visible {
+      opacity: 1;
+    }
   </style>
 </head>
 <body>
@@ -597,11 +624,6 @@
         <button type="button" id="m05-mode-open-btn" class="m05-mode-btn active-open">牌をめくる</button>
       </div>
 
-      <div class="m05-condition-bar">
-        <div id="m05-cond-safe" class="m05-cond-item">① 安全牌 63枚 をすべて開く（0 / 63）</div>
-        <div id="m05-cond-flag" class="m05-cond-item">② 危険牌 18枚 にすべて正しく『危マーク』を立てる</div>
-      </div>
-
       <div id="m05-status-msg" role="status" aria-live="polite"></div>
 
       <div id="m05-clear-box" role="status" aria-live="polite">
@@ -615,6 +637,8 @@
       <button type="button" id="m05-intro-next-btn" aria-label="次へ">▼</button>
       <button type="button" id="m05-intro-close-btn" class="hidden" aria-label="メッセージを閉じる">×</button>
     </div>
+
+    <div id="m05-hint-toast" role="status" aria-live="polite">一度は探り、二度は問い、三度でいい知恵を出してくれる。</div>
   </div>
 
   <script>
@@ -899,6 +923,8 @@
       let greenRadarCount = 0;
       let redRadarCount = 0;
       let isScanMsgVisible = false;
+      let m05MissCount = 0;
+      let m05HintToastTimerId = null;
       const MAX_RADAR_USES = 3;
       let radarOverlayEl = null;
       let radarFadeTimer = null;
@@ -914,14 +940,34 @@
       const safeStatBtn = document.getElementById('m05-safe-stat-btn');
       const flagRemainEl = document.getElementById('m05-flag-remain');
       const safeRemainEl = document.getElementById('m05-safe-remain');
-      const condSafeEl = document.getElementById('m05-cond-safe');
-      const condFlagEl = document.getElementById('m05-cond-flag');
       const statusMsgEl = document.getElementById('m05-status-msg');
       const clearBoxEl = document.getElementById('m05-clear-box');
+      const m05HintToastEl = document.getElementById('m05-hint-toast');
       const openBtn = document.getElementById('m05-mode-open-btn');
       const flagBtn = document.getElementById('m05-mode-flag-btn');
       const resetBtn = document.getElementById('m05-reset-btn');
       const backBtn = document.getElementById('m05-back-btn');
+      const headerEl = document.querySelector('.m05-header');
+
+      function hideM05HintToast() {
+        if (m05HintToastTimerId) {
+          clearTimeout(m05HintToastTimerId);
+          m05HintToastTimerId = null;
+        }
+        if (m05HintToastEl) {
+          m05HintToastEl.classList.remove('visible');
+        }
+      }
+
+      function showM05HintToast() {
+        if (!m05HintToastEl) return;
+        hideM05HintToast();
+        m05HintToastEl.classList.add('visible');
+        m05HintToastTimerId = setTimeout(() => {
+          m05HintToastEl.classList.remove('visible');
+          m05HintToastTimerId = null;
+        }, 1500);
+      }
 
       function setStatusMsg(text) {
         if (!text) {
@@ -963,15 +1009,6 @@
 
         flagRemainEl.textContent = String(M05_TOTAL_MINES - flagCount);
         safeRemainEl.textContent = String(M05_TOTAL_SAFE - revealedSafeCount);
-
-        condSafeEl.textContent = `① 安全牌 ${M05_TOTAL_SAFE}枚 をすべて開く（${revealedSafeCount} / ${M05_TOTAL_SAFE}）`;
-        condSafeEl.classList.toggle('done', revealedSafeCount === M05_TOTAL_SAFE);
-
-        const allFlagsCorrect = (correctFlags === M05_TOTAL_MINES && wrongFlags === 0);
-        condFlagEl.textContent = allFlagsCorrect
-          ? `② 危険牌 ${M05_TOTAL_MINES}枚 にすべて正しく『危マーク』を立てる（達成！）`
-          : `② 危険牌 ${M05_TOTAL_MINES}枚 にすべて正しく『危マーク』を立てる（設置数: ${flagCount} / ${M05_TOTAL_MINES}）`;
-        condFlagEl.classList.toggle('done', allFlagsCorrect);
       }
 
       function clearHighlightTimers() {
@@ -1175,6 +1212,10 @@
           playSFX('error');
           renderBoard();
           setStatusMsg('危険牌（中）にロンされた！「再配置」でやり直せ！');
+          m05MissCount += 1;
+          if (m05MissCount >= 10) {
+            showM05HintToast();
+          }
           return;
         }
 
@@ -1192,6 +1233,7 @@
 
       function resetGame() {
         clearHighlightTimers();
+        hideM05HintToast();
         if (radarFadeTimer) { clearTimeout(radarFadeTimer); radarFadeTimer = null; }
         if (radarBlipTimer) { clearTimeout(radarBlipTimer); radarBlipTimer = null; }
         if (radarBlipClearTimer) { clearTimeout(radarBlipClearTimer); radarBlipClearTimer = null; }
@@ -1491,6 +1533,40 @@
           showIntro();
         }
       });
+
+      // [DEBUG] 動作確認用クリアコマンド（タイトル「MISSION 05」を5回タップ）
+      let debugClearTapCount = 0;
+      let debugClearLastTapTime = 0;
+      if (headerEl) {
+        headerEl.addEventListener('click', () => {
+          if (introBox.classList.contains('active') || gameOver || cleared) return;
+          const now = performance.now();
+          debugClearTapCount = (now - debugClearLastTapTime <= 600) ? debugClearTapCount + 1 : 1;
+          debugClearLastTapTime = now;
+
+          if (debugClearTapCount >= 5) {
+            debugClearTapCount = 0;
+            if (!firstClickDone) {
+              firstClickDone = true;
+              placeMinesAvoiding(0, 0);
+            }
+            for (let r = 0; r < M05_SIZE; r++) {
+              for (let c = 0; c < M05_SIZE; c++) {
+                const cell = grid[r][c];
+                if (cell.isMine) {
+                  cell.revealed = false;
+                  cell.flagged = true;
+                } else {
+                  cell.revealed = true;
+                  cell.flagged = false;
+                }
+              }
+            }
+            renderBoard();
+            checkWinCondition();
+          }
+        });
+      }
 
       function restoreClearedBoard(savedGrid) {
         resetGame();

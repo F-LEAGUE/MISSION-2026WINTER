@@ -481,7 +481,7 @@
       background-color: #000000;
       border-radius: 6px;
       font-family: 'Noto Sans JP', "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
       line-height: 1.55;
       letter-spacing: normal;
@@ -1114,10 +1114,28 @@
       white-space: nowrap;
     }
 
-    #m02-code-input::placeholder {
-      color: #9ca3af;
-      font-size: 18px;
-      font-weight: 400;
+    #m02-hint-toast {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 90%;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #22c55e;
+      background: #000000;
+      border: none;
+      border-radius: 6px;
+      text-align: center;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      z-index: 40;
+    }
+
+    #m02-hint-toast.visible {
       opacity: 1;
     }
 
@@ -1187,7 +1205,7 @@
       flex-direction: column;
       align-items: center;
       gap: 11px;
-      margin-top: 4px;
+      margin-top: 24px;
       visibility: hidden;
       pointer-events: none;
     }
@@ -2027,6 +2045,7 @@
       <div class="m02-header">
         <h2 class="m02-title">MISSION 02</h2>
       </div>
+      <div id="m02-hint-toast" role="status" aria-live="polite">一度は探り、二度は問い、三度でいい知恵を出してくれる。</div>
     </section>
 
     <!-- ================= MISSION 03 ページ ================= -->
@@ -3095,6 +3114,19 @@
           } catch (_) {
             mission05Page.classList.add('active');
             initMission05();
+          }
+          return;
+        }
+
+        if (mNum === 6) {
+          saveClearedMissionsToStorage();
+          try {
+            window.location.href = './index3.html';
+          } catch (_) {
+            const label = 'FINAL MISSION';
+            detailMissionTitle.textContent = label;
+            detailMissionDesc.textContent = 'index3.html を読み込めませんでした。';
+            missionDetailPage.classList.add('active');
           }
           return;
         }
@@ -4273,7 +4305,7 @@
                     t.peekResetTimerId = setTimeout(() => {
                       t.peekResetTimerId = null;
                       t.goalRotX = 0;
-                    }, 1000);
+                    }, 500);
                   }
                 } else if (t.curRotX > t.goalRotX) {
                   t.curRotX = Math.max(t.goalRotX, t.curRotX - 150 * dt);
@@ -4318,6 +4350,8 @@
       // 10. MISSION 02 ページ
       // =========================================================================
       let m02ErrorTypewriterTimerId = null;
+      let m02MissCount = 0;
+      let m02HintToastTimerId = null;
 
       function stopM02ErrorTypewriter() {
         if (m02ErrorTypewriterTimerId) {
@@ -4330,13 +4364,37 @@
         }
       }
 
+      function hideM02HintToast() {
+        if (m02HintToastTimerId) {
+          clearTimeout(m02HintToastTimerId);
+          m02HintToastTimerId = null;
+        }
+        const toastEl = document.getElementById('m02-hint-toast');
+        if (toastEl) {
+          toastEl.classList.remove('visible');
+        }
+      }
+
+      function showM02HintToast() {
+        const toastEl = document.getElementById('m02-hint-toast');
+        if (!toastEl) return;
+        hideM02HintToast();
+        toastEl.classList.add('visible');
+        m02HintToastTimerId = setTimeout(() => {
+          toastEl.classList.remove('visible');
+          m02HintToastTimerId = null;
+        }, 1500);
+      }
+
       function stopM02Timers() {
         stopM01IntroTimer();
         stopM02ErrorTypewriter();
+        hideM02HintToast();
       }
 
       function initMission02() {
         stopM02Timers();
+        m02MissCount = 0;
 
         let parkingLot = document.getElementById('m02-parking-lot');
         if (!parkingLot) {
@@ -4662,6 +4720,10 @@
               stopM02ErrorTypewriter();
               errorMsg.textContent = 'コードが違うようだ。感覚を研ぎ澄ませ！';
               errorMsg.style.visibility = 'visible';
+              m02MissCount += 1;
+              if (m02MissCount >= 10) {
+                showM02HintToast();
+              }
             }
           });
 
@@ -4855,10 +4917,6 @@
 
           const slots = Array.from({ length: 10 }, () => []);
           let selectedSlotIdx = -1;
-
-          const problemBox = document.createElement('div');
-          problemBox.className = 'm03-problem-box';
-          problemBox.innerHTML = '【問題】1から9までの数字を順番通りにならべ、数字の間に「四則演算記号・括弧・連結（数字の連結）」を入れて、答えを「100」にしてください。<br><span style="display:inline-block;margin-top:4px;font-size:12.5px;color:#bae6fd;">※連結の例：1 と 2 の間に「連 結」を入れると「12」になります。</span>';
 
           const formulaBoard = document.createElement('div');
           formulaBoard.className = 'm03-formula-board';
@@ -5142,7 +5200,6 @@
           submitRow.appendChild(submitBtn);
           submitRow.appendChild(resetBtn);
 
-          puzzleArea.appendChild(problemBox);
           puzzleArea.appendChild(formulaBoard);
           puzzleArea.appendChild(paletteGrid);
           puzzleArea.appendChild(submitRow);
@@ -5221,8 +5278,8 @@
 
         setupIntroMessages([
           'ここでは自由な発想力が必要だ。',
-          '記号と括弧を自在にあやつって...',
-          '計算式を完成させてくれ！'
+          '1〜9の数字の間に「＋・－・×・÷・( )・連結」を入れて、答えを「100」にせよ！',
+          '例：1と2の間を「連結」にすると「12」'
         ]);
       }
 

@@ -2194,6 +2194,7 @@
       // localStorage 連携用キー（index2.html / mission05_test.html と共有）
       const STORAGE_KEY_M05_CLEARED = 'fleague_mission05_cleared';
       const STORAGE_KEY_MISSIONS_CLEARED = 'fleague_missions_cleared';
+      const STORAGE_KEY_M01_MEMORY = 'fleague_m01_memory';
 
       function syncClearedMissionsFromStorage() {
         try {
@@ -2211,6 +2212,35 @@
           if (window.localStorage.getItem(STORAGE_KEY_M05_CLEARED) === 'true') {
             clearedMissions[5] = true;
           }
+          const m01Raw = window.localStorage.getItem(STORAGE_KEY_M01_MEMORY);
+          if (m01Raw) {
+            const m01Mem = JSON.parse(m01Raw);
+            if (m01Mem && typeof m01Mem === 'object') {
+              if (m01Mem.doraIndicatorTile) window.rememberedDoraIndicatorTile = m01Mem.doraIndicatorTile;
+              if (m01Mem.doraIndicatorNum !== undefined) window.rememberedDoraIndicatorNum = m01Mem.doraIndicatorNum;
+              if (m01Mem.doraTile) window.rememberedDoraTile = m01Mem.doraTile;
+              if (m01Mem.doraNum !== undefined) window.rememberedDoraNum = m01Mem.doraNum;
+              if (m01Mem.rinshanTile) window.rememberedRinshanTile = m01Mem.rinshanTile;
+              if (m01Mem.rinshanNum !== undefined) window.rememberedRinshanNum = m01Mem.rinshanNum;
+            }
+          }
+        } catch (_) {}
+      }
+
+      function saveClearedMissionsToStorage() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY_MISSIONS_CLEARED, JSON.stringify(clearedMissions));
+          if (clearedMissions[5]) {
+            window.localStorage.setItem(STORAGE_KEY_M05_CLEARED, 'true');
+          }
+          window.localStorage.setItem(STORAGE_KEY_M01_MEMORY, JSON.stringify({
+            doraIndicatorTile: window.rememberedDoraIndicatorTile || null,
+            doraIndicatorNum: window.rememberedDoraIndicatorNum ?? null,
+            doraTile: window.rememberedDoraTile || null,
+            doraNum: window.rememberedDoraNum ?? null,
+            rinshanTile: window.rememberedRinshanTile || null,
+            rinshanNum: window.rememberedRinshanNum ?? null
+          }));
         } catch (_) {}
       }
 
@@ -3875,6 +3905,7 @@
         if (m01Left3TopRevealed && m01Left1TopMoved) {
           m01State = 'cleared';
           clearedMissions[1] = true;
+          saveClearedMissionsToStorage();
           playSFX('success');
           m01ClearBox.classList.add('visible');
         }
@@ -4468,6 +4499,7 @@
             const normalized = codeInput.value.trim().replace(/[０-９]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
             if (normalized === '87') {
               clearedMissions[2] = true;
+              saveClearedMissionsToStorage();
               stopM02ErrorTypewriter();
               playSFX('success');
               errorMsg.style.visibility = 'hidden';
@@ -4517,6 +4549,15 @@
           m01IntroBox.classList.remove('active');
           if (typeof parkingLot._enableCarTap === 'function') {
             parkingLot._enableCarTap();
+          }
+          if (existingInput) {
+            existingInput.value = '87';
+            existingInput.disabled = true;
+          }
+          const existingSubmit = document.getElementById('m02-code-submit');
+          if (existingSubmit) {
+            existingSubmit.disabled = true;
+            existingSubmit.style.opacity = '0.5';
           }
           if (existingForm) {
             existingForm.style.visibility = 'visible';
@@ -4931,6 +4972,7 @@
             const res = evaluateKomachiSlots(slots);
             if (res.ok) {
               clearedMissions[3] = true;
+              saveClearedMissionsToStorage();
               clearAllErrors();
               playSFX('success');
               submitBtn.disabled = true;
@@ -5161,6 +5203,7 @@
 
               if (isCorrect) {
                 clearedMissions[4] = true;
+                saveClearedMissionsToStorage();
                 hideM04Error();
                 playSFX('success');
                 submitBtn.disabled = true;
@@ -5178,6 +5221,10 @@
 
         if (clearedMissions[4]) {
           m01IntroBox.classList.remove('active');
+          m04SelectedTiles.A = 1; // マンズ
+          m04SelectedTiles.B = 3; // ソーズ
+          m04SelectedTiles.C = 2; // ピンズ
+          m04SelectedLieJar = 'C';
           hideM04Error();
           if (m04Stage) {
             m04Stage.classList.add('visible');
@@ -5241,8 +5288,13 @@
         syncClearedMissionsFromStorage();
         topPageShownAt = performance.now();
         updateSoundButtonUI();
-        startTopTitleAnimation();
-        startBGM();
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('page') === 'mission-list') {
+          openMissionListPage('top');
+        } else {
+          startTopTitleAnimation();
+          startBGM();
+        }
       });
     })();
   </script>

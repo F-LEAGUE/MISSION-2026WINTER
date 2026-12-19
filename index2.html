@@ -1434,7 +1434,7 @@
       backBtn.addEventListener('click', () => {
         playSFX('tile');
         try {
-          window.location.href = './index.html';
+          window.location.href = './index.html?page=mission-list';
         } catch (_) {
           resetGame();
           showIntro();

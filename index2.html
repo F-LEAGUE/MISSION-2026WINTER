@@ -621,6 +621,7 @@
     (() => {
       const STORAGE_KEY_M05_CLEARED = 'fleague_mission05_cleared';
       const STORAGE_KEY_MISSIONS_CLEARED = 'fleague_missions_cleared';
+      const STORAGE_KEY_M05_BOARD = 'fleague_mission05_board_state';
 
       function loadClearedMissionsState() {
         try {
@@ -643,6 +644,33 @@
           nextState[5] = true;
           window.localStorage.setItem(STORAGE_KEY_MISSIONS_CLEARED, JSON.stringify(nextState));
         } catch (_) {}
+      }
+
+      function saveM05ClearedBoardState() {
+        try {
+          const serialized = grid.map((row) =>
+            row.map((cell) => ({
+              isMine: !!cell.isMine,
+              adj: cell.adj,
+              revealed: !!cell.revealed,
+              flagged: !!cell.flagged
+            }))
+          );
+          window.localStorage.setItem(STORAGE_KEY_M05_BOARD, JSON.stringify(serialized));
+        } catch (_) {}
+      }
+
+      function loadM05ClearedBoardState() {
+        try {
+          if (window.localStorage.getItem(STORAGE_KEY_M05_CLEARED) !== 'true') return null;
+          const raw = window.localStorage.getItem(STORAGE_KEY_M05_BOARD);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed) || parsed.length !== M05_SIZE) return null;
+          return parsed;
+        } catch (_) {
+          return null;
+        }
       }
 
       // =========================================================================
@@ -868,9 +896,10 @@
       let openBtnLastTapTime = 0;
       let flagBtnTapCount = 0;
       let flagBtnLastTapTime = 0;
-      let radarUsed = false;
-      let greenRadarUsed = false;
-      let redRadarUsed = false;
+      let greenRadarCount = 0;
+      let redRadarCount = 0;
+      let isScanMsgVisible = false;
+      const MAX_RADAR_USES = 3;
       let radarOverlayEl = null;
       let radarFadeTimer = null;
       let radarBlipTimer = null;
@@ -898,9 +927,17 @@
         if (!text) {
           statusMsgEl.textContent = '';
           statusMsgEl.classList.remove('visible');
+          isScanMsgVisible = false;
         } else {
           statusMsgEl.textContent = text;
           statusMsgEl.classList.add('visible');
+          isScanMsgVisible = text.startsWith('スキャン完了');
+        }
+      }
+
+      function clearScanMsgIfVisible() {
+        if (isScanMsgVisible) {
+          setStatusMsg('');
         }
       }
 
@@ -1068,6 +1105,7 @@
           cleared = true;
           gameOver = true;
           saveM05ClearedFlag();
+          saveM05ClearedBoardState();
           setStatusMsg('');
           playSFX('success');
           clearBoxEl.classList.add('visible');
@@ -1076,6 +1114,8 @@
 
       function handleCellClick(r, c) {
         if (introBox.classList.contains('active') || gameOver || cleared) return;
+
+        clearScanMsgIfVisible();
 
         const cell = grid[r][c];
         if (cell.revealed) {
@@ -1173,9 +1213,9 @@
         openBtnLastTapTime = 0;
         flagBtnTapCount = 0;
         flagBtnLastTapTime = 0;
-        radarUsed = false;
-        greenRadarUsed = false;
-        redRadarUsed = false;
+        greenRadarCount = 0;
+        redRadarCount = 0;
+        isScanMsgVisible = false;
 
         setStatusMsg('');
         clearBoxEl.classList.remove('visible');
@@ -1207,11 +1247,10 @@
       }
 
       function triggerGreenRadar() {
-        if (!firstClickDone || radarUsed || greenRadarUsed || gameOver || cleared || statusMsgEl.classList.contains('visible')) {
+        if (!firstClickDone || greenRadarCount >= MAX_RADAR_USES || gameOver || cleared || statusMsgEl.classList.contains('visible')) {
           return;
         }
-        radarUsed = true;
-        greenRadarUsed = true;
+        greenRadarCount += 1;
 
         if (!radarOverlayEl) {
           radarOverlayEl = document.createElement('div');
@@ -1247,12 +1286,19 @@
             }
           }
           if (candidates.length > 0) {
-            const target = candidates[Math.floor(Math.random() * candidates.length)];
-            target.el.classList.remove('radar-danger-blip');
-            void target.el.offsetWidth;
-            target.el.classList.add('radar-danger-blip');
+            // シャッフルしてランダムに1〜3個を選択
+            candidates.sort(() => Math.random() - 0.5);
+            const showCount = Math.min(candidates.length, Math.floor(Math.random() * 3) + 1);
+            const targets = candidates.slice(0, showCount);
+            targets.forEach((target) => {
+              target.el.classList.remove('radar-danger-blip');
+              void target.el.offsetWidth;
+              target.el.classList.add('radar-danger-blip');
+            });
             radarBlipClearTimer = setTimeout(() => {
-              if (target.el) target.el.classList.remove('radar-danger-blip');
+              targets.forEach((target) => {
+                if (target.el) target.el.classList.remove('radar-danger-blip');
+              });
               radarBlipClearTimer = null;
             }, 320);
           }
@@ -1260,8 +1306,8 @@
       }
 
       function triggerCyanFlagScan() {
-        if (!firstClickDone || redRadarUsed || gameOver || cleared || statusMsgEl.classList.contains('visible')) return;
-        redRadarUsed = true;
+        if (!firstClickDone || redRadarCount >= MAX_RADAR_USES || gameOver || cleared || statusMsgEl.classList.contains('visible')) return;
+        redRadarCount += 1;
 
         if (!radarOverlayEl) {
           radarOverlayEl = document.createElement('div');
@@ -1315,6 +1361,7 @@
 
       if (flagStatBtn) {
         flagStatBtn.addEventListener('click', () => {
+          clearScanMsgIfVisible();
           if (introBox.classList.contains('active') || gameOver || cleared || !firstClickDone || flagHintUsed) return;
           const now = performance.now();
           flagStatTapCount = (now - flagStatLastTapTime <= 500) ? flagStatTapCount + 1 : 1;
@@ -1350,6 +1397,7 @@
 
       if (safeStatBtn) {
         safeStatBtn.addEventListener('click', () => {
+          clearScanMsgIfVisible();
           if (introBox.classList.contains('active') || gameOver || cleared || !firstClickDone || safeHintUsed) return;
           const now = performance.now();
           safeStatTapCount = (now - safeStatLastTapTime <= 500) ? safeStatTapCount + 1 : 1;
@@ -1385,11 +1433,12 @@
 
       openBtn.addEventListener('click', () => {
         if (introBox.classList.contains('active')) return;
+        clearScanMsgIfVisible();
         playSFX('tile');
         inputMode = 'open';
         updateModeButtons();
 
-        if (!firstClickDone || radarUsed || greenRadarUsed || gameOver || cleared || statusMsgEl.classList.contains('visible')) {
+        if (!firstClickDone || greenRadarCount >= MAX_RADAR_USES || gameOver || cleared || statusMsgEl.classList.contains('visible')) {
           openBtnTapCount = 0;
           return;
         }
@@ -1406,11 +1455,12 @@
 
       flagBtn.addEventListener('click', () => {
         if (introBox.classList.contains('active')) return;
+        clearScanMsgIfVisible();
         playSFX('tile');
         inputMode = 'flag';
         updateModeButtons();
 
-        if (!firstClickDone || redRadarUsed || gameOver || cleared || statusMsgEl.classList.contains('visible')) {
+        if (!firstClickDone || redRadarCount >= MAX_RADAR_USES || gameOver || cleared || statusMsgEl.classList.contains('visible')) {
           flagBtnTapCount = 0;
           return;
         }
@@ -1427,6 +1477,7 @@
 
       resetBtn.addEventListener('click', () => {
         if (introBox.classList.contains('active')) return;
+        clearScanMsgIfVisible();
         playSFX('tile');
         resetGame();
       });
@@ -1441,8 +1492,35 @@
         }
       });
 
-      resetGame();
-      showIntro();
+      function restoreClearedBoard(savedGrid) {
+        resetGame();
+        firstClickDone = true;
+        gameOver = true;
+        cleared = true;
+        for (let r = 0; r < M05_SIZE; r++) {
+          for (let c = 0; c < M05_SIZE; c++) {
+            const s = savedGrid[r] && savedGrid[r][c];
+            if (!s) continue;
+            grid[r][c].isMine = !!s.isMine;
+            grid[r][c].adj = Number(s.adj) || 0;
+            grid[r][c].revealed = !!s.revealed;
+            grid[r][c].flagged = !!s.flagged;
+          }
+        }
+        introBox.classList.remove('active');
+        stageEl.classList.add('visible');
+        clearBoxEl.classList.add('visible');
+        setStatusMsg('');
+        renderBoard();
+      }
+
+      const savedM05Board = loadM05ClearedBoardState();
+      if (savedM05Board) {
+        restoreClearedBoard(savedM05Board);
+      } else {
+        resetGame();
+        showIntro();
+      }
     })();
   </script>
 </body>

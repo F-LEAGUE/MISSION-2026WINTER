@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FINAL MISSION - index3.html</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #050505;
+      font-family: 'Noto Sans JP', "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* スマホ縦画面基準コンテナ（412 × 844 比率） */
+    #phone-frame {
+      position: relative;
+      width: 100vw;
+      height: 100%;
+      height: 100dvh;
+      max-width: 412px;
+      max-height: 844px;
+      background-color: #000000;
+      color: #f8fafc;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 58px 16px 20px;
+    }
+
+    /* 左上：戻るボタン */
+    .icon-btn {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      width: 24px;
+      height: 24px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #ffffff;
+      opacity: 0.9;
+      z-index: 30;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: #ffffff;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .final-header {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .final-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #e60012;
+      letter-spacing: 0.16em;
+      white-space: nowrap;
+      text-shadow: 0 0 14px rgba(230, 0, 18, 0.45);
+    }
+
+    .phase-container {
+      width: 100%;
+      max-width: 364px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+      overflow-y: auto;
+      max-height: calc(100% - 12px);
+      padding-bottom: 12px;
+    }
+
+    .phase-container.active {
+      display: flex;
+    }
+
+    .panel-box {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
+    }
+
+    .phase-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 900;
+      color: #38bdf8;
+      letter-spacing: 0.1em;
+      margin-bottom: 4px;
+    }
+
+    .phase-desc {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+
+    /* 上段：東 / 西 のゲート */
+    .gate-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .gate-card {
+      background: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
+      border: 1.5px solid #475569;
+      border-radius: 10px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: #f8fafc;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
+    }
+
+    .gate-card.selectable {
+      border-color: #facc15;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
+    }
+
+    .gate-card.selectable:active {
+      transform: scale(0.97);
+    }
+
+    .gate-kanji {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 32px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .gate-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.08em;
+    }
+
+    .terminal-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .terminal-chip {
+      background: #0a0f18;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 7px 8px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .terminal-chip.selected {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+    }
+
+    .terminal-chip span.sub {
+      font-size: 10px;
+      color: #64748b;
+    }
+
+    /* 中段：質問ビルダー */
+    .builder-box {
+      width: 100%;
+      background: #0a0f18;
+      border: 1.5px solid #38bdf8;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slot-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slot-label {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #7dd3fc;
+      letter-spacing: 0.06em;
+    }
+
+    .slot-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .slot-btn {
+      padding: 9px 6px;
+      background: #1e293b;
+      border: 1.5px solid #475569;
+      border-radius: 8px;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .slot-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.32);
+    }
+
+    .preview-question {
+      background: rgba(2, 6, 23, 0.9);
+      border: 1px dashed #64748b;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #f8fafc;
+      text-align: center;
+    }
+
+    .primary-btn {
+      width: 100%;
+      height: 42px;
+      background-color: #38bdf8;
+      border: 1px solid #7dd3fc;
+      border-radius: 8px;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      height: 36px;
+      background-color: #1e293b;
+      border: 1px solid #64748b;
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 応答ボックス */
+    #ai-response-box {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1.5px solid #facc15;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    #ai-response-box.visible {
+      display: flex;
+    }
+
+    .ai-ans-value {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #facc15;
+    }
+
+    /* エラー・警告表示 */
+    .error-banner {
+      width: 100%;
+      display: none;
+      padding: 10px 12px;
+      background: rgba(127, 29, 29, 0.35);
+      border: 1.5px solid #e60012;
+      border-radius: 8px;
+      color: #fecaca;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.5;
+      text-align: center;
+      box-shadow: 0 0 14px rgba(230, 0, 18, 0.3);
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    /* フェーズ2：嶺上牌・最終認証 */
+    .tile-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .rinshan-choice-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #f5f1e8 85%, #dcd5c7 100%);
+      border: 2px solid #cbd5e1;
+      border-bottom: 5px solid #b87728;
+      border-radius: 8px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: #111111;
+      font-family: 'Noto Serif JP', serif;
+      font-size: 18px;
+      font-weight: 900;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .rinshan-choice-btn:active {
+      transform: scale(0.95);
+    }
+
+    .rinshan-choice-btn .tile-sub {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    /* 最終クリア画面 */
+    #final-clear-box {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 16px;
+      background: #0a0a0a;
+      border: 2px solid #e60012;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 0 28px rgba(230, 0, 18, 0.45);
+    }
+
+    #final-clear-box.visible {
+      display: flex;
+    }
+
+    .clear-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #e60012;
+      letter-spacing: 0.14em;
+    }
+
+    .clear-sub {
+      font-size: 13px;
+      color: #f1f5f9;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div id="phone-frame" aria-label="FINAL MISSION">
+    <!-- 左上：MISSION LISTへ戻るボタン -->
+    <button id="final-back-btn" class="icon-btn" type="button" aria-label="MISSION一覧に戻る" title="MISSION一覧に戻る">
+      <svg viewBox="0 0 24 24" width="16" height="16">
+        <path d="M19 12H5" />
+        <path d="M12 19l-7-7 7-7" />
+      </svg>
+    </button>
+
+    <div class="final-header">
+      <h1 class="final-title">FINAL MISSION</h1>
+    </div>
+
+    <!-- ================= フェーズ1：二重クエリ端末 ================= -->
+    <section id="phase-query" class="phase-container active" aria-label="二重クエリ端末">
+      <div class="panel-box">
+        <div class="phase-badge">PHASE 1 / 2 : 二重クエリ端末</div>
+        <p class="phase-desc">
+          端末A・端末Bの片方は「正規の雀神AI（常に真実）」、もう片方は「裏切者AI（常に反転）」。<br>
+          通信できるのは<strong>1回だけ</strong>。論理的に真実を確定させ、正規の脱出ゲートを選べ！
+        </p>
+      </div>
+
+      <!-- 上段：東 / 西 のゲート -->
+      <div class="gate-row">
+        <button type="button" id="gate-east-btn" class="gate-card" disabled>
+          <span class="gate-kanji">東</span>
+          <span class="gate-label">東のゲート</span>
+        </button>
+        <button type="button" id="gate-west-btn" class="gate-card" disabled>
+          <span class="gate-kanji">西</span>
+          <span class="gate-label">西のゲート</span>
+        </button>
+      </div>
+
+      <!-- 通信先端末（外見は完全に同じ） -->
+      <div class="terminal-row">
+        <button type="button" id="term-a-btn" class="terminal-chip selected">
+          <span>端末 A</span>
+          <span class="sub">外見識別不可</span>
+        </button>
+        <button type="button" id="term-b-btn" class="terminal-chip">
+          <span>端末 B</span>
+          <span class="sub">外見識別不可</span>
+        </button>
+      </div>
+
+      <!-- 中段：質問ビルダー -->
+      <div class="builder-box">
+        <div class="slot-group">
+          <div class="slot-label">スロット1（対象）</div>
+          <div class="slot-btn-row">
+            <button type="button" class="slot-btn active" data-slot="target" data-val="east">東のゲート</button>
+            <button type="button" class="slot-btn" data-slot="target" data-val="west">西のゲート</button>
+          </div>
+        </div>
+
+        <div class="slot-group">
+          <div class="slot-label">スロット2（内側の質問）</div>
+          <div class="slot-btn-row">
+            <button type="button" class="slot-btn active" data-slot="inner" data-val="safe">正規の脱出路か？</button>
+            <button type="button" class="slot-btn" data-slot="inner" data-val="trap">トラップか？</button>
+          </div>
+        </div>
+
+        <div class="slot-group">
+          <div class="slot-label">スロット3（外側の質問）</div>
+          <div class="slot-btn-row">
+            <button type="button" class="slot-btn active" data-slot="outer" data-val="direct">そのまま聞く</button>
+            <button type="button" class="slot-btn" data-slot="outer" data-val="double">「Yesと答えますか？」を付加</button>
+          </div>
+        </div>
+
+        <div id="question-preview" class="preview-question"></div>
+        <button type="button" id="send-query-btn" class="primary-btn">通信を送信する（残り1回）</button>
+      </div>
+
+      <!-- 応答表示 -->
+      <div id="ai-response-box" role="status" aria-live="polite">
+        <div id="ai-response-meta" style="font-size:11.5px;color:#cbd5e1;">応答を受信しました</div>
+        <div id="ai-response-val" class="ai-ans-value">YES</div>
+        <div style="font-size:12px;color:#facc15;font-weight:700;">▲ 上の「東」「西」のゲートを選択せよ！</div>
+      </div>
+
+      <div id="query-error-box" class="error-banner" role="alert"></div>
+      <button type="button" id="retry-query-btn" class="secondary-btn" style="display:none;">端末を再接続してやり直す</button>
+    </section>
+
+    <!-- ================= フェーズ2：嶺上牌（最後の鍵）認証 ================= -->
+    <section id="phase-rinshan" class="phase-container" aria-label="嶺上牌の最終認証">
+      <div class="panel-box" style="border-color:#facc15;">
+        <div class="phase-badge" style="color:#facc15;">PHASE 2 / 2 : 最終認証キー</div>
+        <p class="phase-desc">
+          二重クエリ端末の突破に成功した！<br>
+          最後に、<strong>MISSION 01 で切り開いた「嶺上牌」</strong>を提示して封印を解除せよ。
+        </p>
+      </div>
+
+      <div id="rinshan-choices" class="tile-grid"></div>
+      <div id="rinshan-error-box" class="error-banner" role="alert"></div>
+
+      <div id="final-clear-box" role="status" aria-live="polite">
+        <div class="clear-title">FINAL MISSION CLEAR</div>
+        <p class="clear-sub">
+          すべての封印が解除され、正規の脱出ゲートが開かれた。<br>
+          F-LEAGUE 全ミッション完全制覇おめでとう！
+        </p>
+        <button type="button" id="return-list-clear-btn" class="primary-btn">MISSION LIST へ戻る</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY_MISSIONS_CLEARED = 'fleague_missions_cleared';
+      const STORAGE_KEY_M01_MEMORY = 'fleague_m01_memory';
+
+      // DOM要素
+      const backBtn = document.getElementById('final-back-btn');
+      const phaseQuery = document.getElementById('phase-query');
+      const phaseRinshan = document.getElementById('phase-rinshan');
+
+      const gateEastBtn = document.getElementById('gate-east-btn');
+      const gateWestBtn = document.getElementById('gate-west-btn');
+      const termABtn = document.getElementById('term-a-btn');
+      const termBBtn = document.getElementById('term-b-btn');
+      const slotButtons = document.querySelectorAll('.slot-btn');
+      const questionPreview = document.getElementById('question-preview');
+      const sendQueryBtn = document.getElementById('send-query-btn');
+      const aiResponseBox = document.getElementById('ai-response-box');
+      const aiResponseMeta = document.getElementById('ai-response-meta');
+      const aiResponseVal = document.getElementById('ai-response-val');
+      const queryErrorBox = document.getElementById('query-error-box');
+      const retryQueryBtn = document.getElementById('retry-query-btn');
+
+      const rinshanChoicesEl = document.getElementById('rinshan-choices');
+      const rinshanErrorBox = document.getElementById('rinshan-error-box');
+      const finalClearBox = document.getElementById('final-clear-box');
+      const returnListClearBtn = document.getElementById('return-list-clear-btn');
+
+      // 効果音ユーティリティ
+      let audioCtx = null;
+      function playSFX(type) {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          if (type === 'tile') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(740, now);
+            osc.frequency.exponentialRampToValueAtTime(280, now + 0.08);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          } else if (type === 'error') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(140, now);
+            osc.frequency.linearRampToValueAtTime(100, now + 0.25);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.28);
+          } else if (type === 'success') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+              const t = now + idx * 0.09;
+              const o = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              o.type = 'sine';
+              o.frequency.setValueAtTime(freq, t);
+              g.gain.setValueAtTime(0.08, t);
+              g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+              o.connect(g);
+              g.connect(audioCtx.destination);
+              o.start(t);
+              o.stop(t + 0.36);
+            });
+          }
+        } catch (_) {}
+      }
+
+      // 戻る遷移（index.html の MISSION LIST へ直接戻る）
+      function goBackToMissionList() {
+        playSFX('tile');
+        try {
+          window.location.href = './index.html?page=mission-list';
+        } catch (_) {}
+      }
+
+      backBtn.addEventListener('click', goBackToMissionList);
+      returnListClearBtn.addEventListener('click', goBackToMissionList);
+
+      // =========================================================================
+      // フェーズ1：二重クエリ端末の論理状態
+      // =========================================================================
+      let safeGate = 'east';       // 'east' | 'west'
+      let honestTerminal = 'A';    // 'A' | 'B'
+      let selectedTerminal = 'A';  // 'A' | 'B'
+      let querySent = false;
+      let queryState = {
+        target: 'east',   // 'east' | 'west'
+        inner: 'safe',    // 'safe' | 'trap'
+        outer: 'direct'   // 'direct' | 'double'
+      };
+
+      function updateQuestionPreview() {
+        const tText = queryState.target === 'east' ? '東のゲート' : '西のゲート';
+        const iText = queryState.inner === 'safe' ? '正規の脱出路である' : 'トラップである';
+        if (queryState.outer === 'direct') {
+          questionPreview.textContent = `送信文：「${tText}は、${iText}か？」`;
+        } else {
+          questionPreview.textContent = `送信文：「もし『${tText}は${iText}か？』と聞いたら、あなたは Yes と答えますか？」`;
+        }
+      }
+
+      function initQueryRound() {
+        safeGate = Math.random() < 0.5 ? 'east' : 'west';
+        honestTerminal = Math.random() < 0.5 ? 'A' : 'B';
+        querySent = false;
+
+        sendQueryBtn.disabled = false;
+        sendQueryBtn.textContent = '通信を送信する（残り1回）';
+        aiResponseBox.classList.remove('visible');
+        queryErrorBox.classList.remove('visible');
+        queryErrorBox.textContent = '';
+        retryQueryBtn.style.display = 'none';
+
+        gateEastBtn.disabled = true;
+        gateWestBtn.disabled = true;
+        gateEastBtn.classList.remove('selectable');
+        gateWestBtn.classList.remove('selectable');
+
+        updateQuestionPreview();
+      }
+
+      termABtn.addEventListener('click', () => {
+        if (querySent) return;
+        playSFX('tile');
+        selectedTerminal = 'A';
+        termABtn.classList.add('selected');
+        termBBtn.classList.remove('selected');
+      });
+
+      termBBtn.addEventListener('click', () => {
+        if (querySent) return;
+        playSFX('tile');
+        selectedTerminal = 'B';
+        termBBtn.classList.add('selected');
+        termABtn.classList.remove('selected');
+      });
+
+      slotButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (querySent) return;
+          playSFX('tile');
+          const slot = btn.dataset.slot;
+          const val = btn.dataset.val;
+          queryState[slot] = val;
+          slotButtons.forEach((b) => {
+            if (b.dataset.slot === slot) {
+              b.classList.toggle('active', b.dataset.val === val);
+            }
+          });
+          updateQuestionPreview();
+        });
+      });
+
+      sendQueryBtn.addEventListener('click', () => {
+        if (querySent) return;
+        playSFX('tile');
+        querySent = true;
+        sendQueryBtn.disabled = true;
+        sendQueryBtn.textContent = '通信済み（残り0回）';
+
+        // 内側の質問の客観的な真偽
+        const targetIsSafe = (queryState.target === safeGate);
+        const innerTruth = queryState.inner === 'safe' ? targetIsSafe : !targetIsSafe;
+        const isHonest = (selectedTerminal === honestTerminal);
+
+        // 二重質問（outer === 'double'）なら、どちらのAIも innerTruth をそのまま返す
+        const responseBool = queryState.outer === 'double'
+          ? innerTruth
+          : (isHonest ? innerTruth : !innerTruth);
+
+        aiResponseMeta.textContent = `端末 ${selectedTerminal} からの応答（通信完了）`;
+        aiResponseVal.textContent = responseBool ? 'YES' : 'NO';
+        aiResponseBox.classList.add('visible');
+
+        gateEastBtn.disabled = false;
+        gateWestBtn.disabled = false;
+        gateEastBtn.classList.add('selectable');
+        gateWestBtn.classList.add('selectable');
+      });
+
+      function handleGateChoice(chosenGate) {
+        if (!querySent) return;
+
+        // スロット3が「そのまま聞く」のときは、運ゲー（裏切者AIの可能性）として必ず警告失敗にする
+        if (queryState.outer !== 'double') {
+          playSFX('error');
+          gateEastBtn.disabled = true;
+          gateWestBtn.disabled = true;
+          gateEastBtn.classList.remove('selectable');
+          gateWestBtn.classList.remove('selectable');
+          queryErrorBox.textContent = 'ERROR: 送信元が「裏切者」の可能性があります。1回の通信で真実を確定させてください。';
+          queryErrorBox.classList.add('visible');
+          retryQueryBtn.style.display = 'block';
+          return;
+        }
+
+        if (chosenGate === safeGate) {
+          playSFX('success');
+          phaseQuery.classList.remove('active');
+          phaseRinshan.classList.add('active');
+          initRinshanPhase();
+        } else {
+          playSFX('error');
+          gateEastBtn.disabled = true;
+          gateWestBtn.disabled = true;
+          gateEastBtn.classList.remove('selectable');
+          gateWestBtn.classList.remove('selectable');
+          queryErrorBox.textContent = '選択したゲートはトラップだった！二重質問の応答（正規の脱出路か／トラップか）を正しく読み解け。';
+          queryErrorBox.classList.add('visible');
+          retryQueryBtn.style.display = 'block';
+        }
+      }
+
+      gateEastBtn.addEventListener('click', () => handleGateChoice('east'));
+      gateWestBtn.addEventListener('click', () => handleGateChoice('west'));
+      retryQueryBtn.addEventListener('click', () => {
+        playSFX('tile');
+        initQueryRound();
+      });
+
+      // =========================================================================
+      // フェーズ2：MISSION 01 の嶺上牌（最後の鍵）認証
+      // =========================================================================
+      function saveFinalCleared() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY_MISSIONS_CLEARED);
+          const state = raw ? JSON.parse(raw) : {};
+          state[6] = true;
+          window.localStorage.setItem(STORAGE_KEY_MISSIONS_CLEARED, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function initRinshanPhase() {
+        rinshanErrorBox.classList.remove('visible');
+        finalClearBox.classList.remove('visible');
+        rinshanChoicesEl.innerHTML = '';
+
+        // MISSION 01 で記憶した嶺上牌を取得（なければ一萬をフォールバック）
+        let targetTile = { id: 'm1', label: '一萬' };
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY_M01_MEMORY);
+          if (raw) {
+            const mem = JSON.parse(raw);
+            if (mem && mem.rinshanTile && mem.rinshanTile.label) {
+              targetTile = mem.rinshanTile;
+            }
+          }
+        } catch (_) {}
+
+        const decoyPool = [
+          { id: 'm1', label: '一萬' }, { id: 'm5', label: '五萬' }, { id: 'm9', label: '九萬' },
+          { id: 'p1', label: '1筒' }, { id: 'p5', label: '5筒' }, { id: 'p9', label: '9筒' },
+          { id: 's1', label: '1索' }, { id: 's5', label: '5索' }, { id: 's9', label: '9索' }
+        ].filter((t) => t.label !== targetTile.label)
+         .sort(() => Math.random() - 0.5)
+         .slice(0, 5);
+
+        const options = [targetTile, ...decoyPool].sort(() => Math.random() - 0.5);
+
+        options.forEach((tile) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'rinshan-choice-btn';
+          btn.innerHTML = `<span>${tile.label}</span><span class="tile-sub">認証キー</span>`;
+          btn.addEventListener('click', () => {
+            if (tile.label === targetTile.label) {
+              playSFX('success');
+              saveFinalCleared();
+              rinshanErrorBox.classList.remove('visible');
+              rinshanChoicesEl.style.display = 'none';
+              finalClearBox.classList.add('visible');
+            } else {
+              playSFX('error');
+              rinshanErrorBox.textContent = `認証失敗：「${tile.label}」ではない。MISSION LISTの記録（トリプルタップ）で「嶺上牌」を確認せよ！`;
+              rinshanErrorBox.classList.add('visible');
+            }
+          });
+          rinshanChoicesEl.appendChild(btn);
+        });
+      }
+
+      initQueryRound();
+    })();
+  </script>
+</body>
+</html>

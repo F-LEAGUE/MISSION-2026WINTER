@@ -441,18 +441,19 @@
     /* 案内メッセージボックス（閉じるボタンなし・左右均等パディング） */
     #tile-message-box {
       position: relative;
-      width: 88%;
-      max-width: 310px;
+      width: fit-content;
+      max-width: 88%;
       background: rgba(8, 18, 34, 0.88);
       border: 1px solid rgba(110, 200, 255, 0.55);
       border-radius: 10px;
-      padding: 14px 16px;
+      padding: 10px 22px;
       color: #e6f4ff;
       font-size: 13px;
       font-weight: 700;
       line-height: 1.55;
       letter-spacing: normal;
       text-align: center;
+      white-space: nowrap;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 16px rgba(60, 165, 255, 0.25);
       backdrop-filter: blur(4px);
     }
@@ -1888,7 +1889,7 @@
 
           <div id="tile-message-box">
             <button type="button" id="close-msg-btn" aria-label="メッセージを閉じる">×</button>
-            <p id="tile-message-text">4つの麻雀牌のどれか1枚をタップせよ！</p>
+            <p id="tile-message-text">牌山を切り開け！</p>
           </div>
 
           <div id="secret-feedback" role="status" aria-live="polite"></div>
@@ -3438,7 +3439,7 @@
             isDiceRevealed = true;
             tileMessageBox.classList.remove('closed');
             mahjongContainer.classList.add('visible');
-            runTypewriter(tileMessageText, '4つの麻雀牌のどれか1枚をタップせよ！', true, 150);
+            runTypewriter(tileMessageText, '牌山を切り開け！', true, 150);
           }
         }
 

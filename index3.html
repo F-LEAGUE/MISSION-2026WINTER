@@ -111,31 +111,7 @@
       display: flex;
     }
 
-    .panel-box {
-      width: 100%;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 10px;
-      padding: 10px 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
-    }
-
-    .phase-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 900;
-      color: #38bdf8;
-      letter-spacing: 0.1em;
-      margin-bottom: 4px;
-    }
-
-    .phase-desc {
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: #e2e8f0;
-    }
-
-    /* 上段：東 / 西 のゲート */
+    /* 上段：東 / 南 のゲート */
     .gate-row {
       width: 100%;
       display: grid;
@@ -147,11 +123,13 @@
       background: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
       border: 1.5px solid #475569;
       border-radius: 10px;
-      padding: 12px 10px;
+      height: 48px;
+      padding: 0 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 4px;
       color: #f8fafc;
       transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
     }
@@ -166,26 +144,11 @@
       transform: scale(0.97);
     }
 
-    .gate-kanji {
-      font-family: 'Noto Serif JP', serif;
-      font-size: 32px;
+    .gate-label {
+      font-size: 18px;
       font-weight: 900;
       color: #ffffff;
-      line-height: 1.1;
-    }
-
-    .gate-label {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #94a3b8;
       letter-spacing: 0.08em;
-    }
-
-    .terminal-row {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
     }
 
     .terminal-chip {
@@ -194,12 +157,13 @@
       border-radius: 8px;
       padding: 7px 8px;
       text-align: center;
-      font-size: 11.5px;
+      font-size: 13px;
       font-weight: 700;
       color: #cbd5e1;
       display: flex;
       flex-direction: column;
       gap: 2px;
+      cursor: pointer;
     }
 
     .terminal-chip.selected {
@@ -207,11 +171,6 @@
       background: rgba(56, 189, 248, 0.16);
       color: #e0f2fe;
       box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
-    }
-
-    .terminal-chip span.sub {
-      font-size: 10px;
-      color: #64748b;
     }
 
     /* 中段：質問ビルダー */
@@ -233,7 +192,7 @@
     }
 
     .slot-label {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 900;
       color: #7dd3fc;
       letter-spacing: 0.06em;
@@ -252,7 +211,7 @@
       border-radius: 8px;
       color: #cbd5e1;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       line-height: 1.3;
       cursor: pointer;
@@ -271,7 +230,8 @@
       border: 1px dashed #64748b;
       border-radius: 8px;
       padding: 9px 10px;
-      font-size: 12.5px;
+      font-size: 13px;
+      font-weight: 700;
       line-height: 1.5;
       color: #f8fafc;
       text-align: center;
@@ -279,7 +239,7 @@
 
     .primary-btn {
       width: 100%;
-      height: 42px;
+      height: 38px;
       background-color: #38bdf8;
       border: 1px solid #7dd3fc;
       border-radius: 8px;
@@ -299,7 +259,7 @@
 
     .secondary-btn {
       width: 100%;
-      height: 36px;
+      height: 48px;
       background-color: #1e293b;
       border: 1px solid #64748b;
       border-radius: 8px;
@@ -316,8 +276,8 @@
       display: none;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
-      padding: 12px;
+      gap: 2px;
+      padding: 9px 12px;
       background: rgba(15, 23, 42, 0.95);
       border: 1.5px solid #facc15;
       border-radius: 10px;
@@ -329,9 +289,10 @@
     }
 
     .ai-ans-value {
-      font-size: 28px;
+      font-size: 18px;
       font-weight: 900;
       letter-spacing: 0.14em;
+      line-height: 1.1;
       color: #facc15;
     }
 
@@ -339,58 +300,67 @@
     .error-banner {
       width: 100%;
       display: none;
-      padding: 10px 12px;
-      background: rgba(127, 29, 29, 0.35);
-      border: 1.5px solid #e60012;
-      border-radius: 8px;
-      color: #fecaca;
+      padding: 0 8px;
+      margin: -4px 0;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      color: #e60012;
       font-size: 12.5px;
       font-weight: 700;
       line-height: 1.5;
       text-align: center;
-      box-shadow: 0 0 14px rgba(230, 0, 18, 0.3);
+      box-shadow: none;
     }
 
     .error-banner.visible {
       display: block;
     }
 
-    /* フェーズ2：嶺上牌・最終認証 */
+    /* フェーズ2：嶺上牌・全34種類SVG一覧（9列×4段） */
+    #phase-rinshan {
+      margin-top: 84px;
+    }
+
+    #retry-rinshan-btn {
+      margin-top: 12px;
+    }
+
     .tile-grid {
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 4px;
+      padding: 4px 0;
+    }
+
+    .rinshan-spacer {
+      pointer-events: none;
     }
 
     .rinshan-choice-btn {
       background: linear-gradient(180deg, #ffffff 0%, #f5f1e8 85%, #dcd5c7 100%);
-      border: 2px solid #cbd5e1;
-      border-bottom: 5px solid #b87728;
-      border-radius: 8px;
-      padding: 8px 6px;
+      border: 1.5px solid #cbd5e1;
+      border-bottom: 4px solid #b87728;
+      border-radius: 6px;
+      padding: 3px;
+      aspect-ratio: 36 / 50;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
       cursor: pointer;
-      color: #111111;
-      font-family: 'Noto Serif JP', serif;
-      font-size: 18px;
-      font-weight: 900;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.7);
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
 
-    .rinshan-choice-btn:active {
-      transform: scale(0.95);
+    .rinshan-choice-btn svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
-    .rinshan-choice-btn .tile-sub {
-      font-family: 'Noto Sans JP', sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      color: #475569;
+    .rinshan-choice-btn:active {
+      transform: scale(0.94);
     }
 
     /* 最終クリア画面 */
@@ -424,6 +394,93 @@
       color: #f1f5f9;
       line-height: 1.6;
     }
+
+    /* 導入メッセージボックス（MISSION 01〜05共通形式） */
+    #final-intro-box {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 88%;
+      max-width: 320px;
+      min-height: 62px;
+      background: rgba(10, 10, 10, 0.96);
+      border: 1px solid #ffffff;
+      border-radius: 10px;
+      padding: 14px 36px 14px 16px;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.55;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 18px rgba(255, 255, 255, 0.25);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    #final-intro-box.active {
+      display: flex;
+    }
+
+    .typewriter-cursor::after {
+      content: '▌';
+      display: inline-block;
+      margin-left: 2px;
+      animation: cursorBlink 0.7s steps(2, start) infinite;
+    }
+
+    @keyframes cursorBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    #final-intro-next-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      width: 26px;
+      height: 26px;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      animation: finalArrowBlink 0.9s infinite ease-in-out;
+    }
+
+    #final-intro-next-btn.hidden,
+    #final-intro-close-btn.hidden {
+      display: none;
+    }
+
+    @keyframes finalArrowBlink {
+      0%, 100% { opacity: 1; transform: translateY(0); }
+      50% { opacity: 0.25; transform: translateY(2px); }
+    }
+
+    #final-intro-close-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 1px solid #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -441,51 +498,41 @@
     </div>
 
     <!-- ================= フェーズ1：二重クエリ端末 ================= -->
-    <section id="phase-query" class="phase-container active" aria-label="二重クエリ端末">
-      <div class="panel-box">
-        <div class="phase-badge">PHASE 1 / 2 : 二重クエリ端末</div>
-        <p class="phase-desc">
-          端末A・端末Bの片方は「正規の雀神AI（常に真実）」、もう片方は「裏切者AI（常に反転）」。<br>
-          通信できるのは<strong>1回だけ</strong>。論理的に真実を確定させ、正規の脱出ゲートを選べ！
-        </p>
-      </div>
-
-      <!-- 上段：東 / 西 のゲート -->
+    <section id="phase-query" class="phase-container" aria-label="二重クエリ端末">
+      <!-- 上段：東 / 南 のゲート -->
       <div class="gate-row">
         <button type="button" id="gate-east-btn" class="gate-card" disabled>
-          <span class="gate-kanji">東</span>
-          <span class="gate-label">東のゲート</span>
+          <span class="gate-label">東ゲート</span>
         </button>
         <button type="button" id="gate-west-btn" class="gate-card" disabled>
-          <span class="gate-kanji">西</span>
-          <span class="gate-label">西のゲート</span>
-        </button>
-      </div>
-
-      <!-- 通信先端末（外見は完全に同じ） -->
-      <div class="terminal-row">
-        <button type="button" id="term-a-btn" class="terminal-chip selected">
-          <span>端末 A</span>
-          <span class="sub">外見識別不可</span>
-        </button>
-        <button type="button" id="term-b-btn" class="terminal-chip">
-          <span>端末 B</span>
-          <span class="sub">外見識別不可</span>
+          <span class="gate-label">南ゲート</span>
         </button>
       </div>
 
       <!-- 中段：質問ビルダー -->
       <div class="builder-box">
         <div class="slot-group">
-          <div class="slot-label">スロット1（対象）</div>
+          <div class="slot-label">送信先AI選択</div>
           <div class="slot-btn-row">
-            <button type="button" class="slot-btn active" data-slot="target" data-val="east">東のゲート</button>
-            <button type="button" class="slot-btn" data-slot="target" data-val="west">西のゲート</button>
+            <button type="button" id="term-a-btn" class="terminal-chip selected">
+              <span>雀神AI-α</span>
+            </button>
+            <button type="button" id="term-b-btn" class="terminal-chip">
+              <span>雀神AI-β</span>
+            </button>
           </div>
         </div>
 
         <div class="slot-group">
-          <div class="slot-label">スロット2（内側の質問）</div>
+          <div class="slot-label">ゲート選択</div>
+          <div class="slot-btn-row">
+            <button type="button" class="slot-btn active" data-slot="target" data-val="east">東ゲート</button>
+            <button type="button" class="slot-btn" data-slot="target" data-val="west">南ゲート</button>
+          </div>
+        </div>
+
+        <div class="slot-group">
+          <div class="slot-label">正誤選択</div>
           <div class="slot-btn-row">
             <button type="button" class="slot-btn active" data-slot="inner" data-val="safe">正規の脱出路か？</button>
             <button type="button" class="slot-btn" data-slot="inner" data-val="trap">トラップか？</button>
@@ -493,7 +540,7 @@
         </div>
 
         <div class="slot-group">
-          <div class="slot-label">スロット3（外側の質問）</div>
+          <div class="slot-label">質問付加選択</div>
           <div class="slot-btn-row">
             <button type="button" class="slot-btn active" data-slot="outer" data-val="direct">そのまま聞く</button>
             <button type="button" class="slot-btn" data-slot="outer" data-val="double">「Yesと答えますか？」を付加</button>
@@ -501,32 +548,27 @@
         </div>
 
         <div id="question-preview" class="preview-question"></div>
-        <button type="button" id="send-query-btn" class="primary-btn">通信を送信する（残り1回）</button>
+        <button type="button" id="send-query-btn" class="primary-btn">送 信</button>
       </div>
 
       <!-- 応答表示 -->
       <div id="ai-response-box" role="status" aria-live="polite">
-        <div id="ai-response-meta" style="font-size:11.5px;color:#cbd5e1;">応答を受信しました</div>
-        <div id="ai-response-val" class="ai-ans-value">YES</div>
-        <div style="font-size:12px;color:#facc15;font-weight:700;">▲ 上の「東」「西」のゲートを選択せよ！</div>
+        <div style="display:flex;align-items:baseline;justify-content:center;gap:6px;">
+          <div id="ai-response-meta" style="font-size:13px;color:#facc15;font-weight:700;">応答を受信しました</div>
+          <div id="ai-response-val" class="ai-ans-value">YES</div>
+        </div>
+        <div style="font-size:13px;color:#facc15;font-weight:700;">▲ 上の「東」「南」のゲートを選択 ▲</div>
       </div>
 
       <div id="query-error-box" class="error-banner" role="alert"></div>
-      <button type="button" id="retry-query-btn" class="secondary-btn" style="display:none;">端末を再接続してやり直す</button>
+      <button type="button" id="retry-query-btn" class="secondary-btn" style="display:none;">リトライ</button>
     </section>
 
     <!-- ================= フェーズ2：嶺上牌（最後の鍵）認証 ================= -->
     <section id="phase-rinshan" class="phase-container" aria-label="嶺上牌の最終認証">
-      <div class="panel-box" style="border-color:#facc15;">
-        <div class="phase-badge" style="color:#facc15;">PHASE 2 / 2 : 最終認証キー</div>
-        <p class="phase-desc">
-          二重クエリ端末の突破に成功した！<br>
-          最後に、<strong>MISSION 01 で切り開いた「嶺上牌」</strong>を提示して封印を解除せよ。
-        </p>
-      </div>
-
       <div id="rinshan-choices" class="tile-grid"></div>
       <div id="rinshan-error-box" class="error-banner" role="alert"></div>
+      <button type="button" id="retry-rinshan-btn" class="secondary-btn" style="display:none;">リトライ</button>
 
       <div id="final-clear-box" role="status" aria-live="polite">
         <div class="clear-title">FINAL MISSION CLEAR</div>
@@ -537,6 +579,13 @@
         <button type="button" id="return-list-clear-btn" class="primary-btn">MISSION LIST へ戻る</button>
       </div>
     </section>
+
+    <!-- 導入メッセージボックス -->
+    <div id="final-intro-box" role="dialog" aria-live="polite">
+      <p id="final-intro-text"></p>
+      <button type="button" id="final-intro-next-btn" aria-label="次へ">▼</button>
+      <button type="button" id="final-intro-close-btn" class="hidden" aria-label="メッセージを閉じる">×</button>
+    </div>
   </div>
 
   <script>
@@ -564,8 +613,14 @@
 
       const rinshanChoicesEl = document.getElementById('rinshan-choices');
       const rinshanErrorBox = document.getElementById('rinshan-error-box');
+      const retryRinshanBtn = document.getElementById('retry-rinshan-btn');
       const finalClearBox = document.getElementById('final-clear-box');
       const returnListClearBtn = document.getElementById('return-list-clear-btn');
+
+      const introBox = document.getElementById('final-intro-box');
+      const introText = document.getElementById('final-intro-text');
+      const introNextBtn = document.getElementById('final-intro-next-btn');
+      const introCloseBtn = document.getElementById('final-intro-close-btn');
 
       // 効果音ユーティリティ
       let audioCtx = null;
@@ -630,6 +685,327 @@
       returnListClearBtn.addEventListener('click', goBackToMissionList);
 
       // =========================================================================
+      // 麻雀牌全34種類の伝統的SVG図柄生成（index.html より移植）
+      // =========================================================================
+      const KANJI_NUMS = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
+
+      const ALL_MAHJONG_TILES = [
+        ...Array.from({ length: 9 }, (_, i) => ({ id: `m${i + 1}`, suit: 'm', num: i + 1, label: `${KANJI_NUMS[i]}萬` })),
+        ...Array.from({ length: 9 }, (_, i) => ({ id: `p${i + 1}`, suit: 'p', num: i + 1, label: `${i + 1}筒` })),
+        ...Array.from({ length: 9 }, (_, i) => ({ id: `s${i + 1}`, suit: 's', num: i + 1, label: `${i + 1}索` })),
+        { id: 'z1', suit: 'z', num: 1, label: '東', char: '東', color: '#111111' },
+        { id: 'z2', suit: 'z', num: 2, label: '南', char: '南', color: '#111111' },
+        { id: 'z3', suit: 'z', num: 3, label: '西', char: '西', color: '#111111' },
+        { id: 'z4', suit: 'z', num: 4, label: '北', char: '北', color: '#111111' },
+        { id: 'z5', suit: 'z', num: 5, label: '白', char: '', color: '#1e3a8a' },
+        { id: 'z6', suit: 'z', num: 6, label: '發', char: '發', color: '#0b7a3e' },
+        { id: 'z7', suit: 'z', num: 7, label: '中', char: '中', color: '#d90429' }
+      ];
+
+      function renderPinCircle(cx, cy, r, color) {
+        return `
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+          <circle cx="${cx}" cy="${cy}" r="${r * 0.86}" fill="${color}"/>
+          <circle cx="${cx}" cy="${cy}" r="${r * 0.62}" fill="none" stroke="#ffffff" stroke-width="1.15" stroke-dasharray="2.4 1.8"/>
+          <circle cx="${cx}" cy="${cy}" r="${r * 0.36}" fill="#ffffff"/>
+          <circle cx="${cx}" cy="${cy}" r="${r * 0.16}" fill="${color}"/>
+        `;
+      }
+
+      function renderOnePinWheel(cx, cy) {
+        let petals = '';
+        for (let i = 0; i < 12; i++) {
+          const deg = i * 30;
+          petals += `<ellipse cx="${cx}" cy="${cy - 14.5}" rx="2.3" ry="5.2" fill="#163d66" stroke="#0d233a" stroke-width="0.45" transform="rotate(${deg} ${cx} ${cy})"/>`;
+        }
+        let innerDots = '';
+        for (let i = 0; i < 8; i++) {
+          const deg = i * 45;
+          innerDots += `<circle cx="${cx}" cy="${cy - 7.8}" r="1.45" fill="#d90429" transform="rotate(${deg} ${cx} ${cy})"/>`;
+        }
+        return `
+          <circle cx="${cx}" cy="${cy}" r="22.5" fill="#163d66" stroke="#0d233a" stroke-width="1.2"/>
+          <circle cx="${cx}" cy="${cy}" r="20.2" fill="#ffffff"/>
+          ${petals}
+          <circle cx="${cx}" cy="${cy}" r="10.8" fill="#d90429" stroke="#111111" stroke-width="0.8"/>
+          <circle cx="${cx}" cy="${cy}" r="9.4" fill="#ffffff"/>
+          ${innerDots}
+          <circle cx="${cx}" cy="${cy}" r="4.6" fill="#d90429" stroke="#111111" stroke-width="0.7"/>
+          <circle cx="${cx}" cy="${cy}" r="1.6" fill="#ffffff"/>
+        `;
+      }
+
+      function renderSouStick(cx, cy, h, color) {
+        const w = 9.4;
+        const hw = w / 2;
+        const hh = h / 2;
+        const strokeColor = color === '#d90429' ? '#7f0000' : '#063d1f';
+        return `
+          <g transform="translate(${cx} ${cy})">
+            <path d="M ${-hw * 0.92} ${-hh + 2.4}
+                     C ${-hw * 1.15} ${-hh - 0.5}, ${hw * 1.15} ${-hh - 0.5}, ${hw * 0.92} ${-hh + 2.4}
+                     Q ${hw * 0.52} ${-hh * 0.45} ${hw * 0.88} 0
+                     Q ${hw * 0.52} ${hh * 0.45} ${hw * 0.92} ${hh - 2.4}
+                     C ${hw * 1.15} ${hh + 0.5}, ${-hw * 1.15} ${hh + 0.5}, ${-hw * 0.92} ${hh - 2.4}
+                     Q ${-hw * 0.52} ${hh * 0.45} ${-hw * 0.88} 0
+                     Q ${-hw * 0.52} ${-hh * 0.45} ${-hw * 0.92} ${-hh + 2.4} Z"
+                  fill="${color}" stroke="${strokeColor}" stroke-width="0.6"/>
+            <line x1="0" y1="${-hh + 2.8}" x2="0" y2="-1.8" stroke="#ffffff" stroke-width="0.95" stroke-linecap="round"/>
+            <line x1="0" y1="1.8" x2="0" y2="${hh - 2.8}" stroke="#ffffff" stroke-width="0.95" stroke-linecap="round"/>
+            <path d="M ${-hw * 0.72} -1.1 Q 0 -2.1 ${hw * 0.72} -1.1" fill="none" stroke="#ffffff" stroke-width="0.85" stroke-linecap="round"/>
+            <path d="M ${-hw * 0.72} 1.1 Q 0 2.1 ${hw * 0.72} 1.1" fill="none" stroke="#ffffff" stroke-width="0.85" stroke-linecap="round"/>
+          </g>
+        `;
+      }
+
+      function renderSouStickRotated(cx, cy, h, color, angleDeg) {
+        return `<g transform="rotate(${angleDeg} ${cx} ${cy})">${renderSouStick(cx, cy, h, color)}</g>`;
+      }
+
+      function renderOneSouPeacock() {
+        return `
+          <g>
+            <path d="M16 44 C10 40, 8 31, 13 24 C14 15, 22 9, 30 11 C38 9, 46 15, 47 24 C52 31, 50 40, 44 44 C41 49, 36 51, 30 50 C24 51, 19 49, 16 44 Z" fill="#18834d" stroke="#18834d" stroke-width="1"/>
+            <g stroke="#18834d" stroke-width="2" stroke-linecap="round">
+              <line x1="13" y1="29" x2="7" y2="24"/>
+              <line x1="15" y1="22" x2="10" y2="16"/>
+              <line x1="20" y1="15" x2="17" y2="9"/>
+              <line x1="27" y1="12" x2="26" y2="5"/>
+              <line x1="33" y1="12" x2="34" y2="5"/>
+              <line x1="40" y1="15" x2="43" y2="9"/>
+              <line x1="45" y1="22" x2="50" y2="16"/>
+              <line x1="47" y1="29" x2="53" y2="24"/>
+            </g>
+            <g>
+              <circle cx="25.5" cy="18" r="3.4" fill="#ffffff"/><circle cx="25.5" cy="18" r="1.45" fill="#18834d"/>
+              <circle cx="34.5" cy="18" r="3.4" fill="#ffffff"/><circle cx="34.5" cy="18" r="1.45" fill="#18834d"/>
+              <circle cx="21" cy="26.5" r="3.4" fill="#ffffff"/><circle cx="21" cy="26.5" r="1.45" fill="#18834d"/>
+              <circle cx="30" cy="26.5" r="3.4" fill="#ffffff"/><circle cx="30" cy="26.5" r="1.45" fill="#18834d"/>
+              <circle cx="39" cy="26.5" r="3.4" fill="#ffffff"/><circle cx="39" cy="26.5" r="1.45" fill="#18834d"/>
+              <circle cx="17" cy="35.5" r="3.3" fill="#ffffff"/><circle cx="17" cy="35.5" r="1.4" fill="#18834d"/>
+              <circle cx="25.5" cy="35.5" r="3.3" fill="#ffffff"/><circle cx="25.5" cy="35.5" r="1.4" fill="#18834d"/>
+              <circle cx="34.5" cy="35.5" r="3.3" fill="#ffffff"/><circle cx="34.5" cy="35.5" r="1.4" fill="#18834d"/>
+              <circle cx="43" cy="35.5" r="3.3" fill="#ffffff"/><circle cx="43" cy="35.5" r="1.4" fill="#18834d"/>
+              <circle cx="21.5" cy="44" r="3.2" fill="#ffffff"/><circle cx="21.5" cy="44" r="1.35" fill="#18834d"/>
+              <circle cx="30" cy="44.5" r="3.2" fill="#ffffff"/><circle cx="30" cy="44.5" r="1.35" fill="#18834d"/>
+              <circle cx="38.5" cy="44" r="3.2" fill="#ffffff"/><circle cx="38.5" cy="44" r="1.35" fill="#18834d"/>
+            </g>
+            <path d="M21 53.5 L9.5 47.5 L19.5 55.5 Z" fill="#d90429" stroke="#d90429" stroke-width="0.6" stroke-linejoin="round"/>
+            <line x1="19" y1="56.5" x2="11.5" y2="57.5" stroke="#d90429" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M22 57 C14 57, 8 63, 7 69 C13 69, 19 67, 24 62 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round"/>
+            <g stroke="#1e293b" stroke-width="1">
+              <line x1="21" y1="59" x2="10" y2="68"/>
+              <line x1="22" y1="61" x2="15" y2="67"/>
+              <path d="M13 61 Q16 64 19 66" fill="none"/>
+            </g>
+            <path d="M36 56 C44 56, 51 62, 53 69 C46 69, 39 67, 34 62 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round"/>
+            <g stroke="#1e293b" stroke-width="1">
+              <line x1="37" y1="58" x2="49" y2="68"/>
+              <line x1="36" y1="60" x2="44" y2="67"/>
+              <path d="M46 60 Q43 63 39 66" fill="none"/>
+            </g>
+            <path d="M26 53 C31 49, 39 51, 41 58 C39 62, 34 64, 28 62 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+            <g stroke="#1e293b" stroke-width="1">
+              <line x1="30" y1="59" x2="31" y2="51"/>
+              <line x1="32" y1="59" x2="36" y2="52"/>
+              <line x1="34" y1="60" x2="39" y2="55"/>
+            </g>
+            <g stroke="#d90429" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+              <path d="M25.5 67 L25.5 76.5 M25.5 73 L28 73.5 M25.5 76.5 L21 78.5 M25.5 76.5 L25.5 79.5 M25.5 76.5 L29.5 78.5"/>
+              <path d="M35.5 67 L35.5 76.5 M35.5 73 L38 73.5 M35.5 76.5 L31 78.5 M35.5 76.5 L35.5 79.5 M35.5 76.5 L39.5 78.5"/>
+            </g>
+            <path d="M22.5 52 C18.5 52, 16.5 56, 18.5 60 C20 63, 19 67, 23 68.5 C26 69.5, 29 68.5, 30 67.5 C31 68.5, 34 69.5, 37.5 68 C41.5 66.5, 42 62, 39 59.5 C36 57.5, 31 59.5, 27 59.5 C25 59.5, 25 57.5, 26.5 56 C27.5 54, 25.5 52, 22.5 52 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="22.5" cy="55.8" r="1.45" fill="#1e293b"/>
+          </g>
+        `;
+      }
+
+      function getMahjongTileSVG(tile, options = {}) {
+        if (tile.suit === 'm') {
+          const k = KANJI_NUMS[tile.num - 1];
+          const numColor = options.blackManzuKanji ? '#111111' : (tile.num === 1 ? '#d90429' : '#111111');
+          return `
+            <svg viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg">
+              <text x="30" y="34" text-anchor="middle" font-family="'Noto Serif JP', serif" font-weight="900" font-size="30" fill="${numColor}" stroke="${numColor}" stroke-width="0.45">${k}</text>
+              <text x="30" y="72" text-anchor="middle" font-family="'Noto Serif JP', serif" font-weight="900" font-size="32" fill="#d90429" stroke="#99000d" stroke-width="0.45" letter-spacing="-1">萬</text>
+            </svg>
+          `;
+        }
+        if (tile.suit === 'p') {
+          const n = tile.num;
+          let shapes = '';
+          const B = '#1e3a8a', R = '#d90429';
+          if (n === 1) {
+            shapes = renderOnePinWheel(30, 42);
+          } else if (n === 2) {
+            shapes = renderPinCircle(30, 24, 12.5, B) + renderPinCircle(30, 60, 12.5, B);
+          } else if (n === 3) {
+            shapes = renderPinCircle(18, 20, 9.5, B) + renderPinCircle(30, 42, 9.5, R) + renderPinCircle(42, 64, 9.5, B);
+          } else if (n === 4) {
+            shapes = renderPinCircle(20, 25, 10.5, B) + renderPinCircle(40, 25, 10.5, B) +
+                     renderPinCircle(20, 59, 10.5, B) + renderPinCircle(40, 59, 10.5, B);
+          } else if (n === 5) {
+            shapes = renderPinCircle(18, 21, 8.8, B) + renderPinCircle(42, 21, 8.8, B) +
+                     renderPinCircle(30, 42, 9.2, R) +
+                     renderPinCircle(18, 63, 8.8, B) + renderPinCircle(42, 63, 8.8, B);
+          } else if (n === 6) {
+            shapes = renderPinCircle(20, 19, 8.4, B) + renderPinCircle(40, 19, 8.4, B) +
+                     renderPinCircle(20, 44, 8.4, R) + renderPinCircle(40, 44, 8.4, R) +
+                     renderPinCircle(20, 65, 8.4, R) + renderPinCircle(40, 65, 8.4, R);
+          } else if (n === 7) {
+            shapes = renderPinCircle(16, 17, 7.2, B) + renderPinCircle(30, 23, 7.2, B) + renderPinCircle(44, 29, 7.2, B) +
+                     renderPinCircle(20, 48, 8.2, R) + renderPinCircle(40, 48, 8.2, R) +
+                     renderPinCircle(20, 68, 8.2, R) + renderPinCircle(40, 68, 8.2, R);
+          } else if (n === 8) {
+            [16, 33, 51, 68].forEach((y) => {
+              shapes += renderPinCircle(20, y, 7.5, B) + renderPinCircle(40, y, 7.5, B);
+            });
+          } else if (n === 9) {
+            const cols = [16, 30, 44];
+            const rows = [{ y: 18, c: B }, { y: 42, c: R }, { y: 66, c: B }];
+            rows.forEach((r) => {
+              cols.forEach((x) => {
+                shapes += renderPinCircle(x, r.y, 6.7, r.c);
+              });
+            });
+          }
+          return `<svg viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg">${shapes}</svg>`;
+        }
+        if (tile.suit === 's') {
+          const n = tile.num;
+          const G = '#0b7a3e', R = '#d90429';
+          let shapes = '';
+          if (n === 1) {
+            shapes = renderOneSouPeacock();
+          } else if (n === 2) {
+            shapes = renderSouStick(30, 25, 26, G) + renderSouStick(30, 59, 26, G);
+          } else if (n === 3) {
+            shapes = renderSouStick(30, 24, 24, G) + renderSouStick(20, 58, 24, G) + renderSouStick(40, 58, 24, G);
+          } else if (n === 4) {
+            shapes = renderSouStick(20, 25, 25, G) + renderSouStick(40, 25, 25, G) +
+                     renderSouStick(20, 59, 25, G) + renderSouStick(40, 59, 25, G);
+          } else if (n === 5) {
+            shapes = renderSouStick(17, 25, 24, G) + renderSouStick(43, 25, 24, G) +
+                     renderSouStick(30, 42, 24, R) +
+                     renderSouStick(17, 59, 24, G) + renderSouStick(43, 59, 24, G);
+          } else if (n === 6) {
+            [18, 30, 42].forEach((x) => {
+              shapes += renderSouStick(x, 25, 25, G) + renderSouStick(x, 59, 25, G);
+            });
+          } else if (n === 7) {
+            shapes = renderSouStick(30, 16, 18, R);
+            [18, 30, 42].forEach((x) => {
+              shapes += renderSouStick(x, 42, 20, G) + renderSouStick(x, 67, 20, G);
+            });
+          } else if (n === 8) {
+            shapes =
+              renderSouStick(14.5, 23, 25, G) +
+              renderSouStickRotated(23.5, 23, 24, G, 25) +
+              renderSouStickRotated(36.5, 23, 24, G, -25) +
+              renderSouStick(45.5, 23, 25, G) +
+              renderSouStick(14.5, 61, 25, G) +
+              renderSouStickRotated(23.5, 61, 24, G, -25) +
+              renderSouStickRotated(36.5, 61, 24, G, 25) +
+              renderSouStick(45.5, 61, 25, G);
+          } else if (n === 9) {
+            [18, 30, 42].forEach((x, idx) => {
+              const c = idx === 1 ? R : G;
+              shapes += renderSouStick(x, 18, 19, c) + renderSouStick(x, 42, 19, c) + renderSouStick(x, 66, 19, c);
+            });
+          }
+          return `<svg viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg">${shapes}</svg>`;
+        }
+        if (tile.id === 'z5') {
+          return `<svg viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg"></svg>`;
+        }
+        return `
+          <svg viewBox="0 0 60 84" xmlns="http://www.w3.org/2000/svg">
+            <text x="30" y="57" text-anchor="middle" font-family="'Noto Serif JP', serif" font-weight="900" font-size="45" fill="${tile.color}" stroke="${tile.color}" stroke-width="0.6">${tile.char}</text>
+          </svg>
+        `;
+      }
+
+      // =========================================================================
+      // 導入メッセージボックス制御（フェーズ1・フェーズ2共通）
+      // =========================================================================
+      const phase1IntroMessages = [
+        'いよいよ最後の関門だ。',
+        '雀神AI-α・雀神AI-βの片方は「正規の雀神AI（常に真実）」、もう片方は「裏切者AI（常に反転）」。',
+        '送信できるのは1回だけ。論理的に真実を確定させ、正規の脱出ゲートを選べ！'
+      ];
+      const phase2IntroMessages = [
+        '脱出ゲートの突破に成功した！',
+        'あとは封印を解くだけだ。',
+        'これまでの任務で得た情報を照合すれば、解けるはずだ。',
+        'これが最後の任務になる。',
+        '鍵となる麻雀牌を特定してくれ！'
+      ];
+
+      let activeIntroMessages = phase1IntroMessages;
+      let onIntroCompleteCallback = null;
+      let introStep = 0;
+      let typewriterTimer = null;
+
+      function runTypewriter(text, onDone) {
+        if (typewriterTimer) clearInterval(typewriterTimer);
+        introText.textContent = '';
+        introText.classList.add('typewriter-cursor');
+        let idx = 0;
+        typewriterTimer = setInterval(() => {
+          if (idx < text.length) {
+            introText.textContent += text.charAt(idx++);
+          } else {
+            clearInterval(typewriterTimer);
+            typewriterTimer = null;
+            introText.classList.remove('typewriter-cursor');
+            if (onDone) onDone();
+          }
+        }, 80);
+      }
+
+      function showIntro(messages, onComplete) {
+        activeIntroMessages = messages;
+        onIntroCompleteCallback = onComplete || null;
+        introStep = 0;
+        introBox.classList.add('active');
+        introNextBtn.classList.add('hidden');
+        introCloseBtn.classList.add('hidden');
+        runTypewriter(activeIntroMessages[0], () => {
+          if (activeIntroMessages.length > 1) {
+            introNextBtn.classList.remove('hidden');
+          } else {
+            introCloseBtn.classList.remove('hidden');
+          }
+        });
+      }
+
+      introNextBtn.addEventListener('click', () => {
+        playSFX('tile');
+        introNextBtn.classList.add('hidden');
+        introStep++;
+        const isLast = introStep >= activeIntroMessages.length - 1;
+        runTypewriter(activeIntroMessages[introStep], () => {
+          if (isLast) {
+            introCloseBtn.classList.remove('hidden');
+          } else {
+            introNextBtn.classList.remove('hidden');
+          }
+        });
+      });
+
+      introCloseBtn.addEventListener('click', () => {
+        playSFX('tile');
+        if (typewriterTimer) clearInterval(typewriterTimer);
+        introText.classList.remove('typewriter-cursor');
+        introBox.classList.remove('active');
+        if (onIntroCompleteCallback) {
+          const cb = onIntroCompleteCallback;
+          onIntroCompleteCallback = null;
+          cb();
+        }
+      });
+
+      // =========================================================================
       // フェーズ1：二重クエリ端末の論理状態
       // =========================================================================
       let safeGate = 'east';       // 'east' | 'west'
@@ -643,7 +1019,7 @@
       };
 
       function updateQuestionPreview() {
-        const tText = queryState.target === 'east' ? '東のゲート' : '西のゲート';
+        const tText = queryState.target === 'east' ? '東ゲート' : '南ゲート';
         const iText = queryState.inner === 'safe' ? '正規の脱出路である' : 'トラップである';
         if (queryState.outer === 'direct') {
           questionPreview.textContent = `送信文：「${tText}は、${iText}か？」`;
@@ -658,7 +1034,7 @@
         querySent = false;
 
         sendQueryBtn.disabled = false;
-        sendQueryBtn.textContent = '通信を送信する（残り1回）';
+        sendQueryBtn.textContent = '送 信';
         aiResponseBox.classList.remove('visible');
         queryErrorBox.classList.remove('visible');
         queryErrorBox.textContent = '';
@@ -709,19 +1085,18 @@
         playSFX('tile');
         querySent = true;
         sendQueryBtn.disabled = true;
-        sendQueryBtn.textContent = '通信済み（残り0回）';
+        sendQueryBtn.textContent = '送信完了';
 
-        // 内側の質問の客観的な真偽
         const targetIsSafe = (queryState.target === safeGate);
         const innerTruth = queryState.inner === 'safe' ? targetIsSafe : !targetIsSafe;
         const isHonest = (selectedTerminal === honestTerminal);
 
-        // 二重質問（outer === 'double'）なら、どちらのAIも innerTruth をそのまま返す
         const responseBool = queryState.outer === 'double'
           ? innerTruth
           : (isHonest ? innerTruth : !innerTruth);
 
-        aiResponseMeta.textContent = `端末 ${selectedTerminal} からの応答（通信完了）`;
+        const aiLabel = selectedTerminal === 'A' ? '雀神AI-α' : '雀神AI-β';
+        aiResponseMeta.textContent = `${aiLabel} からの応答：`;
         aiResponseVal.textContent = responseBool ? 'YES' : 'NO';
         aiResponseBox.classList.add('visible');
 
@@ -734,14 +1109,13 @@
       function handleGateChoice(chosenGate) {
         if (!querySent) return;
 
-        // スロット3が「そのまま聞く」のときは、運ゲー（裏切者AIの可能性）として必ず警告失敗にする
         if (queryState.outer !== 'double') {
           playSFX('error');
           gateEastBtn.disabled = true;
           gateWestBtn.disabled = true;
           gateEastBtn.classList.remove('selectable');
           gateWestBtn.classList.remove('selectable');
-          queryErrorBox.textContent = 'ERROR: 送信元が「裏切者」の可能性があります。1回の通信で真実を確定させてください。';
+          queryErrorBox.textContent = '送信元が「裏切者」の可能性があります。1回の通信で真実を確定させてください。';
           queryErrorBox.classList.add('visible');
           retryQueryBtn.style.display = 'block';
           return;
@@ -750,8 +1124,10 @@
         if (chosenGate === safeGate) {
           playSFX('success');
           phaseQuery.classList.remove('active');
-          phaseRinshan.classList.add('active');
-          initRinshanPhase();
+          showIntro(phase2IntroMessages, () => {
+            phaseRinshan.classList.add('active');
+            initRinshanPhase();
+          });
         } else {
           playSFX('error');
           gateEastBtn.disabled = true;
@@ -772,8 +1148,10 @@
       });
 
       // =========================================================================
-      // フェーズ2：MISSION 01 の嶺上牌（最後の鍵）認証
+      // フェーズ2：全34種類の麻雀牌図柄から「嶺上牌」を認証
       // =========================================================================
+      let rinshanLocked = false;
+
       function saveFinalCleared() {
         try {
           const raw = window.localStorage.getItem(STORAGE_KEY_MISSIONS_CLEARED);
@@ -783,12 +1161,23 @@
         } catch (_) {}
       }
 
-      function initRinshanPhase() {
+      retryRinshanBtn.addEventListener('click', () => {
+        playSFX('tile');
+        rinshanLocked = false;
+        rinshanErrorBox.textContent = '';
         rinshanErrorBox.classList.remove('visible');
+        retryRinshanBtn.style.display = 'none';
+      });
+
+      function initRinshanPhase() {
+        rinshanLocked = false;
+        rinshanErrorBox.textContent = '';
+        rinshanErrorBox.classList.remove('visible');
+        retryRinshanBtn.style.display = 'none';
         finalClearBox.classList.remove('visible');
+        rinshanChoicesEl.style.display = 'grid';
         rinshanChoicesEl.innerHTML = '';
 
-        // MISSION 01 で記憶した嶺上牌を取得（なければ一萬をフォールバック）
         let targetTile = { id: 'm1', label: '一萬' };
         try {
           const raw = window.localStorage.getItem(STORAGE_KEY_M01_MEMORY);
@@ -800,39 +1189,58 @@
           }
         } catch (_) {}
 
-        const decoyPool = [
-          { id: 'm1', label: '一萬' }, { id: 'm5', label: '五萬' }, { id: 'm9', label: '九萬' },
-          { id: 'p1', label: '1筒' }, { id: 'p5', label: '5筒' }, { id: 'p9', label: '9筒' },
-          { id: 's1', label: '1索' }, { id: 's5', label: '5索' }, { id: 's9', label: '9索' }
-        ].filter((t) => t.label !== targetTile.label)
-         .sort(() => Math.random() - 0.5)
-         .slice(0, 5);
+        const honorTiles = ALL_MAHJONG_TILES.filter((t) => t.suit === 'z');
+        const manzuTiles = ALL_MAHJONG_TILES.filter((t) => t.suit === 'm');
+        const pinzuTiles = ALL_MAHJONG_TILES.filter((t) => t.suit === 'p');
+        const souzuTiles = ALL_MAHJONG_TILES.filter((t) => t.suit === 's');
 
-        const options = [targetTile, ...decoyPool].sort(() => Math.random() - 0.5);
-
-        options.forEach((tile) => {
+        const createTileButton = (tile) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'rinshan-choice-btn';
-          btn.innerHTML = `<span>${tile.label}</span><span class="tile-sub">認証キー</span>`;
+          btn.setAttribute('aria-label', tile.label);
+          btn.title = tile.label;
+          btn.innerHTML = getMahjongTileSVG(tile, { blackManzuKanji: true });
           btn.addEventListener('click', () => {
+            if (rinshanLocked) return;
             if (tile.label === targetTile.label) {
               playSFX('success');
               saveFinalCleared();
               rinshanErrorBox.classList.remove('visible');
+              retryRinshanBtn.style.display = 'none';
               rinshanChoicesEl.style.display = 'none';
               finalClearBox.classList.add('visible');
             } else {
               playSFX('error');
-              rinshanErrorBox.textContent = `認証失敗：「${tile.label}」ではない。MISSION LISTの記録（トリプルタップ）で「嶺上牌」を確認せよ！`;
+              rinshanLocked = true;
+              rinshanErrorBox.textContent = `「${tile.label}」ではない。これまでの任務で得た情報を思い出せ！`;
               rinshanErrorBox.classList.add('visible');
+              retryRinshanBtn.style.display = 'block';
             }
           });
           rinshanChoicesEl.appendChild(btn);
-        });
+        };
+
+        // 1段目：字牌7種（左詰め）＋空き2マス
+        honorTiles.forEach(createTileButton);
+        for (let i = 0; i < 2; i++) {
+          const spacer = document.createElement('div');
+          spacer.className = 'rinshan-spacer';
+          spacer.setAttribute('aria-hidden', 'true');
+          rinshanChoicesEl.appendChild(spacer);
+        }
+
+        // 2段目：萬子1〜9 / 3段目：筒子1〜9 / 4段目：索子1〜9
+        manzuTiles.forEach(createTileButton);
+        pinzuTiles.forEach(createTileButton);
+        souzuTiles.forEach(createTileButton);
       }
 
       initQueryRound();
+      phaseQuery.classList.remove('active');
+      showIntro(phase1IntroMessages, () => {
+        phaseQuery.classList.add('active');
+      });
     })();
   </script>
 </body>

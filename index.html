@@ -458,7 +458,7 @@
       line-height: 1.55;
       letter-spacing: normal;
       text-align: center;
-      white-space: nowrap;
+      white-space: normal;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 16px rgba(60, 165, 255, 0.25);
       backdrop-filter: blur(4px);
     }
@@ -1912,7 +1912,7 @@
 
           <div id="tile-message-box">
             <button type="button" id="close-msg-btn" aria-label="メッセージを閉じる">×</button>
-            <p id="tile-message-text">牌山を切り開け！</p>
+            <p id="tile-message-text">牌山を切り開いて任務を開始してください。目標は完全クリア！失敗は許されません。</p>
           </div>
 
           <div id="secret-feedback" role="status" aria-live="polite"></div>
@@ -3476,7 +3476,7 @@
             isDiceRevealed = true;
             tileMessageBox.classList.remove('closed');
             mahjongContainer.classList.add('visible');
-            runTypewriter(tileMessageText, '牌山を切り開け！', true, 150);
+            runTypewriter(tileMessageText, '牌山を切り開いて任務を開始してください。目標は完全クリア！失敗は許されません。', true, 85);
           }
         }
 
@@ -4079,9 +4079,9 @@
         m01Camera.classList.remove('wanpai-view');
         m01Camera.innerHTML = '';
 
-        const numberTiles = ALL_MAHJONG_TILES.filter((t) => t.suit !== 'z').sort(() => Math.random() - 0.5);
-        const rinshanTile = numberTiles[0];
-        const doraIndicatorTile = numberTiles[1];
+        const allShuffled = [...ALL_MAHJONG_TILES].sort(() => Math.random() - 0.5);
+        const rinshanTile = allShuffled[0];
+        const doraIndicatorTile = allShuffled[1];
         const remainingPool = ALL_MAHJONG_TILES
           .filter((t) => t.id !== rinshanTile.id && t.id !== doraIndicatorTile.id)
           .sort(() => Math.random() - 0.5)

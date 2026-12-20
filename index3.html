@@ -481,6 +481,49 @@
       justify-content: center;
       cursor: pointer;
     }
+
+    @keyframes secretBlueFlameMsg {
+      0% {
+        opacity: 0;
+      }
+      40% {
+        opacity: 1;
+      }
+      60% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    #rinshan-hint-toast {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 90%;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #d8f5ff;
+      text-shadow:
+        0 0 8px rgba(135, 220, 255, 0.95),
+        0 0 18px rgba(56, 189, 248, 0.8),
+        0 0 32px rgba(14, 116, 230, 0.6);
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      text-align: center;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    #rinshan-hint-toast.visible {
+      animation: secretBlueFlameMsg 3s ease-in-out forwards;
+    }
   </style>
 </head>
 <body>
@@ -586,6 +629,8 @@
       <button type="button" id="final-intro-next-btn" aria-label="次へ">▼</button>
       <button type="button" id="final-intro-close-btn" class="hidden" aria-label="メッセージを閉じる">×</button>
     </div>
+
+    <div id="rinshan-hint-toast" role="status" aria-live="polite">最後に鍵を握るのは、聖域の端に眠る切り札の牌だ。</div>
   </div>
 
   <script>
@@ -621,6 +666,7 @@
       const introText = document.getElementById('final-intro-text');
       const introNextBtn = document.getElementById('final-intro-next-btn');
       const introCloseBtn = document.getElementById('final-intro-close-btn');
+      const rinshanHintToastEl = document.getElementById('rinshan-hint-toast');
 
       // 効果音ユーティリティ
       let audioCtx = null;
@@ -1151,6 +1197,29 @@
       // フェーズ2：全34種類の麻雀牌図柄から「嶺上牌」を認証
       // =========================================================================
       let rinshanLocked = false;
+      let rinshanMissCount = 0;
+      let rinshanHintToastTimerId = null;
+
+      function hideRinshanHintToast() {
+        if (rinshanHintToastTimerId) {
+          clearTimeout(rinshanHintToastTimerId);
+          rinshanHintToastTimerId = null;
+        }
+        if (rinshanHintToastEl) {
+          rinshanHintToastEl.classList.remove('visible');
+        }
+      }
+
+      function showRinshanHintToast() {
+        if (!rinshanHintToastEl) return;
+        hideRinshanHintToast();
+        void rinshanHintToastEl.offsetWidth;
+        rinshanHintToastEl.classList.add('visible');
+        rinshanHintToastTimerId = setTimeout(() => {
+          rinshanHintToastEl.classList.remove('visible');
+          rinshanHintToastTimerId = null;
+        }, 3000);
+      }
 
       function saveFinalCleared() {
         try {
@@ -1171,6 +1240,8 @@
 
       function initRinshanPhase() {
         rinshanLocked = false;
+        rinshanMissCount = 0;
+        hideRinshanHintToast();
         rinshanErrorBox.textContent = '';
         rinshanErrorBox.classList.remove('visible');
         retryRinshanBtn.style.display = 'none';
@@ -1216,6 +1287,10 @@
               rinshanErrorBox.textContent = `「${tile.label}」ではない。これまでの任務で得た情報を思い出せ！`;
               rinshanErrorBox.classList.add('visible');
               retryRinshanBtn.style.display = 'block';
+              rinshanMissCount += 1;
+              if (rinshanMissCount % 5 === 0) {
+                showRinshanHintToast();
+              }
             }
           });
           rinshanChoicesEl.appendChild(btn);

@@ -565,6 +565,21 @@
       display: block;
     }
 
+    @keyframes secretBlueFlameMsg {
+      0% {
+        opacity: 0;
+      }
+      40% {
+        opacity: 1;
+      }
+      60% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
     #m05-hint-toast {
       position: absolute;
       bottom: 24px;
@@ -574,20 +589,23 @@
       padding: 6px 12px;
       font-size: 12.5px;
       font-weight: 700;
-      color: #22c55e;
-      background: #000000;
+      color: #d8f5ff;
+      text-shadow:
+        0 0 8px rgba(135, 220, 255, 0.95),
+        0 0 18px rgba(56, 189, 248, 0.8),
+        0 0 32px rgba(14, 116, 230, 0.6);
+      background: transparent;
       border: none;
       border-radius: 6px;
       text-align: center;
       white-space: nowrap;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.35s ease;
       z-index: 40;
     }
 
     #m05-hint-toast.visible {
-      opacity: 1;
+      animation: secretBlueFlameMsg 3s ease-in-out forwards;
     }
   </style>
 </head>
@@ -607,7 +625,7 @@
     <div id="m05-stage" aria-label="麻雀マインスイーパステージ">
       <div class="m05-status-bar">
         <div class="m05-stat-item" id="m05-flag-stat-btn" style="cursor:pointer;">
-          <span>残り危マーク:</span>
+          <span>危マーク残り:</span>
           <span class="m05-stat-val danger" id="m05-flag-remain">18</span>
         </div>
         <div class="m05-stat-item" id="m05-safe-stat-btn" style="cursor:pointer;">
@@ -910,8 +928,8 @@
       let cleared = false;
       let inputMode = 'open';
 
-      let flagHintUsed = false;
-      let safeHintUsed = false;
+      let flagHintCount = 0;
+      let safeHintCount = 0;
       let flagStatTapCount = 0;
       let flagStatLastTapTime = 0;
       let safeStatTapCount = 0;
@@ -962,11 +980,12 @@
       function showM05HintToast() {
         if (!m05HintToastEl) return;
         hideM05HintToast();
+        void m05HintToastEl.offsetWidth;
         m05HintToastEl.classList.add('visible');
         m05HintToastTimerId = setTimeout(() => {
           m05HintToastEl.classList.remove('visible');
           m05HintToastTimerId = null;
-        }, 1500);
+        }, 3000);
       }
 
       function setStatusMsg(text) {
@@ -1213,7 +1232,7 @@
           renderBoard();
           setStatusMsg('危険牌（中）にロンされた！「再配置」でやり直せ！');
           m05MissCount += 1;
-          if (m05MissCount >= 10) {
+          if (m05MissCount % 5 === 0) {
             showM05HintToast();
           }
           return;
@@ -1245,8 +1264,8 @@
         inputMode = 'open';
         highlightCenter = null;
 
-        flagHintUsed = false;
-        safeHintUsed = false;
+        flagHintCount = 0;
+        safeHintCount = 0;
         flagStatTapCount = 0;
         flagStatLastTapTime = 0;
         safeStatTapCount = 0;
@@ -1404,7 +1423,7 @@
       if (flagStatBtn) {
         flagStatBtn.addEventListener('click', () => {
           clearScanMsgIfVisible();
-          if (introBox.classList.contains('active') || gameOver || cleared || !firstClickDone || flagHintUsed) return;
+          if (introBox.classList.contains('active') || gameOver || cleared || !firstClickDone || flagHintCount >= 3) return;
           const now = performance.now();
           flagStatTapCount = (now - flagStatLastTapTime <= 500) ? flagStatTapCount + 1 : 1;
           flagStatLastTapTime = now;
@@ -1415,13 +1434,13 @@
             for (let r = 0; r < M05_SIZE; r++) {
               for (let c = 0; c < M05_SIZE; c++) {
                 const cell = grid[r][c];
-                if (cell.isMine && !cell.revealed && !cell.flagged) candidates.push(cell);
+                if (cell.isMine && !cell.revealed && !cell.flagged && !cell.hintMinePeek) candidates.push(cell);
               }
             }
             if (candidates.length > 0) {
               const target = candidates[Math.floor(Math.random() * candidates.length)];
               target.hintMinePeek = true;
-              flagHintUsed = true;
+              flagHintCount += 1;
               playSFX('tile');
               renderBoard();
 
@@ -1431,7 +1450,7 @@
                   target.hintMinePeek = false;
                   renderBoard();
                 }, 650);
-              }, 1000);
+              }, 1500);
             }
           }
         });
@@ -1440,7 +1459,7 @@
       if (safeStatBtn) {
         safeStatBtn.addEventListener('click', () => {
           clearScanMsgIfVisible();
-          if (introBox.classList.contains('active') || gameOver || cleared || !firstClickDone || safeHintUsed) return;
+          if (introBox.classList.contains('active') || gameOver || cleared || !firstClickDone || safeHintCount >= 3) return;
           const now = performance.now();
           safeStatTapCount = (now - safeStatLastTapTime <= 500) ? safeStatTapCount + 1 : 1;
           safeStatLastTapTime = now;
@@ -1451,13 +1470,13 @@
             for (let r = 0; r < M05_SIZE; r++) {
               for (let c = 0; c < M05_SIZE; c++) {
                 const cell = grid[r][c];
-                if (!cell.isMine && !cell.revealed && !cell.flagged) candidates.push(cell);
+                if (!cell.isMine && !cell.revealed && !cell.flagged && !cell.hintSafeGlow) candidates.push(cell);
               }
             }
             if (candidates.length > 0) {
               const target = candidates[Math.floor(Math.random() * candidates.length)];
               target.hintSafeGlow = true;
-              safeHintUsed = true;
+              safeHintCount += 1;
               playSFX('tile');
               renderBoard();
 
@@ -1467,7 +1486,7 @@
                   target.hintSafeGlow = false;
                   renderBoard();
                 }, 650);
-              }, 1000);
+              }, 1500);
             }
           }
         });

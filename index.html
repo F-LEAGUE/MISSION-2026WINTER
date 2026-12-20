@@ -1123,16 +1123,23 @@
       padding: 6px 12px;
       font-size: 12.5px;
       font-weight: 700;
-      color: #22c55e;
-      background: #000000;
+      color: #d8f5ff;
+      text-shadow:
+        0 0 8px rgba(135, 220, 255, 0.95),
+        0 0 18px rgba(56, 189, 248, 0.8),
+        0 0 32px rgba(14, 116, 230, 0.6);
+      background: transparent;
       border: none;
       border-radius: 6px;
       text-align: center;
       white-space: nowrap;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.35s ease;
       z-index: 40;
+    }
+
+    #m02-hint-toast.visible {
+      animation: secretBlueFlameMsg 3s ease-in-out forwards;
     }
 
     #m02-hint-toast.visible {
@@ -1912,7 +1919,7 @@
 
           <div id="tile-message-box">
             <button type="button" id="close-msg-btn" aria-label="メッセージを閉じる">×</button>
-            <p id="tile-message-text">牌山を切り開いて任務を開始してください。目標は完全クリア！失敗は許されません。</p>
+            <p id="tile-message-text">牌山を切り開いて任務を開始してください。目標は『伝説の麻雀牌』の奪還！失敗は許されません。</p>
           </div>
 
           <div id="secret-feedback" role="status" aria-live="polite"></div>
@@ -3476,7 +3483,7 @@
             isDiceRevealed = true;
             tileMessageBox.classList.remove('closed');
             mahjongContainer.classList.add('visible');
-            runTypewriter(tileMessageText, '牌山を切り開いて任務を開始してください。目標は完全クリア！失敗は許されません。', true, 85);
+            runTypewriter(tileMessageText, '牌山を切り開いて任務を開始してください。目標は『伝説の麻雀牌』の奪還！失敗は許されません。', true, 85);
           }
         }
 
@@ -4379,11 +4386,12 @@
         const toastEl = document.getElementById('m02-hint-toast');
         if (!toastEl) return;
         hideM02HintToast();
+        void toastEl.offsetWidth;
         toastEl.classList.add('visible');
         m02HintToastTimerId = setTimeout(() => {
           toastEl.classList.remove('visible');
           m02HintToastTimerId = null;
-        }, 1500);
+        }, 3000);
       }
 
       function stopM02Timers() {
@@ -4721,7 +4729,7 @@
               errorMsg.textContent = 'コードが違うようだ。感覚を研ぎ澄ませ！';
               errorMsg.style.visibility = 'visible';
               m02MissCount += 1;
-              if (m02MissCount >= 10) {
+              if (m02MissCount % 5 === 0) {
                 showM02HintToast();
               }
             }
@@ -5299,6 +5307,7 @@
         const errEl = document.getElementById('m04-error-msg');
         if (errEl) {
           errEl.textContent = '';
+          errEl.style.color = '#e60012';
           errEl.classList.remove('visible');
         }
       }
@@ -5307,6 +5316,16 @@
         const errEl = document.getElementById('m04-error-msg');
         if (errEl) {
           errEl.textContent = msg;
+          errEl.style.color = '#e60012';
+          errEl.classList.add('visible');
+        }
+      }
+
+      function showM04SuccessMsg(msg) {
+        const errEl = document.getElementById('m04-error-msg');
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.style.color = '#ffffff';
           errEl.classList.add('visible');
         }
       }
@@ -5443,7 +5462,7 @@
               if (isCorrect) {
                 clearedMissions[4] = true;
                 saveClearedMissionsToStorage();
-                hideM04Error();
+                showM04SuccessMsg('『伝説の麻雀牌』を奪還した！');
                 playSFX('success');
                 submitBtn.disabled = true;
                 submitBtn.style.opacity = '0.5';
@@ -5464,7 +5483,7 @@
           m04SelectedTiles.B = 3; // ソーズ
           m04SelectedTiles.C = 2; // ピンズ
           m04SelectedLieJar = 'C';
-          hideM04Error();
+          showM04SuccessMsg('『伝説の麻雀牌』を奪還した！');
           if (m04Stage) {
             m04Stage.classList.add('visible');
           }

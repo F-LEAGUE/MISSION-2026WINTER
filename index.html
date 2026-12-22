@@ -457,10 +457,14 @@
       font-weight: 700;
       line-height: 1.55;
       letter-spacing: normal;
-      text-align: center;
+      text-align: left;
       white-space: normal;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 16px rgba(60, 165, 255, 0.25);
       backdrop-filter: blur(4px);
+    }
+
+    #tile-message-text {
+      white-space: pre-line;
     }
 
     #tile-message-box.closed {
@@ -826,13 +830,17 @@
       z-index: 999;
       display: none;
       align-items: center;
-      justify-content: center;
-      text-align: center;
+      justify-content: flex-start;
+      text-align: left;
       pointer-events: auto;
     }
 
     #m01-intro-box.active {
       display: flex;
+    }
+
+    #m01-intro-text {
+      white-space: pre-line;
     }
 
     #m01-intro-next-btn {
@@ -1032,8 +1040,34 @@
     }
 
     /* クリア時メッセージボックス */
+    #m01-after-msg {
+      margin-top: 22px;
+      margin-left: auto;
+      margin-right: auto;
+      width: 90%;
+      max-width: 320px;
+      padding-left: 1em;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.6;
+      text-align: left;
+      white-space: pre-line;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    #m01-after-msg.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
     #m01-clear-box {
-      margin-top: 48px;
+      margin-top: 20px;
       margin-left: auto;
       margin-right: auto;
       width: 88%;
@@ -1919,7 +1953,9 @@
 
           <div id="tile-message-box">
             <button type="button" id="close-msg-btn" aria-label="メッセージを閉じる">×</button>
-            <p id="tile-message-text">牌山を切り開いて任務を開始してください。目標は『伝説の麻雀牌』の奪還！失敗は許されません。</p>
+            <p id="tile-message-text">牌山を切り開いて任務を開始してください。
+目標は『雀神の麻雀牌』の奪還！
+失敗は許されません。</p>
           </div>
 
           <div id="secret-feedback" role="status" aria-live="polite"></div>
@@ -2025,6 +2061,11 @@
         <div id="m01-camera"></div>
       </div>
 
+      <!-- クリア後の白色メッセージ -->
+      <div id="m01-after-msg" aria-live="polite">残留思念は読み取れなかった。
+だがエージェントから情報提供があったようだ。
+そちらの調査を優先する！</div>
+
       <!-- 2つのタップ成功時のゲームクリアメッセージ -->
       <div id="m01-clear-box" role="status" aria-live="polite">
         <div id="m01-clear-title">MISSION 01 CLEAR</div>
@@ -2034,7 +2075,7 @@
 
     <!-- MISSION 01〜04 導入メッセージボックス（最前面オーバーレイ） -->
     <div id="m01-intro-box" role="dialog" aria-live="polite">
-      <p id="m01-intro-text">ここでは素早い動きが必要だ。</p>
+      <p id="m01-intro-text">こっ、これは...</p>
       <button type="button" id="m01-intro-next-btn" aria-label="次へ">▼</button>
       <button type="button" id="m01-intro-close-btn" class="hidden" aria-label="メッセージを閉じる">×</button>
     </div>
@@ -2217,6 +2258,7 @@
       const m01IntroText = document.getElementById('m01-intro-text');
       const m01IntroNextBtn = document.getElementById('m01-intro-next-btn');
       const m01IntroCloseBtn = document.getElementById('m01-intro-close-btn');
+      const m01AfterMsg = document.getElementById('m01-after-msg');
       const m01ClearBox = document.getElementById('m01-clear-box');
 
       const m02BackBtn = document.getElementById('m02-back-btn');
@@ -3019,7 +3061,9 @@
         row2Container.innerHTML = m01MemoryItems
           .map((item) => {
             const hasTile = Boolean(item.tile);
-            const topText = hasTile && item.num !== null ? `${item.num}` : '未記録';
+            const topText = hasTile
+              ? (item.tile.suit === 'z' ? item.tile.label : `${item.num}`)
+              : '未記録';
             const tileInner = hasTile
               ? getMahjongTileSVG(item.tile, { blackManzuKanji: true })
               : '<span style="font-family:\'Noto Serif JP\',serif;font-weight:900;font-size:15px;color:#64748b;">?</span>';
@@ -3483,7 +3527,7 @@
             isDiceRevealed = true;
             tileMessageBox.classList.remove('closed');
             mahjongContainer.classList.add('visible');
-            runTypewriter(tileMessageText, '牌山を切り開いて任務を開始してください。目標は『伝説の麻雀牌』の奪還！失敗は許されません。', true, 85);
+            runTypewriter(tileMessageText, '牌山を切り開いて任務を開始してください。\n目標は『雀神の麻雀牌』の奪還！\n失敗は許されません。', true, 85);
           }
         }
 
@@ -3902,9 +3946,9 @@
 
       let m01IntroStep = 0;
       let activeIntroMessages = [
-        'ここでは素早い動きが必要だ。',
-        'だが焦ってはいけない。',
-        'いつもの手順で進めてくれ！'
+        'こっ、これは...',
+        'きっと『雀神』の残留思念だ！\n我々に何かを伝えようとしているんだ。',
+        'いつもの手順で『雀神』の残留思念を読み取ってくれ！'
       ];
 
       function setupIntroMessages(messages) {
@@ -3925,9 +3969,9 @@
 
       function setupM01IntroBox() {
         setupIntroMessages([
-          'ここでは素早い動きが必要だ。',
-          'だが焦ってはいけない。',
-          'いつもの手順で進めてくれ！'
+          'こっ、これは...',
+          'きっと『雀神』の残留思念だ！\n我々に何かを伝えようとしているんだ。',
+          'いつもの手順で『雀神』の残留思念を読み取ってくれ！'
         ]);
       }
 
@@ -3970,6 +4014,7 @@
           } catch (_) {}
           saveClearedMissionsToStorage();
           playSFX('success');
+          if (m01AfterMsg) m01AfterMsg.classList.add('visible');
           m01ClearBox.classList.add('visible');
         }
       }
@@ -3991,6 +4036,7 @@
             m01State = 'cleared';
             m01IntroBox.classList.remove('active');
             m01Camera.classList.add('wanpai-view');
+            if (m01AfterMsg) m01AfterMsg.classList.add('visible');
             m01ClearBox.classList.add('visible');
             startM01Loop();
             return;
@@ -4005,6 +4051,7 @@
               m01Left3TopRevealed = true;
               m01Left1TopMoved = true;
               m01IntroBox.classList.remove('active');
+              if (m01AfterMsg) m01AfterMsg.classList.add('visible');
               m01ClearBox.classList.add('visible');
               m01Camera.classList.add('wanpai-view');
               m01Camera.innerHTML = '';
@@ -4082,6 +4129,7 @@
         m01State = 'idle';
         m01Left3TopRevealed = false;
         m01Left1TopMoved = false;
+        if (m01AfterMsg) m01AfterMsg.classList.remove('visible');
         m01ClearBox.classList.remove('visible');
         m01Camera.classList.remove('wanpai-view');
         m01Camera.innerHTML = '';
@@ -4710,8 +4758,12 @@
               saveClearedMissionsToStorage();
               stopM02ErrorTypewriter();
               playSFX('success');
-              errorMsg.style.visibility = 'hidden';
-              errorMsg.textContent = '';
+              errorMsg.textContent = '謎の組織の情報を手に入れた！\nすぐに準備を整えて、謎の組織の本部へ潜入せよ！';
+              errorMsg.style.whiteSpace = 'pre-line';
+              errorMsg.style.color = '#ffffff';
+              errorMsg.style.width = '100%';
+              errorMsg.style.textAlign = 'left';
+              errorMsg.style.visibility = 'visible';
               codeInput.classList.remove('m02-input-error');
               codeInput.style.color = '#111111';
               codeInput.style.borderColor = '#38bdf8';
@@ -4726,6 +4778,10 @@
               void codeInput.offsetWidth;
               codeInput.classList.add('m02-input-error');
               stopM02ErrorTypewriter();
+              errorMsg.style.whiteSpace = 'nowrap';
+              errorMsg.style.color = '#e60012';
+              errorMsg.style.width = 'max-content';
+              errorMsg.style.textAlign = 'center';
               errorMsg.textContent = 'コードが違うようだ。感覚を研ぎ澄ませ！';
               errorMsg.style.visibility = 'visible';
               m02MissCount += 1;
@@ -4782,8 +4838,12 @@
             existingForm.style.pointerEvents = 'auto';
           }
           if (existingError) {
-            existingError.style.visibility = 'hidden';
-            existingError.textContent = '';
+            existingError.textContent = '謎の組織の情報を手に入れた！\nすぐに準備を整えて、謎の組織の本部へ潜入せよ！';
+            existingError.style.whiteSpace = 'pre-line';
+            existingError.style.color = '#ffffff';
+            existingError.style.width = '100%';
+            existingError.style.textAlign = 'left';
+            existingError.style.visibility = 'visible';
           }
           if (existingClear) {
             existingClear.style.visibility = 'visible';
@@ -4810,6 +4870,10 @@
         if (existingError) {
           existingError.style.visibility = 'hidden';
           existingError.textContent = '';
+          existingError.style.whiteSpace = 'nowrap';
+          existingError.style.color = '#e60012';
+          existingError.style.width = 'max-content';
+          existingError.style.textAlign = 'center';
         }
         if (existingClear) {
           existingClear.style.visibility = 'hidden';
@@ -4817,9 +4881,9 @@
         }
 
         setupIntroMessages([
-          'ここでは動物的直感力が必要だ。',
-          '感覚を研ぎ澄ませて...',
-          '隠されたコードを発見せよ！'
+          '『雀神の麻雀牌』を盗んだ謎の組織の車を、エージェントが発見した！',
+          '車内に手がかりがありそうだが、認証コードを入力しないとドアが開かない。',
+          '車の下に隠れている認証コードを入力せよ！'
         ]);
       }
 

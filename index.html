@@ -530,8 +530,11 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      padding: 64px 24px 32px;
+      padding: 64px 24px 40px;
       justify-content: flex-start;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
     }
 
     #mission-page.active {
@@ -2877,8 +2880,16 @@
           missionPageTapCount = 0;
           lastMissionPageTapTime = 0;
           if (missionDiceMemoryBox) {
-            missionDiceMemoryBox.classList.toggle('visible');
+            const isNowVisible = missionDiceMemoryBox.classList.toggle('visible');
             playSFX('tile');
+            if (isNowVisible) {
+              requestAnimationFrame(() => {
+                missionPage.scrollTo({
+                  top: missionPage.scrollHeight,
+                  behavior: 'smooth'
+                });
+              });
+            }
           }
         }
       });

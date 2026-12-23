@@ -446,8 +446,9 @@
     /* 案内メッセージボックス（閉じるボタンなし・左右均等パディング） */
     #tile-message-box {
       position: relative;
-      width: fit-content;
-      max-width: 88%;
+      width: 88%;
+      max-width: 320px;
+      min-height: 83px;
       background: rgba(8, 18, 34, 0.88);
       border: 1px solid rgba(110, 200, 255, 0.55);
       border-radius: 10px;
@@ -1117,8 +1118,8 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      padding: 64px 24px 32px;
-      justify-content: center;
+      padding: 84px 24px 32px;
+      justify-content: flex-start;
     }
 
     #mission02-page.active {
@@ -1210,6 +1211,8 @@
       pointer-events: none;
       padding: 58px 20px 20px;
       justify-content: flex-start;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     #mission03-page.active {
@@ -1535,6 +1538,22 @@
     }
 
     #m03-clear-box.visible {
+      display: block;
+    }
+
+    #m03-after-msg {
+      width: 92%;
+      max-width: 310px;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.55;
+      text-align: left;
+      white-space: pre-line;
+      display: none;
+    }
+
+    #m03-after-msg.visible {
       display: block;
     }
 
@@ -1958,7 +1977,7 @@
             <button type="button" id="close-msg-btn" aria-label="メッセージを閉じる">×</button>
             <p id="tile-message-text">牌山を切り開いて任務を開始してください。
 目標は『雀神の麻雀牌』の奪還！
-失敗は許されません。</p>
+失敗は･･･許されません。</p>
           </div>
 
           <div id="secret-feedback" role="status" aria-live="polite"></div>
@@ -2065,9 +2084,9 @@
       </div>
 
       <!-- クリア後の白色メッセージ -->
-      <div id="m01-after-msg" aria-live="polite">残留思念は読み取れなかった。
-だがエージェントから情報提供があったようだ。
-そちらの調査を優先する！</div>
+      <div id="m01-after-msg" aria-live="polite">『5人目の王のための手牌』は王牌を示していた。
+残念ながら、犯人の手がかりではなかったようだ。
+待てっ、いま報告が入った。エージェントが犯人のクルマを発見した。急いで向かってくれ！</div>
 
       <!-- 2つのタップ成功時のゲームクリアメッセージ -->
       <div id="m01-clear-box" role="status" aria-live="polite">
@@ -3538,7 +3557,7 @@
             isDiceRevealed = true;
             tileMessageBox.classList.remove('closed');
             mahjongContainer.classList.add('visible');
-            runTypewriter(tileMessageText, '牌山を切り開いて任務を開始してください。\n目標は『雀神の麻雀牌』の奪還！\n失敗は許されません。', true, 85);
+            runTypewriter(tileMessageText, '牌山を切り開いて任務を開始してください。\n目標は『雀神の麻雀牌』の奪還！\n失敗は･･･許されません。', true, 85);
           }
         }
 
@@ -3980,9 +3999,9 @@
 
       function setupM01IntroBox() {
         setupIntroMessages([
-          'こっ、これは...',
-          'きっと『雀神』の残留思念だ！\n我々に何かを伝えようとしているんだ。',
-          'いつもの手順で『雀神』の残留思念を読み取ってくれ！'
+          'ここからは、ボク"AIエフ"が説明しよう。\n現場を見てくれ。ここが『雀神の麻雀牌』を保管していたセキュリティルームだ。',
+          '空中を浮遊している麻雀牌は実体ではなく、『雀神』の残留思念だ。',
+          '空中に描かれる軌跡を解析したところ、『5人目の王のための手牌』を表していることがわかった。気づいたことを試してくれ！'
         ]);
       }
 
@@ -4477,7 +4496,7 @@
             borderBottom: '3px solid #ffffff',
             borderLeft: '3px solid #ffffff',
             boxSizing: 'border-box',
-            marginTop: '-36px'
+            marginTop: '24px'
           });
 
           for (let i = 0; i < 6; i++) {
@@ -4694,7 +4713,7 @@
             borderRadius: '8px',
             color: '#111111',
             fontFamily: "'Noto Sans JP', sans-serif",
-            fontSize: '22px',
+            fontSize: '18px',
             fontWeight: '400',
             textAlign: 'center',
             letterSpacing: '0.12em',
@@ -4714,7 +4733,7 @@
             color: '#111111',
             fontFamily: "'Noto Sans JP', sans-serif",
             fontSize: '18px',
-            fontWeight: '400',
+            fontWeight: '700',
             letterSpacing: '0.14em',
             cursor: 'pointer',
             boxShadow: '0 0 12px rgba(56, 189, 248, 0.35)'
@@ -4727,10 +4746,12 @@
             fontWeight: '700',
             color: '#e60012',
             textAlign: 'center',
-            minHeight: '18px',
-            lineHeight: '1.4',
+            minHeight: '58px',
+            lineHeight: '1.5',
             whiteSpace: 'nowrap',
-            width: 'max-content',
+            width: '88%',
+            maxWidth: '310px',
+            marginTop: '14px',
             alignSelf: 'center',
             visibility: 'hidden'
           });
@@ -4739,7 +4760,7 @@
           const clearBox = document.createElement('div');
           clearBox.id = 'm02-clear-box';
           Object.assign(clearBox.style, {
-            marginTop: '14px',
+            marginTop: '10px',
             width: '88%',
             maxWidth: '310px',
             padding: '16px 18px',
@@ -4769,10 +4790,12 @@
               saveClearedMissionsToStorage();
               stopM02ErrorTypewriter();
               playSFX('success');
-              errorMsg.textContent = '謎の組織の情報を手に入れた！\nすぐに準備を整えて、謎の組織の本部へ潜入せよ！';
+              errorMsg.textContent = '認証コードの解読によって爆発物を除去できた。\n車内を調査した結果、アクセルペダルの溝に残っていた微量の土の成分から犯人の行方を特定することができた。急いで向かってくれ！';
               errorMsg.style.whiteSpace = 'pre-line';
               errorMsg.style.color = '#ffffff';
-              errorMsg.style.width = '100%';
+              errorMsg.style.width = '88%';
+              errorMsg.style.maxWidth = '310px';
+              errorMsg.style.marginTop = '14px';
               errorMsg.style.textAlign = 'left';
               errorMsg.style.visibility = 'visible';
               codeInput.classList.remove('m02-input-error');
@@ -4791,7 +4814,9 @@
               stopM02ErrorTypewriter();
               errorMsg.style.whiteSpace = 'nowrap';
               errorMsg.style.color = '#e60012';
-              errorMsg.style.width = 'max-content';
+              errorMsg.style.width = '88%';
+              errorMsg.style.maxWidth = '310px';
+              errorMsg.style.marginTop = '14px';
               errorMsg.style.textAlign = 'center';
               errorMsg.textContent = 'コードが違うようだ。感覚を研ぎ澄ませ！';
               errorMsg.style.visibility = 'visible';
@@ -4804,8 +4829,8 @@
 
           formWrap.appendChild(codeInput);
           formWrap.appendChild(submitBtn);
-          formWrap.appendChild(errorMsg);
           mission02Page.appendChild(formWrap);
+          mission02Page.appendChild(errorMsg);
           mission02Page.appendChild(clearBox);
 
           m01IntroCloseBtn.addEventListener('click', () => {
@@ -4849,10 +4874,12 @@
             existingForm.style.pointerEvents = 'auto';
           }
           if (existingError) {
-            existingError.textContent = '謎の組織の情報を手に入れた！\nすぐに準備を整えて、謎の組織の本部へ潜入せよ！';
+            existingError.textContent = '認証コードの解読によって爆発物を除去できた。\n車内を調査した結果、アクセルペダルの溝に残っていた微量の土の成分から犯人の行方を特定することができた。急いで向かってくれ！';
             existingError.style.whiteSpace = 'pre-line';
             existingError.style.color = '#ffffff';
-            existingError.style.width = '100%';
+            existingError.style.width = '88%';
+            existingError.style.maxWidth = '310px';
+            existingError.style.marginTop = '14px';
             existingError.style.textAlign = 'left';
             existingError.style.visibility = 'visible';
           }
@@ -4883,7 +4910,9 @@
           existingError.textContent = '';
           existingError.style.whiteSpace = 'nowrap';
           existingError.style.color = '#e60012';
-          existingError.style.width = 'max-content';
+          existingError.style.width = '88%';
+          existingError.style.maxWidth = '310px';
+          existingError.style.marginTop = '14px';
           existingError.style.textAlign = 'center';
         }
         if (existingClear) {
@@ -4892,9 +4921,9 @@
         }
 
         setupIntroMessages([
-          '『雀神の麻雀牌』を盗んだ謎の組織の車を、エージェントが発見した！',
-          '車内に手がかりがありそうだが、認証コードを入力しないとドアが開かない。',
-          '車の下に隠れている認証コードを入力せよ！'
+          'あれが『雀神の麻雀牌』を盗んだ犯人のクルマだ。ここで別のクルマに乗り換えたと思われる。車内に手がかりが残っているか確認する必要があるが･･･。',
+          'これは罠かもしれない。うかつにドアを開けるのは危険だ。クルマを赤外線探知するから少し待ってくれ。',
+          '思った通りだ。爆発物が仕掛けられていることを確認した。解除するための認証コードがあることも確認した。クルマの下に隠れている認証コードを解読せよ！'
         ]);
       }
 
@@ -5219,6 +5248,11 @@
           confirmBox.appendChild(judgeBtn);
           confirmBox.appendChild(judgeErrorEl);
 
+          const afterMsg = document.createElement('div');
+          afterMsg.id = 'm03-after-msg';
+          afterMsg.setAttribute('aria-live', 'polite');
+          afterMsg.textContent = '数式認証を解読して建物に突入することができた。\nシッ！何かの気配を感じる。もしかしたら『雀神』かもしれない。この気配のする方向へ進んでくれ！';
+
           const clearBox = document.createElement('div');
           clearBox.id = 'm03-clear-box';
           clearBox.innerHTML = '<div style="font-size:18px;font-weight:900;letter-spacing:0.14em;margin-bottom:6px;">MISSION 03 CLEAR</div><div style="font-size:12px;color:#f3f4f6;line-height:1.5;">MISSION 04 が解放されました。</div>';
@@ -5273,6 +5307,7 @@
               resetBtn.style.opacity = '0.5';
               judgeBtn.disabled = true;
               judgeBtn.style.opacity = '0.5';
+              afterMsg.classList.add('visible');
               clearBox.classList.add('visible');
             } else {
               playSFX('error');
@@ -5288,6 +5323,7 @@
           puzzleArea.appendChild(submitRow);
           puzzleArea.appendChild(setErrorEl);
           puzzleArea.appendChild(confirmBox);
+          puzzleArea.appendChild(afterMsg);
           puzzleArea.appendChild(clearBox);
           mission03Page.appendChild(puzzleArea);
 
@@ -5310,6 +5346,7 @@
             resetBtn.style.opacity = '0.5';
             judgeBtn.disabled = true;
             judgeBtn.style.opacity = '0.5';
+            afterMsg.classList.add('visible');
             clearBox.classList.add('visible');
           };
 
@@ -5318,6 +5355,7 @@
             selectedSlotIdx = -1;
             clearAllErrors();
             hideConfirmBox();
+            afterMsg.classList.remove('visible');
             clearBox.classList.remove('visible');
             submitBtn.disabled = false;
             submitBtn.style.opacity = '1';
@@ -5360,9 +5398,9 @@
         }
 
         setupIntroMessages([
-          'ここでは自由な発想力が必要だ。',
-          '1〜9の数字の間に「＋・－・×・÷・( )・連結」を入れて、答えを「100」にせよ！',
-          '例：1と2の間を「連結」にすると「12」'
+          '犯人の潜伏先の出入口は、複雑な鍵がかかっているココだけだ。爆発物は仕掛けられていないことを確認した。',
+          'この鍵は、1～9の数字の間に「＋・－・×・÷・(・)・連結」を入れて、答えを「100」にする数式認証だ。\n例：1と2の間を「連結」にすると「12」',
+          '人の気配は感じられない。犯人は不在のようだ。数式認証を解読して突入せよ！'
         ]);
       }
 

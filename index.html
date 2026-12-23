@@ -466,6 +466,7 @@
 
     #tile-message-text {
       white-space: pre-line;
+      padding-left: 1em;
     }
 
     #tile-message-box.closed {
@@ -4001,7 +4002,7 @@
         setupIntroMessages([
           'ここからは、ボク"AIエフ"が説明しよう。\n現場を見てくれ。ここが『雀神の麻雀牌』を保管していたセキュリティルームだ。',
           '空中を浮遊している麻雀牌は実体ではなく、『雀神』の残留思念だ。',
-          '空中に描かれる軌跡を解析したところ、『5人目の王のための手牌』を表していることがわかった。気づいたことを試してくれ！'
+          '空中に描かれる軌跡を解析したところ、『5人目の王のための手牌』を表していることがわかった。手がかりを探してくれ！'
         ]);
       }
 
@@ -4692,8 +4693,7 @@
             alignItems: 'center',
             gap: '12px',
             width: '100%',
-            maxWidth: '240px',
-            minHeight: '132px'
+            maxWidth: '240px'
           });
 
           const codeInput = document.createElement('input');
@@ -4751,7 +4751,7 @@
             whiteSpace: 'nowrap',
             width: '88%',
             maxWidth: '310px',
-            marginTop: '14px',
+            marginTop: '8px',
             alignSelf: 'center',
             visibility: 'hidden'
           });
@@ -4795,7 +4795,7 @@
               errorMsg.style.color = '#ffffff';
               errorMsg.style.width = '88%';
               errorMsg.style.maxWidth = '310px';
-              errorMsg.style.marginTop = '14px';
+              errorMsg.style.marginTop = '8px';
               errorMsg.style.textAlign = 'left';
               errorMsg.style.visibility = 'visible';
               codeInput.classList.remove('m02-input-error');
@@ -4816,7 +4816,7 @@
               errorMsg.style.color = '#e60012';
               errorMsg.style.width = '88%';
               errorMsg.style.maxWidth = '310px';
-              errorMsg.style.marginTop = '14px';
+              errorMsg.style.marginTop = '8px';
               errorMsg.style.textAlign = 'center';
               errorMsg.textContent = 'コードが違うようだ。感覚を研ぎ澄ませ！';
               errorMsg.style.visibility = 'visible';
@@ -4879,7 +4879,7 @@
             existingError.style.color = '#ffffff';
             existingError.style.width = '88%';
             existingError.style.maxWidth = '310px';
-            existingError.style.marginTop = '14px';
+            existingError.style.marginTop = '8px';
             existingError.style.textAlign = 'left';
             existingError.style.visibility = 'visible';
           }
@@ -4912,7 +4912,7 @@
           existingError.style.color = '#e60012';
           existingError.style.width = '88%';
           existingError.style.maxWidth = '310px';
-          existingError.style.marginTop = '14px';
+          existingError.style.marginTop = '8px';
           existingError.style.textAlign = 'center';
         }
         if (existingClear) {
@@ -5400,7 +5400,7 @@
         setupIntroMessages([
           '犯人の潜伏先の出入口は、複雑な鍵がかかっているココだけだ。爆発物は仕掛けられていないことを確認した。',
           'この鍵は、1～9の数字の間に「＋・－・×・÷・(・)・連結」を入れて、答えを「100」にする数式認証だ。\n例：1と2の間を「連結」にすると「12」',
-          '人の気配は感じられない。犯人は不在のようだ。数式認証を解読して突入せよ！'
+          '人の気配は感じられない。犯人は不在のようだ。数式認証を解読してくれ！'
         ]);
       }
 
@@ -5630,10 +5630,9 @@
         }
 
         setupIntroMessages([
-          'ここでは推理力が必要だ。',
-          '3つの壺にはマンズ牌・ピンズ牌・ソーズ牌のどれかが入っている。',
-          'ただし1つだけウソが書かれているラベルがある。',
-          '3つの壺のなかの麻雀牌と、ウソが書かれているラベルの壺を推理せよ！'
+          'ここで行き止まりだ。あそこの祭壇に飾ってある壺から気配がする。結界が張ってあって、これ以上は近づけない。',
+          '3つの壺にはマンズ牌・ピンズ牌・ソーズ牌のどれかが入っている。ただし1つだけウソが書かれているラベルがある。',
+          '3つの壺のなかの麻雀牌と、ウソが書かれているラベルの壺がどれかを当ててくれ！'
         ]);
       }
 

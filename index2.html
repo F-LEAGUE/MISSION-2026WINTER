@@ -115,8 +115,8 @@
       z-index: 999;
       display: none;
       align-items: center;
-      justify-content: center;
-      text-align: center;
+      justify-content: flex-start;
+      text-align: left;
     }
 
     #m05-intro-box.active {
@@ -857,10 +857,9 @@
       const stageEl = document.getElementById('m05-stage');
 
       const introMessages = [
-        'ここでは徹底した危険察知力が必要だ。',
-        '9×9の牌のなかに「危険牌（中）」が18枚潜んでいる。',
-        '白は周囲に危険牌なし（0枚）。1筒〜8筒の「丸の数」が、その周囲8マスに潜む危険牌（中）の枚数を示しているぞ！',
-        'すべての安全牌をめくり、すべての危険牌に「危マーク」を立てて完全クリアせよ！'
+        '9×9の牌のなかに、X線CTで検知した危険牌18枚が潜んでいる。危険牌は「中」と表示している。',
+        '「白」は周囲に危険牌なし（0枚）。1筒～8筒の「丸の数」が、その周囲8マスに潜む危険牌「中」の枚数を示している。',
+        '遠隔操作される前に、すべての牌をめくって18枚の危険牌に「危マーク」を立て、『雀神の麻雀牌』を守ってくれ！'
       ];
       let introStep = 0;
       let typewriterTimer = null;

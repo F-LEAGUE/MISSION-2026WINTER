@@ -3068,8 +3068,14 @@
             const topText = hasTile
               ? (item.tile.suit === 'z' ? item.tile.label : `${item.num}`)
               : '未記録';
-            const tileInner = hasTile
+            const rawTileSvg = hasTile
               ? getMahjongTileSVG(item.tile, { blackManzuKanji: true })
+              : '';
+            const tileInner = hasTile
+              ? rawTileSvg.replace(
+                  '<svg ',
+                  '<svg width="30" height="40" style="width:100%;height:100%;display:block;flex:1 1 auto;" '
+                )
               : '<span style="font-family:\'Noto Serif JP\',serif;font-weight:900;font-size:15px;color:#64748b;">?</span>';
             return `
               <div class="mission-memory-col" style="flex:0 0 33.3333%;">

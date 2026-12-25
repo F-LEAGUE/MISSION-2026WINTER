@@ -1238,6 +1238,317 @@
       touch-action: manipulation;
     }
 
+    #mission03-page.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 29;
+    }
+
+    #m03-back-btn {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 30;
+    }
+
+    .m03-header {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .m03-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #e60012;
+      letter-spacing: 0.16em;
+      white-space: nowrap;
+    }
+
+    #m03-puzzle-area {
+      width: 100%;
+      max-width: 348px;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    #m03-puzzle-area.visible {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .m03-formula-board {
+      width: 100%;
+      background: #0a0f18;
+      border: 1.5px solid #38bdf8;
+      border-radius: 10px;
+      padding: 14px 10px;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.2);
+    }
+
+    .m03-formula-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .m03-formula-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      gap: 3px;
+    }
+
+    .m03-slot-btn {
+      min-width: 28px;
+      height: 32px;
+      padding: 0 5px;
+      background: #1e293b;
+      border: 1.5px dashed #64748b;
+      border-radius: 6px;
+      color: #38bdf8;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .m03-slot-btn.edge-slot {
+      min-width: 26px;
+      font-size: 12px;
+    }
+
+    .m03-slot-btn.has-value {
+      border-style: solid;
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+      color: #facc15;
+    }
+
+    .m03-slot-btn.selected {
+      border-style: solid;
+      border-color: #facc15;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.55);
+    }
+
+    .m03-num-token {
+      font-size: 19px;
+      font-weight: 900;
+      color: #ffffff;
+      padding: 0 2px;
+      white-space: nowrap;
+    }
+
+    .m03-palette-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .m03-op-btn {
+      height: 38px;
+      background: #111827;
+      border: 1px solid #38bdf8;
+      border-radius: 8px;
+      color: #ffffff;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .m03-op-btn.op-concat {
+      font-size: 13px;
+    }
+
+    .m03-op-btn.action-clear {
+      font-size: 12px;
+      border-color: #94a3b8;
+      color: #e2e8f0;
+    }
+
+    .m03-op-btn:active {
+      transform: scale(0.95);
+    }
+
+    .m03-submit-row {
+      width: 100%;
+      display: flex;
+      gap: 10px;
+    }
+
+    .m03-submit-btn {
+      flex: 1;
+      height: 40px;
+      background-color: #38bdf8;
+      border: 1px solid #7dd3fc;
+      border-radius: 8px;
+      color: #111111;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+      touch-action: manipulation;
+    }
+
+    .m03-reset-btn {
+      width: 88px;
+      height: 40px;
+      background-color: #1e293b;
+      border: 1px solid #64748b;
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .m03-error-msg {
+      width: 100%;
+      min-height: 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #e60012;
+      text-align: center;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .m03-error-msg.visible {
+      display: block;
+    }
+
+    #m03-confirm-box {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid #facc15;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #m03-confirm-box.visible {
+      display: flex;
+    }
+
+    .m03-confirm-label {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #facc15;
+      letter-spacing: 0.08em;
+    }
+
+    #m03-confirm-expr {
+      width: 100%;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .m03-confirm-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .m03-confirm-row {
+      font-size: 18px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.06em;
+    }
+
+    .m03-judge-btn {
+      width: 100%;
+      height: 40px;
+      background-color: #facc15;
+      border: 1px solid #fef08a;
+      border-radius: 8px;
+      color: #111111;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.4);
+      touch-action: manipulation;
+    }
+
+    #m03-after-msg {
+      width: 100%;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.55;
+      text-align: left;
+      white-space: pre-line;
+      display: none;
+    }
+
+    #m03-after-msg.visible {
+      display: block;
+    }
+
+    #m03-clear-box {
+      width: 100%;
+      padding: 14px 16px;
+      background-color: #0a0a0a;
+      border: 1px solid #e60012;
+      border-radius: 10px;
+      color: #e60012;
+      text-align: center;
+      box-shadow: 0 0 22px rgba(230, 0, 18, 0.35);
+      display: none;
+    }
+
+    #m03-clear-box.visible {
+      display: block;
+    }
+
+    /* ================= MISSION 04 ページ ================= */
+    #mission04-page {
+      background-color: #000000;
+      color: #e60012;
+      z-index: 3;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      padding: 64px 14px 24px;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
     #mission04-page.active {
       opacity: 1;
       visibility: visible;
@@ -1368,24 +1679,21 @@
     }
 
     .m04-tile-guess-slot {
-    .m03-slot-btn {
-      min-width: 28px;
-      height: 32px;
-      padding: 0 5px;
-      background: #1e293b;
-      border: 1.5px dashed #64748b;
-      border-radius: 6px;
-      color: #38bdf8;
+      flex: 1;
+      height: 52px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px dashed #64748b;
+      border-radius: 9px;
+      color: #94a3b8;
       font-family: 'Noto Sans JP', sans-serif;
-      font-size: 14px;
-      font-weight: 900;
-      display: inline-flex;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 2px;
       cursor: pointer;
       transition: all 0.15s ease;
       -webkit-tap-highlight-color: transparent;
-      white-space: nowrap;
       touch-action: manipulation;
     }
 
@@ -1446,64 +1754,41 @@
 
     .m04-lie-choice-btn {
       flex: 1;
-    .m03-op-btn {
-      height: 38px;
+      height: 36px;
       background: #111827;
-      border: 1px solid #38bdf8;
-      border-radius: 8px;
-      color: #ffffff;
+      border: 1.5px solid #64748b;
+      border-radius: 7px;
+      color: #e2e8f0;
       font-family: 'Noto Sans JP', sans-serif;
-      font-size: 17px;
+      font-size: 15.5px;
       font-weight: 900;
       cursor: pointer;
-      transition: transform 0.12s ease, background-color 0.15s ease;
+      transition: all 0.15s ease;
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
     }
 
-    .m03-submit-btn {
-      flex: 1;
-      height: 40px;
+    .m04-lie-choice-btn.selected {
+      background: #facc15;
+      border-color: #fef08a;
+      color: #111111;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+    }
+
+    .m04-submit-btn {
+      width: 88%;
+      max-width: 240px;
+      height: 42px;
       background-color: #38bdf8;
       border: 1px solid #7dd3fc;
       border-radius: 8px;
       color: #111111;
       font-family: 'Noto Sans JP', sans-serif;
-      font-size: 17px;
-      font-weight: 900;
+      font-size: 18px;
+      font-weight: 700;
       letter-spacing: 0.14em;
       cursor: pointer;
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
-      touch-action: manipulation;
-    }
-
-    .m03-reset-btn {
-      width: 88px;
-      height: 40px;
-      background-color: #1e293b;
-      border: 1px solid #64748b;
-      border-radius: 8px;
-      color: #e2e8f0;
-      font-family: 'Noto Sans JP', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .m03-judge-btn {
-      width: 100%;
-      height: 40px;
-      background-color: #facc15;
-      border: 1px solid #fef08a;
-      border-radius: 8px;
-      color: #111111;
-      font-family: 'Noto Sans JP', sans-serif;
-      font-size: 17px;
-      font-weight: 900;
-      letter-spacing: 0.16em;
-      cursor: pointer;
-      box-shadow: 0 0 12px rgba(250, 204, 21, 0.4);
       touch-action: manipulation;
     }
 

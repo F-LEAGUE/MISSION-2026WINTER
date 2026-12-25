@@ -559,13 +559,24 @@
     }
 
     #m05-status-msg {
+      width: 92%;
+      max-width: 310px;
       min-height: 18px;
       font-size: 13px;
       font-weight: 700;
       color: #e60012;
       text-align: center;
-      line-height: 1.4;
+      line-height: 1.45;
       visibility: hidden;
+    }
+
+    #m05-status-msg.visible {
+      visibility: visible;
+    }
+
+    #m05-status-msg.clear-text {
+      color: #ffffff;
+      text-align: left;
     }
 
     #m05-status-msg.visible {
@@ -885,7 +896,7 @@
       const introMessages = [
         '9×9の81枚のなかに、X線CTで検知した危険牌18枚がまぎれている。牌をめくったときの表示ルールを説明するから、しっかり覚えてくれ。',
         '「中」は危険牌。「白」はその周囲8マスに危険牌なし。1筒～8筒の「丸の数」が、その周囲8マスの危険牌の枚数を表している。',
-        '遠隔操作で爆破される前にすべての牌をめくり、18枚の危険牌に「危マーク」を立てて『雀神の麻雀牌』を守ってほしい。ヒントを最大限活用してくれ！'
+        '遠隔操作で爆破される前にすべての牌をめくり、18枚の危険牌に「危マーク」を立てて『雀神の麻雀牌』を守ってほしい。ヒントとアシスト機能を最大限活用してくれ！'
       ];
       let introStep = 0;
       let typewriterTimer = null;
@@ -1031,15 +1042,15 @@
           m05HintToastTimerId = null;
         }, 3000);
       }
-
-      function setStatusMsg(text) {
+      function setStatusMsg(text, isClearMsg = false) {
         if (!text) {
           statusMsgEl.textContent = '';
-          statusMsgEl.classList.remove('visible');
+          statusMsgEl.classList.remove('visible', 'clear-text');
           isScanMsgVisible = false;
         } else {
           statusMsgEl.textContent = text;
           statusMsgEl.classList.add('visible');
+          statusMsgEl.classList.toggle('clear-text', !!isClearMsg);
           isScanMsgVisible = text.startsWith('スキャン完了');
         }
       }
@@ -1206,7 +1217,7 @@
           gameOver = true;
           saveM05ClearedFlag();
           saveM05ClearedBoardState();
-          setStatusMsg('');
+          setStatusMsg('18枚の危険牌をすべて特定し、フレキシブルシート爆薬を無効化することができた。だが、本当の狙いは我々の身柄の拘束だったようだ。すぐに脱出するんだ！', true);
           playSFX('success');
           clearBoxEl.classList.add('visible');
         }
@@ -1649,7 +1660,7 @@
         introBox.classList.remove('active');
         stageEl.classList.add('visible');
         clearBoxEl.classList.add('visible');
-        setStatusMsg('');
+        setStatusMsg('18枚の危険牌をすべて特定し、フレキシブルシート爆薬を無効化することができた。だが、本当の狙いは我々の身柄の拘束だったようだ。すぐに脱出するんだ！', true);
         renderBoard();
       }
 

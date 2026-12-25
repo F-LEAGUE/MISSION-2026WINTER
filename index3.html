@@ -82,7 +82,9 @@
       top: 22px;
       left: 50%;
       transform: translateX(-50%);
-      pointer-events: none;
+      pointer-events: auto;
+      cursor: pointer;
+      z-index: 30;
     }
 
     .final-title {
@@ -391,6 +393,7 @@
 
     .clear-sub {
       font-size: 13px;
+      font-weight: 700;
       color: #f1f5f9;
       line-height: 1.6;
     }
@@ -632,9 +635,12 @@
 
       <div id="final-clear-box" role="status" aria-live="polite">
         <div class="clear-title">FINAL MISSION CLEAR</div>
-        <p class="clear-sub">
-          すべての封印が解除され、正規の脱出ゲートが開かれた。<br>
-          F-LEAGUE 全ミッション完全制覇おめでとう！
+        <p class="clear-sub" style="text-align: left;">
+          無事に生還することができて本当によかった！<br>
+          すべての任務をクリアし、最後の『鍵となる牌』も間違わなかった。あれはたしか「MISSION 01」の嶺上牌だったな。下におろした後にワンタップしていたんだな、さすがだ！<br>ということは「MISSION LIST」でのトリプルタップもお見通しだったか。<br>
+          無傷で『雀神の麻雀牌』を取り返すことができた。これでまた思いっきり麻雀ができるな！<br>
+          これにてすべての任務は完了だ。F-LEAGUE全ミッション完全制覇おめでとう。よくやったな！<br>
+          ただし、任務はこれで終わりとは限らないぞ･･･。<br>引き続き、警戒を怠らないように！
         </p>
         <button type="button" id="return-list-clear-btn" class="primary-btn">MISSION LIST へ戻る</button>
       </div>
@@ -686,6 +692,7 @@
       const introNextBtn = document.getElementById('final-intro-next-btn');
       const introCloseBtn = document.getElementById('final-intro-close-btn');
       const rinshanHintToastEl = document.getElementById('rinshan-hint-toast');
+      const finalHeaderEl = document.querySelector('.final-header');
 
       // 効果音ユーティリティ
       let audioCtx = null;
@@ -721,24 +728,26 @@
             osc.start(now);
             osc.stop(now + 0.28);
           } else if (type === 'success') {
-            [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            osc.disconnect();
+            gain.disconnect();
+            [523.25, 659.25, 783.99].forEach((freq, idx) => {
               const t = now + idx * 0.09;
-              const o = audioCtx.createOscillator();
-              const g = audioCtx.createGain();
-              o.type = 'sine';
-              o.frequency.setValueAtTime(freq, t);
-              g.gain.setValueAtTime(0.08, t);
-              g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-              o.connect(g);
-              g.connect(audioCtx.destination);
-              o.start(t);
-              o.stop(t + 0.36);
+              const sOsc = audioCtx.createOscillator();
+              const sGain = audioCtx.createGain();
+              sOsc.type = 'sine';
+              sOsc.frequency.setValueAtTime(freq, t);
+              sGain.gain.setValueAtTime(0.08, t);
+              sGain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+              sOsc.connect(sGain);
+              sGain.connect(audioCtx.destination);
+              sOsc.start(t);
+              sOsc.stop(t + 0.36);
             });
           }
         } catch (_) {}
       }
 
-      // 戻る遷移（index.html の MISSION LIST へ直接戻る）
+      // 戻る遷移（フェーズ2表示中はフェーズ1クリア状態へ戻る、それ以外は MISSION LIST へ）
       function goBackToMissionList() {
         playSFX('tile');
         try {
@@ -746,7 +755,26 @@
         } catch (_) {}
       }
 
-      backBtn.addEventListener('click', goBackToMissionList);
+      backBtn.addEventListener('click', () => {
+        if (
+          phaseRinshan.classList.contains('active') &&
+          !finalClearBox.classList.contains('visible')
+        ) {
+          playSFX('tile');
+          if (typewriterTimer) {
+            clearInterval(typewriterTimer);
+            typewriterTimer = null;
+          }
+          introText.classList.remove('typewriter-cursor');
+          introBox.classList.remove('active');
+          onIntroCompleteCallback = null;
+          hideRinshanHintToast();
+          phaseRinshan.classList.remove('active');
+          phaseQuery.classList.add('active');
+          return;
+        }
+        goBackToMissionList();
+      });
       returnListClearBtn.addEventListener('click', goBackToMissionList);
 
       // =========================================================================
@@ -996,7 +1024,7 @@
       const phase1IntroMessages = [
         'まずいぞ、まずいぞ、入口は完全にふさがれていて出られない。ほかに出口は･･････あった！　壺が置かれていた祭壇の下に地下ゲートを発見した。地下ゲートの鉄扉に文字が彫られている。至急対処するんだ、あきらめるな、絶対に生還するんだ！',
         '雀神AI-α・雀神AI-βの片方は「正規の雀神AI（常に真実）」、もう片方は「裏切者AI（常に反転）」。',
-        '送信できるのは1回だけ。論理的に真実を確定させ、正規の脱出ゲートを選べ！'
+        '論理的に真実を確定させ、正規の脱出ゲートを選べ！'
       ];
       const phase2IntroMessages = [
         '正規の脱出ゲートを看破することができた。ゲートの最後の扉を開けるには『鍵となる牌』が必要だ。',
@@ -1345,6 +1373,34 @@
         manzuTiles.forEach(createTileButton);
         pinzuTiles.forEach(createTileButton);
         souzuTiles.forEach(createTileButton);
+      }
+
+      // [DEBUG] フェーズ2表示中にタイトル「FINAL MISSION」を5回連続タップでクリア
+      let debugClearTapCount = 0;
+      let debugClearLastTapTime = 0;
+      if (finalHeaderEl) {
+        finalHeaderEl.addEventListener('click', () => {
+          if (
+            !phaseRinshan.classList.contains('active') ||
+            introBox.classList.contains('active') ||
+            finalClearBox.classList.contains('visible')
+          ) {
+            return;
+          }
+          const now = performance.now();
+          debugClearTapCount = (now - debugClearLastTapTime <= 600) ? debugClearTapCount + 1 : 1;
+          debugClearLastTapTime = now;
+
+          if (debugClearTapCount >= 5) {
+            debugClearTapCount = 0;
+            playSFX('success');
+            saveFinalCleared();
+            rinshanErrorBox.classList.remove('visible');
+            retryRinshanBtn.style.display = 'none';
+            rinshanChoicesEl.style.display = 'none';
+            finalClearBox.classList.add('visible');
+          }
+        });
       }
 
       initQueryRound();

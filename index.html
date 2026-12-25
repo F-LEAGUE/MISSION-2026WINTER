@@ -871,6 +871,28 @@
       display: none;
     }
 
+    #m01-intro-prev-btn {
+      position: absolute;
+      right: 10px;
+      top: 8px;
+      width: 26px;
+      height: 26px;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #m01-intro-prev-btn.hidden {
+      display: none;
+    }
+
     @keyframes m01ArrowBlink {
       0%, 100% {
         opacity: 1;
@@ -884,9 +906,8 @@
 
     #m01-intro-close-btn {
       position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      right: 8px;
+      right: 10px;
+      bottom: 8px;
       width: 24px;
       height: 24px;
       border-radius: 4px;
@@ -1438,7 +1459,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 4px;
       box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
       visibility: hidden;
       pointer-events: none;
@@ -1468,7 +1489,7 @@
       display: inline-flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 4px;
+      gap: 1px;
     }
 
     .m03-confirm-row {
@@ -1476,7 +1497,7 @@
       font-weight: 900;
       color: #ffffff;
       letter-spacing: 0.05em;
-      line-height: 1.35;
+      line-height: 1.2;
       white-space: nowrap;
     }
 
@@ -1827,7 +1848,10 @@
     #m04-error-msg {
       width: 88%;
       max-width: 310px;
-      min-height: 18px;
+      height: 60px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
       font-size: 13px;
       font-weight: 700;
       color: #e60012;
@@ -1978,9 +2002,7 @@
 
           <div id="tile-message-box">
             <button type="button" id="close-msg-btn" aria-label="メッセージを閉じる">×</button>
-            <p id="tile-message-text">牌山を切り開いて任務を開始してください。
-目標は『雀神の麻雀牌』の奪還！
-失敗は･･･許されません。</p>
+            <p id="tile-message-text">牌山を切り開いて任務を開始してください。目標は･･･『雀神の麻雀牌』の奪還！　失敗は許されません。</p>
           </div>
 
           <div id="secret-feedback" role="status" aria-live="polite"></div>
@@ -2101,6 +2123,7 @@
     <!-- MISSION 01〜04 導入メッセージボックス（最前面オーバーレイ） -->
     <div id="m01-intro-box" role="dialog" aria-live="polite">
       <p id="m01-intro-text">こっ、これは...</p>
+      <button type="button" id="m01-intro-prev-btn" class="hidden" aria-label="前へ">▲</button>
       <button type="button" id="m01-intro-next-btn" aria-label="次へ">▼</button>
       <button type="button" id="m01-intro-close-btn" class="hidden" aria-label="メッセージを閉じる">×</button>
     </div>
@@ -2281,6 +2304,7 @@
       const m01Camera = document.getElementById('m01-camera');
       const m01IntroBox = document.getElementById('m01-intro-box');
       const m01IntroText = document.getElementById('m01-intro-text');
+      const m01IntroPrevBtn = document.getElementById('m01-intro-prev-btn');
       const m01IntroNextBtn = document.getElementById('m01-intro-next-btn');
       const m01IntroCloseBtn = document.getElementById('m01-intro-close-btn');
       const m01AfterMsg = document.getElementById('m01-after-msg');
@@ -3560,7 +3584,7 @@
             isDiceRevealed = true;
             tileMessageBox.classList.remove('closed');
             mahjongContainer.classList.add('visible');
-            runTypewriter(tileMessageText, '牌山を切り開いて任務を開始してください。\n目標は『雀神の麻雀牌』の奪還！\n失敗は･･･許されません。', true, 85);
+            runTypewriter(tileMessageText, '牌山を切り開いて任務を開始してください。目標は･･･『雀神の麻雀牌』の奪還！　失敗は許されません。', true, 85);
           }
         }
 
@@ -3989,6 +4013,7 @@
         stopM01IntroTimer();
         m01IntroStep = 0;
         m01IntroBox.classList.add('active');
+        m01IntroPrevBtn.classList.add('hidden');
         m01IntroNextBtn.classList.add('hidden');
         m01IntroCloseBtn.classList.add('hidden');
         runM01Typewriter(m01IntroText, activeIntroMessages[0], 120, () => {
@@ -4008,15 +4033,34 @@
         ]);
       }
 
+      m01IntroPrevBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (m01IntroStep <= 0) return;
+        playSFX('tile');
+        m01IntroPrevBtn.classList.add('hidden');
+        m01IntroNextBtn.classList.add('hidden');
+        m01IntroCloseBtn.classList.add('hidden');
+
+        m01IntroStep -= 1;
+        runM01Typewriter(m01IntroText, activeIntroMessages[m01IntroStep], 120, () => {
+          if (m01IntroStep > 0) {
+            m01IntroPrevBtn.classList.remove('hidden');
+          }
+          m01IntroNextBtn.classList.remove('hidden');
+        });
+      });
+
       m01IntroNextBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         playSFX('tile');
+        m01IntroPrevBtn.classList.add('hidden');
         m01IntroNextBtn.classList.add('hidden');
         m01IntroCloseBtn.classList.add('hidden');
 
         m01IntroStep += 1;
         const isLast = m01IntroStep >= activeIntroMessages.length - 1;
         runM01Typewriter(m01IntroText, activeIntroMessages[m01IntroStep], 120, () => {
+          m01IntroPrevBtn.classList.remove('hidden');
           if (isLast) {
             m01IntroCloseBtn.classList.remove('hidden');
           } else {
@@ -4792,7 +4836,7 @@
               saveClearedMissionsToStorage();
               stopM02ErrorTypewriter();
               playSFX('success');
-              errorMsg.textContent = '認証コードの解読によって爆発物を除去できた。\n車内を調査した結果、アクセルペダルの溝に残っていた微量の土の成分から犯人の行方を特定することができた。急いで向かってくれ！';
+              errorMsg.textContent = '認証コードの解読によって、爆発物を解除することができた。車内を調査した結果、アクセルペダルの溝に残っていた微量の土の成分から犯人の行方を特定することができた。急いで向かってくれ！';
               errorMsg.style.whiteSpace = 'pre-line';
               errorMsg.style.color = '#ffffff';
               errorMsg.style.width = '88%';
@@ -4876,7 +4920,7 @@
             existingForm.style.pointerEvents = 'auto';
           }
           if (existingError) {
-            existingError.textContent = '認証コードの解読によって爆発物を除去できた。\n車内を調査した結果、アクセルペダルの溝に残っていた微量の土の成分から犯人の行方を特定することができた。急いで向かってくれ！';
+            existingError.textContent = '認証コードの解読によって、爆発物を解除することができた。車内を調査した結果、アクセルペダルの溝に残っていた微量の土の成分から犯人の行方を特定することができた。急いで向かってくれ！';
             existingError.style.whiteSpace = 'pre-line';
             existingError.style.color = '#ffffff';
             existingError.style.width = '88%';
@@ -5577,7 +5621,7 @@
               if (isCorrect) {
                 clearedMissions[4] = true;
                 saveClearedMissionsToStorage();
-                showM04SuccessMsg('『雀神の麻雀牌』を奪還することができた。X線CTで、18枚の牌にフレキシブルシート爆薬が貼られていることを確認した。すぐに無効化してくれ！');
+                showM04SuccessMsg('『雀神の麻雀牌』を奪還することができたが、X線CTで18枚の牌にフレキシブルシート爆薬が貼られていることを確認した。大至急、無効化してくれ！');
                 playSFX('success');
                 submitBtn.disabled = true;
                 submitBtn.style.opacity = '0.5';
@@ -5598,7 +5642,7 @@
           m04SelectedTiles.B = 3; // ソーズ
           m04SelectedTiles.C = 2; // ピンズ
           m04SelectedLieJar = 'C';
-          showM04SuccessMsg('『雀神の麻雀牌』を奪還することができた。X線CTで、18枚の牌にフレキシブルシート爆薬が貼られていることを確認した。すぐに無効化してくれ！');
+          showM04SuccessMsg('『雀神の麻雀牌』を奪還することができたが、X線CTで18枚の牌にフレキシブルシート爆薬が貼られていることを確認した。大至急、無効化してくれ！');
           if (m04Stage) {
             m04Stage.classList.add('visible');
           }

@@ -1217,7 +1217,7 @@
           gameOver = true;
           saveM05ClearedFlag();
           saveM05ClearedBoardState();
-          setStatusMsg('18枚の危険牌をすべて特定し、フレキシブルシート爆薬を無効化することができた。だが、本当の狙いは我々の身柄の拘束だったようだ。すぐに脱出するんだ！', true);
+          setStatusMsg('18枚の危険牌をすべて特定し、フレキシブルシート爆薬を無効化することができた。だが、本当の狙いは我々の身柄の拘束だったようだ。脱出だ！急げ！', true);
           playSFX('success');
           clearBoxEl.classList.add('visible');
         }
@@ -1285,7 +1285,7 @@
           }
           playSFX('error');
           renderBoard();
-          setStatusMsg('危険牌（中）にロンされた！「再配置」でやり直せ！');
+          setStatusMsg('爆発はまぬがれた！「再配置」でやり直せ！');
           m05MissCount += 1;
           if (m05MissCount % 5 === 0) {
             showM05HintToast();
@@ -1660,7 +1660,7 @@
         introBox.classList.remove('active');
         stageEl.classList.add('visible');
         clearBoxEl.classList.add('visible');
-        setStatusMsg('18枚の危険牌をすべて特定し、フレキシブルシート爆薬を無効化することができた。だが、本当の狙いは我々の身柄の拘束だったようだ。すぐに脱出するんだ！', true);
+        setStatusMsg('18枚の危険牌をすべて特定し、フレキシブルシート爆薬を無効化することができた。だが、本当の狙いは我々の身柄の拘束だったようだ。脱出だ！急げ！', true);
         renderBoard();
       }
 

@@ -309,7 +309,7 @@
       font-size: 12.5px;
       font-weight: 700;
       line-height: 1.5;
-      text-align: center;
+      text-align: left;
       box-shadow: none;
     }
 
@@ -416,8 +416,8 @@
       z-index: 999;
       display: none;
       align-items: center;
-      justify-content: center;
-      text-align: center;
+      justify-content: flex-start;
+      text-align: left;
     }
 
     #final-intro-box.active {
@@ -455,8 +455,26 @@
     }
 
     #final-intro-next-btn.hidden,
+    #final-intro-prev-btn.hidden,
     #final-intro-close-btn.hidden {
       display: none;
+    }
+
+    #final-intro-prev-btn {
+      position: absolute;
+      right: 10px;
+      top: 8px;
+      width: 26px;
+      height: 26px;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
     }
 
     @keyframes finalArrowBlink {
@@ -466,9 +484,8 @@
 
     #final-intro-close-btn {
       position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      right: 8px;
+      right: 10px;
+      bottom: 8px;
       width: 24px;
       height: 24px;
       border-radius: 4px;
@@ -626,6 +643,7 @@
     <!-- 導入メッセージボックス -->
     <div id="final-intro-box" role="dialog" aria-live="polite">
       <p id="final-intro-text"></p>
+      <button type="button" id="final-intro-prev-btn" class="hidden" aria-label="前へ">▲</button>
       <button type="button" id="final-intro-next-btn" aria-label="次へ">▼</button>
       <button type="button" id="final-intro-close-btn" class="hidden" aria-label="メッセージを閉じる">×</button>
     </div>
@@ -664,6 +682,7 @@
 
       const introBox = document.getElementById('final-intro-box');
       const introText = document.getElementById('final-intro-text');
+      const introPrevBtn = document.getElementById('final-intro-prev-btn');
       const introNextBtn = document.getElementById('final-intro-next-btn');
       const introCloseBtn = document.getElementById('final-intro-close-btn');
       const rinshanHintToastEl = document.getElementById('rinshan-hint-toast');
@@ -975,16 +994,14 @@
       // 導入メッセージボックス制御（フェーズ1・フェーズ2共通）
       // =========================================================================
       const phase1IntroMessages = [
-        'いよいよ最後の関門だ。',
+        'まずいぞ、まずいぞ、入口は完全にふさがれていて出られない。ほかに出口は･･････あった！　壺が置かれていた祭壇の下に地下ゲートを発見した。地下ゲートの鉄扉に文字が彫られている。至急対処するんだ、あきらめるな、絶対に生還するんだ！',
         '雀神AI-α・雀神AI-βの片方は「正規の雀神AI（常に真実）」、もう片方は「裏切者AI（常に反転）」。',
         '送信できるのは1回だけ。論理的に真実を確定させ、正規の脱出ゲートを選べ！'
       ];
       const phase2IntroMessages = [
-        '脱出ゲートの突破に成功した！',
-        'あとは封印を解くだけだ。',
-        'これまでの任務で得た情報を照合すれば、解けるはずだ。',
-        'これが最後の任務になる。',
-        '鍵となる麻雀牌を特定してくれ！'
+        '正規の脱出ゲートを看破することができた。ゲートの最後の扉を開けるには『鍵となる牌』が必要だ。',
+        'これまでの任務で得た情報を照合すれば、開けることができるはずだ。',
+        'これが最後の任務になる。『鍵となる牌』をひとつ選んでくれ！'
       ];
 
       let activeIntroMessages = phase1IntroMessages;
@@ -1014,6 +1031,7 @@
         onIntroCompleteCallback = onComplete || null;
         introStep = 0;
         introBox.classList.add('active');
+        introPrevBtn.classList.add('hidden');
         introNextBtn.classList.add('hidden');
         introCloseBtn.classList.add('hidden');
         runTypewriter(activeIntroMessages[0], () => {
@@ -1025,12 +1043,30 @@
         });
       }
 
+      introPrevBtn.addEventListener('click', () => {
+        if (introStep <= 0) return;
+        playSFX('tile');
+        introPrevBtn.classList.add('hidden');
+        introNextBtn.classList.add('hidden');
+        introCloseBtn.classList.add('hidden');
+        introStep--;
+        runTypewriter(activeIntroMessages[introStep], () => {
+          if (introStep > 0) {
+            introPrevBtn.classList.remove('hidden');
+          }
+          introNextBtn.classList.remove('hidden');
+        });
+      });
+
       introNextBtn.addEventListener('click', () => {
         playSFX('tile');
+        introPrevBtn.classList.add('hidden');
         introNextBtn.classList.add('hidden');
+        introCloseBtn.classList.add('hidden');
         introStep++;
         const isLast = introStep >= activeIntroMessages.length - 1;
         runTypewriter(activeIntroMessages[introStep], () => {
+          introPrevBtn.classList.remove('hidden');
           if (isLast) {
             introCloseBtn.classList.remove('hidden');
           } else {
@@ -1180,7 +1216,7 @@
           gateWestBtn.disabled = true;
           gateEastBtn.classList.remove('selectable');
           gateWestBtn.classList.remove('selectable');
-          queryErrorBox.textContent = '選択したゲートはトラップだった！二重質問の応答（正規の脱出路か／トラップか）を正しく読み解け。';
+          queryErrorBox.textContent = '選択したゲートはトラップだ！　二重質問の応答（正規の脱出路か／トラップか）を正しく読み解け！';
           queryErrorBox.classList.add('visible');
           retryQueryBtn.style.display = 'block';
         }

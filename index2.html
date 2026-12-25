@@ -23,6 +23,7 @@
       font-family: 'Noto Sans JP', "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
       overflow: hidden;
       overscroll-behavior: none;
+      touch-action: manipulation;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -39,11 +40,17 @@
       color: #e60012;
       overflow: hidden;
       box-shadow: 0 0 40px rgba(0, 0, 0, 0.95);
+      touch-action: manipulation;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
       padding: 58px 12px 18px;
+    }
+
+    button,
+    .m05-stat-item {
+      touch-action: manipulation;
     }
 
     /* 左上：戻るボタン */
@@ -154,8 +161,26 @@
     }
 
     #m05-intro-next-btn.hidden,
+    #m05-intro-prev-btn.hidden,
     #m05-intro-close-btn.hidden {
       display: none;
+    }
+
+    #m05-intro-prev-btn {
+      position: absolute;
+      right: 10px;
+      top: 8px;
+      width: 26px;
+      height: 26px;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
     }
 
     @keyframes m05ArrowBlink {
@@ -165,9 +190,8 @@
 
     #m05-intro-close-btn {
       position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      right: 8px;
+      right: 10px;
+      bottom: 8px;
       width: 24px;
       height: 24px;
       border-radius: 4px;
@@ -652,6 +676,7 @@
 
     <div id="m05-intro-box" role="dialog" aria-live="polite">
       <p id="m05-intro-text"></p>
+      <button type="button" id="m05-intro-prev-btn" class="hidden" aria-label="前へ">▲</button>
       <button type="button" id="m05-intro-next-btn" aria-label="次へ">▼</button>
       <button type="button" id="m05-intro-close-btn" class="hidden" aria-label="メッセージを閉じる">×</button>
     </div>
@@ -852,14 +877,15 @@
       // =========================================================================
       const introBox = document.getElementById('m05-intro-box');
       const introText = document.getElementById('m05-intro-text');
+      const introPrevBtn = document.getElementById('m05-intro-prev-btn');
       const introNextBtn = document.getElementById('m05-intro-next-btn');
       const introCloseBtn = document.getElementById('m05-intro-close-btn');
       const stageEl = document.getElementById('m05-stage');
 
       const introMessages = [
-        '9×9の牌のなかに、X線CTで検知した危険牌18枚が潜んでいる。危険牌は「中」と表示している。',
-        '「白」は周囲に危険牌なし（0枚）。1筒～8筒の「丸の数」が、その周囲8マスに潜む危険牌「中」の枚数を示している。',
-        '遠隔操作される前に、すべての牌をめくって18枚の危険牌に「危マーク」を立て、『雀神の麻雀牌』を守ってくれ！'
+        '9×9の81枚のなかに、X線CTで検知した危険牌18枚がまぎれている。牌をめくったときの表示ルールを説明するから、しっかり覚えてくれ。',
+        '「中」は危険牌。「白」はその周囲8マスに危険牌なし。1筒～8筒の「丸の数」が、その周囲8マスの危険牌の枚数を表している。',
+        '遠隔操作で爆破される前にすべての牌をめくり、18枚の危険牌に「危マーク」を立てて『雀神の麻雀牌』を守ってくれ！'
       ];
       let introStep = 0;
       let typewriterTimer = null;
@@ -885,6 +911,7 @@
         introStep = 0;
         stageEl.classList.remove('visible');
         introBox.classList.add('active');
+        introPrevBtn.classList.add('hidden');
         introNextBtn.classList.add('hidden');
         introCloseBtn.classList.add('hidden');
         runTypewriter(introMessages[0], () => {
@@ -892,12 +919,30 @@
         });
       }
 
+      introPrevBtn.addEventListener('click', () => {
+        if (introStep <= 0) return;
+        playSFX('tile');
+        introPrevBtn.classList.add('hidden');
+        introNextBtn.classList.add('hidden');
+        introCloseBtn.classList.add('hidden');
+        introStep--;
+        runTypewriter(introMessages[introStep], () => {
+          if (introStep > 0) {
+            introPrevBtn.classList.remove('hidden');
+          }
+          introNextBtn.classList.remove('hidden');
+        });
+      });
+
       introNextBtn.addEventListener('click', () => {
         playSFX('tile');
+        introPrevBtn.classList.add('hidden');
         introNextBtn.classList.add('hidden');
+        introCloseBtn.classList.add('hidden');
         introStep++;
         const isLast = introStep >= introMessages.length - 1;
         runTypewriter(introMessages[introStep], () => {
+          introPrevBtn.classList.remove('hidden');
           if (isLast) {
             introCloseBtn.classList.remove('hidden');
           } else {
